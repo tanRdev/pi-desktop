@@ -41,6 +41,8 @@ export interface GitFileDiff {
   status: GitFileChangeStatus;
   hunks: GitDiffHunk[];
   binary: boolean;
+  /** Set when the file was too large to preview; `binary` is also true. */
+  tooLarge?: boolean;
 }
 
 export interface GitRepositoryStatus {

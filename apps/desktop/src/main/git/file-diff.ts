@@ -23,6 +23,37 @@ export function resolveRenamedOldFilePath(
   return parseRenamedOldFilePathFromStatus(statusResult.stdout, filePath);
 }
 
+/** Largest untracked file rendered as a synthetic diff (matches fs reads). */
+export const MAX_UNTRACKED_DIFF_BYTES = 1024 * 1024;
+/** Leading bytes scanned for NULs to detect binary content. */
+const BINARY_SNIFF_BYTES = 8192;
+
+function nonRenderableUntrackedDiff(
+  filePath: string,
+  options: { tooLarge?: boolean } = {},
+): GitFileDiff {
+  return {
+    filePath,
+    oldFilePath: null,
+    status: "untracked",
+    hunks: [],
+    binary: true,
+    ...(options.tooLarge ? { tooLarge: true } : {}),
+  };
+}
+
+function splitDiffLines(content: string): string[] {
+  if (content.length === 0) {
+    return [];
+  }
+  const lines = content.split(/\r?\n/);
+  // A trailing newline terminates the last line; it does not start a new one.
+  if (lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+  return lines;
+}
+
 export function buildUntrackedFileDiff(
   repositoryPath: string,
   filePath: string,
@@ -31,18 +62,27 @@ export function buildUntrackedFileDiff(
 
   let content: string;
   try {
-    content = fs.readFileSync(absolutePath, "utf8");
+    const stats = fs.lstatSync(absolutePath);
+    if (stats.isSymbolicLink()) {
+      // Git stores a symlink as its target path; never follow it, since the
+      // target may live outside the repository.
+      content = fs.readlinkSync(absolutePath);
+    } else if (!stats.isFile()) {
+      return nonRenderableUntrackedDiff(filePath);
+    } else if (stats.size > MAX_UNTRACKED_DIFF_BYTES) {
+      return nonRenderableUntrackedDiff(filePath, { tooLarge: true });
+    } else {
+      const buffer = fs.readFileSync(absolutePath);
+      if (buffer.subarray(0, BINARY_SNIFF_BYTES).includes(0)) {
+        return nonRenderableUntrackedDiff(filePath);
+      }
+      content = buffer.toString("utf8");
+    }
   } catch {
-    return {
-      filePath,
-      oldFilePath: null,
-      status: "untracked",
-      hunks: [],
-      binary: true,
-    };
+    return nonRenderableUntrackedDiff(filePath);
   }
 
-  const lines = content.split(/\r?\n/);
+  const lines = splitDiffLines(content);
   const diffLines: GitDiffLine[] = lines.map((line, i) => ({
     type: "add",
     content: line,

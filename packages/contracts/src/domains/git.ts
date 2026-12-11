@@ -128,6 +128,7 @@ export const GitFileDiffSchema = Schema.Struct({
   status: GitFileChangeStatusSchema,
   hunks: mutableArray(GitDiffHunkSchema),
   binary: Schema.Boolean,
+  tooLarge: Schema.optional(Schema.Boolean),
 }) satisfies Schema.Schema<GitFileDiff>;
 
 function createRepositoryStatusContract<TRequest>(
