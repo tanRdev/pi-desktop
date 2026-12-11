@@ -52,7 +52,8 @@ function relativeIsInside(parent: string, child: string): boolean {
   if (rel === "") {
     return true;
   }
-  if (rel.startsWith("..")) {
+  // Match `..` as a whole segment so names like `..cache` stay inside.
+  if (rel === ".." || rel.startsWith(`..${path.sep}`)) {
     return false;
   }
   if (path.isAbsolute(rel)) {

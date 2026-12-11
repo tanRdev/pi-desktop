@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -30,7 +31,11 @@ describe("GitServiceImpl createWorktree (real git)", () => {
   const service = new GitServiceImpl();
 
   beforeEach(() => {
-    root = mkdtempSync(path.join(os.tmpdir(), "pi-desktop-wt-setup-"));
+    // The service returns canonical paths, so resolve symlinked temp
+    // directories (macOS /var -> /private/var) before comparing.
+    root = realpathSync(
+      mkdtempSync(path.join(os.tmpdir(), "pi-desktop-wt-setup-")),
+    );
     repositoryRoot = path.join(root, "repo");
     worktreePath = path.join(root, "worktrees", "feature");
     mkdirSync(repositoryRoot, { recursive: true });

@@ -199,7 +199,7 @@ export function GitDiffViewer({
       >
         {diff.binary ? (
           <div className="flex items-center justify-center h-32 text-[11px] text-white/50">
-            Binary file
+            {diff.tooLarge ? "File too large to preview" : "Binary file"}
           </div>
         ) : diff.hunks.length === 0 ? (
           <div className="flex items-center justify-center h-32 text-[11px] text-white/50">

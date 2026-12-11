@@ -212,4 +212,22 @@ describe("GitDiffViewer line selection", () => {
     fireEvent.click(addedLine);
     expect(screen.queryByText("1 line selected")).not.toBeInTheDocument();
   });
+
+  it("labels binary and oversized files differently", () => {
+    const { rerender } = render(
+      <GitDiffViewer
+        diff={{ ...baseDiff, binary: true, hunks: [] }}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText("Binary file")).toBeInTheDocument();
+
+    rerender(
+      <GitDiffViewer
+        diff={{ ...baseDiff, binary: true, tooLarge: true, hunks: [] }}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText("File too large to preview")).toBeInTheDocument();
+  });
 });

@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -78,5 +78,75 @@ describe("git file diff helpers", () => {
       ],
       binary: false,
     });
+  });
+
+  it("does not add a phantom line for a trailing newline", async () => {
+    const { buildUntrackedFileDiff } = await import("./file-diff");
+    const repositoryPath = createTempDir("pi-desktop-git-file-diff-");
+    writeFileSync(path.join(repositoryPath, "a.txt"), "alpha\nbeta\n");
+
+    const diff = buildUntrackedFileDiff(repositoryPath, "a.txt");
+
+    expect(diff.hunks).toHaveLength(1);
+    expect(diff.hunks[0]?.newCount).toBe(2);
+    expect(diff.hunks[0]?.lines.map((line) => line.content)).toEqual([
+      "alpha",
+      "beta",
+    ]);
+  });
+
+  it("returns no hunks for an empty untracked file", async () => {
+    const { buildUntrackedFileDiff } = await import("./file-diff");
+    const repositoryPath = createTempDir("pi-desktop-git-file-diff-");
+    writeFileSync(path.join(repositoryPath, "empty.txt"), "");
+
+    const diff = buildUntrackedFileDiff(repositoryPath, "empty.txt");
+
+    expect(diff.hunks).toEqual([]);
+    expect(diff.binary).toBe(false);
+  });
+
+  it("marks untracked files with NUL bytes as binary", async () => {
+    const { buildUntrackedFileDiff } = await import("./file-diff");
+    const repositoryPath = createTempDir("pi-desktop-git-file-diff-");
+    writeFileSync(
+      path.join(repositoryPath, "image.png"),
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x01]),
+    );
+
+    const diff = buildUntrackedFileDiff(repositoryPath, "image.png");
+
+    expect(diff.binary).toBe(true);
+    expect(diff.tooLarge).toBeUndefined();
+    expect(diff.hunks).toEqual([]);
+  });
+
+  it("refuses to preview untracked files over the size limit", async () => {
+    const { buildUntrackedFileDiff, MAX_UNTRACKED_DIFF_BYTES } = await import(
+      "./file-diff"
+    );
+    const repositoryPath = createTempDir("pi-desktop-git-file-diff-");
+    writeFileSync(
+      path.join(repositoryPath, "huge.log"),
+      "x".repeat(MAX_UNTRACKED_DIFF_BYTES + 1),
+    );
+
+    const diff = buildUntrackedFileDiff(repositoryPath, "huge.log");
+
+    expect(diff).toMatchObject({ binary: true, tooLarge: true, hunks: [] });
+  });
+
+  it("shows an untracked symlink as its target path without following it", async () => {
+    const { buildUntrackedFileDiff } = await import("./file-diff");
+    const repositoryPath = createTempDir("pi-desktop-git-file-diff-");
+    const outside = createTempDir("pi-desktop-git-file-diff-outside-");
+    const secret = path.join(outside, "secret.txt");
+    writeFileSync(secret, "do-not-leak\n");
+    symlinkSync(secret, path.join(repositoryPath, "link.txt"));
+
+    const diff = buildUntrackedFileDiff(repositoryPath, "link.txt");
+
+    expect(diff.binary).toBe(false);
+    expect(diff.hunks[0]?.lines.map((line) => line.content)).toEqual([secret]);
   });
 });
