@@ -234,9 +234,9 @@ export function AppDialogs({
                           {provider.name}
                         </span>
                         <span className="text-[11px] text-white/50">
-                          {provider.usesCallbackServer
-                            ? "Browser authentication"
-                            : "Manual authentication"}
+                          {provider.usesCallbackServer === false
+                            ? "Manual authentication"
+                            : "Browser authentication"}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">

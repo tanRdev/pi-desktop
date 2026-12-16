@@ -7,6 +7,7 @@ export type PiThinkingLevel =
   | "medium"
   | "high"
   | "xhigh"
+  | "max"
   | undefined;
 
 export function mapThinkingLevel(
@@ -22,6 +23,7 @@ export function mapThinkingLevel(
       return "medium";
     case "high":
     case "xhigh":
+    case "max":
       return "high";
     default:
       return undefined;

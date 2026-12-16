@@ -120,14 +120,10 @@ export function applyEventToSnapshot(
         }),
       };
     case "message_end":
+      // Only agent_end ends a run: a turn continues after the user's
+      // message and after each assistant message that calls tools.
       return {
         ...snapshot,
-        status: snapshot.messages.some(
-          (message) =>
-            message.id !== event.messageId && message.status === "streaming",
-        )
-          ? snapshot.status
-          : "ready",
         messages: upsertMessage(snapshot.messages, {
           id: event.messageId,
           role: event.role,

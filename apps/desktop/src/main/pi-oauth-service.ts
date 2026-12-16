@@ -1,4 +1,5 @@
-import { AuthStorage } from "@earendil-works/pi-coding-agent";
+import path from "node:path";
+import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { OAuthProviderSnapshot } from "@pi-desktop/shared";
 
 type OAuthPromptBridge = {
@@ -12,72 +13,124 @@ type OAuthPromptBridge = {
   }): Promise<string>;
 };
 
-function createAuthStorage(agentDir: string): AuthStorage {
-  return AuthStorage.create(`${agentDir}/auth.json`);
-}
+// The parts of Pi's ModelRuntime (Pi 0.80.8 and later) this service uses.
+type AuthRuntime = Pick<
+  ModelRuntime,
+  "getProviders" | "listCredentials" | "login" | "logout"
+> & {
+  settleCredentialWrites?: () => Promise<void>;
+};
+
+type LoginInteraction = Parameters<ModelRuntime["login"]>[2];
+type AuthPrompt = Parameters<LoginInteraction["prompt"]>[0];
+type AuthEvent = Parameters<LoginInteraction["notify"]>[0];
+
+export type CreateAuthRuntime = (agentDir: string) => Promise<AuthRuntime>;
+
+const createDefaultAuthRuntime: CreateAuthRuntime = (agentDir) =>
+  ModelRuntime.create({
+    authPath: path.join(agentDir, "auth.json"),
+    modelsPath: path.join(agentDir, "models.json"),
+    // Listing and logging in only needs the provider catalog, not
+    // network availability checks.
+    refreshOnCreate: false,
+  });
 
 export async function getOAuthProvidersForAgentDir(
   agentDir: string,
+  createAuthRuntime: CreateAuthRuntime = createDefaultAuthRuntime,
 ): Promise<OAuthProviderSnapshot[]> {
-  const authStorage = createAuthStorage(agentDir);
+  const runtime = await createAuthRuntime(agentDir);
+  const credentials = await runtime.listCredentials();
+  const oauthProviderIds = new Set(
+    credentials
+      .filter((credential) => credential.type === "oauth")
+      .map((credential) => credential.providerId),
+  );
 
-  return authStorage.getOAuthProviders().map((provider) => ({
-    id: provider.id,
-    name: provider.name,
-    usesCallbackServer: provider.usesCallbackServer,
-    isAuthenticated: authStorage.has(provider.id),
-  }));
+  return runtime
+    .getProviders()
+    .filter((provider) => provider.auth.oauth)
+    .map((provider) => ({
+      id: provider.id,
+      name: provider.auth.oauth?.name ?? provider.name,
+      isAuthenticated: oauthProviderIds.has(provider.id),
+    }));
+}
+
+function waitForAbort(signal: AbortSignal | undefined): Promise<never> | null {
+  if (!signal) {
+    return null;
+  }
+
+  return new Promise<never>((_resolve, reject) => {
+    const cancel = () => reject(new Error("Login cancelled"));
+    if (signal.aborted) {
+      cancel();
+      return;
+    }
+    signal.addEventListener("abort", cancel, { once: true });
+  });
 }
 
 export async function loginWithOAuthForAgentDir(
   agentDir: string,
   providerId: string,
   bridge: OAuthPromptBridge,
+  createAuthRuntime: CreateAuthRuntime = createDefaultAuthRuntime,
 ): Promise<void> {
-  const authStorage = createAuthStorage(agentDir);
+  const runtime = await createAuthRuntime(agentDir);
   let latestAuthInfo: { url: string; instructions?: string } | null = null;
 
-  await authStorage.login(providerId, {
-    onAuth: ({ url, instructions }) => {
-      latestAuthInfo = { url, instructions };
-      void bridge.openExternal(url);
-    },
-    onDeviceCode: ({ verificationUri, userCode }) => {
+  const notify = (event: AuthEvent) => {
+    if (event.type === "auth_url") {
+      latestAuthInfo = { url: event.url, instructions: event.instructions };
+      void bridge.openExternal(event.url);
+      return;
+    }
+
+    if (event.type === "device_code") {
       latestAuthInfo = {
-        url: verificationUri,
-        instructions: `Enter code ${userCode} to continue authentication.`,
+        url: event.verificationUri,
+        instructions: `Enter code ${event.userCode} to continue authentication.`,
       };
-      void bridge.openExternal(verificationUri);
-    },
-    onPrompt: ({ message }) =>
-      bridge.requestInput({
-        providerId,
-        message,
-        authUrl: latestAuthInfo?.url,
-      }),
-    onManualCodeInput: () =>
-      bridge.requestInput({
-        providerId,
-        message:
-          latestAuthInfo?.instructions ??
-          "Complete login in browser, then paste requested code or redirected URL here.",
-        authUrl: latestAuthInfo?.url,
-      }),
-    onSelect: ({ message, options }) =>
-      bridge.requestInput({
-        providerId,
-        message: `${message}\n${options
-          .map((option) => `${option.id}: ${option.label}`)
-          .join("\n")}`,
-        authUrl: latestAuthInfo?.url,
-      }),
-  });
+      void bridge.openExternal(event.verificationUri);
+    }
+  };
+
+  const prompt = async (request: AuthPrompt): Promise<string> => {
+    const message =
+      request.type === "select"
+        ? `${request.message}\n${request.options
+            .map((option) => `${option.id}: ${option.label}`)
+            .join("\n")}`
+        : request.type === "manual_code"
+          ? [latestAuthInfo?.instructions, request.message]
+              .filter(Boolean)
+              .join("\n")
+          : request.message;
+
+    const response = bridge.requestInput({
+      providerId,
+      message,
+      authUrl: latestAuthInfo?.url,
+    });
+
+    // Pi aborts a manual-code prompt when its local callback server
+    // receives the redirect first; stop waiting on the dialog then.
+    const aborted = waitForAbort(request.signal);
+    return aborted ? Promise.race([response, aborted]) : response;
+  };
+
+  await runtime.login(providerId, "oauth", { prompt, notify });
+  await runtime.settleCredentialWrites?.();
 }
 
 export async function logoutOAuthForAgentDir(
   agentDir: string,
   providerId: string,
+  createAuthRuntime: CreateAuthRuntime = createDefaultAuthRuntime,
 ): Promise<void> {
-  const authStorage = createAuthStorage(agentDir);
-  authStorage.logout(providerId);
+  const runtime = await createAuthRuntime(agentDir);
+  await runtime.logout(providerId);
 }

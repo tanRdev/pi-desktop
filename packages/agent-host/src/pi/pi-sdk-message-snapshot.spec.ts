@@ -63,6 +63,7 @@ describe("toSnapshotMessages", () => {
           timestamp: 2,
           content: [{ type: "text", text: "ignore me too" }],
         },
+        { role: "system", timestamp: 3, content: "" },
         null,
       ]),
     ).toEqual([]);
