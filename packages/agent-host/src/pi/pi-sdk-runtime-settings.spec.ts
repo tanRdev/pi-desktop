@@ -7,31 +7,38 @@ import {
 } from "./pi-sdk-runtime-settings.js";
 
 describe("pi-sdk-runtime-settings", () => {
-  it("refreshes the registry before mapping providers", () => {
-    const refresh = vi.fn();
-    const getAvailable = vi.fn(() => [
-      {
-        id: "gemini-2.5-pro",
-        name: "Gemini 2.5 Pro",
-        provider: "google",
-        reasoning: true,
-        input: ["text", "image"],
-        contextWindow: 1_048_576,
-      },
-      {
-        id: "claude-sonnet-4-5-20251101",
-        name: "Claude Sonnet 4.5",
-        provider: "anthropic",
-        input: ["text"],
-      },
-    ]);
+  it("waits for the registry refresh before mapping providers", async () => {
+    const order: string[] = [];
+    const refresh = vi.fn(async () => {
+      await Promise.resolve();
+      order.push("refresh");
+    });
+    const getAvailable = vi.fn(() => {
+      order.push("getAvailable");
+      return [
+        {
+          id: "gemini-2.5-pro",
+          name: "Gemini 2.5 Pro",
+          provider: "google",
+          reasoning: true,
+          input: ["text", "image"],
+          contextWindow: 1_048_576,
+        },
+        {
+          id: "claude-sonnet-4-5-20251101",
+          name: "Claude Sonnet 4.5",
+          provider: "anthropic",
+          input: ["text"],
+        },
+      ];
+    });
 
-    expect(
+    await expect(
       getSdkProviders({
         refresh,
         getAvailable,
       }),
-    ).toEqual([
+    ).resolves.toEqual([
       {
         id: "google",
         name: "google",
@@ -66,10 +73,11 @@ describe("pi-sdk-runtime-settings", () => {
 
     expect(refresh).toHaveBeenCalledOnce();
     expect(getAvailable).toHaveBeenCalledOnce();
+    expect(order).toEqual(["refresh", "getAvailable"]);
   });
 
-  it("returns empty providers when the registry is unavailable", () => {
-    expect(getSdkProviders(null)).toEqual([]);
+  it("returns empty providers when the registry is unavailable", async () => {
+    await expect(getSdkProviders(null)).resolves.toEqual([]);
   });
 
   it("prefers project settings over global settings", () => {

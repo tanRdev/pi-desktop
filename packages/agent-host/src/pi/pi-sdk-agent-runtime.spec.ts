@@ -85,6 +85,60 @@ describe("PiSdkAgentRuntime", () => {
     expect(getAvailable).toHaveBeenCalledOnce();
   });
 
+  it("creates the model registry once, on first use, from an async factory", async () => {
+    const createModelRegistry = vi.fn(async () => ({
+      refresh: vi.fn(async () => undefined),
+      getAvailable: () => [{ id: "echo", provider: "fake" }],
+    }));
+    const runtime = new PiSdkAgentRuntime({
+      cwd: "/repo",
+      createModelRegistry,
+      createSettingsManager: () => ({
+        getGlobalSettings: () => ({}),
+        getProjectSettings: () => ({}),
+        setDefaultProvider: () => undefined,
+        setDefaultModel: () => undefined,
+      }),
+    });
+
+    expect(createModelRegistry).not.toHaveBeenCalled();
+
+    const [first, second] = await Promise.all([
+      runtime.getProviders(),
+      runtime.getProviders(),
+    ]);
+
+    expect(first.map((provider) => provider.id)).toEqual(["fake"]);
+    expect(second).toEqual(first);
+    expect(createModelRegistry).toHaveBeenCalledOnce();
+  });
+
+  it("retries creating the model registry after a failure", async () => {
+    const createModelRegistry = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("models.json is invalid"))
+      .mockResolvedValueOnce({
+        refresh: async () => undefined,
+        getAvailable: () => [],
+      });
+    const runtime = new PiSdkAgentRuntime({
+      cwd: "/repo",
+      createModelRegistry,
+      createSettingsManager: () => ({
+        getGlobalSettings: () => ({}),
+        getProjectSettings: () => ({}),
+        setDefaultProvider: () => undefined,
+        setDefaultModel: () => undefined,
+      }),
+    });
+
+    await expect(runtime.getProviders()).rejects.toThrow(
+      "models.json is invalid",
+    );
+    await expect(runtime.getProviders()).resolves.toEqual([]);
+    expect(createModelRegistry).toHaveBeenCalledTimes(2);
+  });
+
   it("shares one in-flight bootstrap across concurrent calls and stays starting until it succeeds", async () => {
     let resolveSession!: (value: { session: unknown }) => void;
     const sessionCreated = new Promise<{ session: unknown }>((resolve) => {

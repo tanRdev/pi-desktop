@@ -2,9 +2,9 @@ import { homedir } from "node:os";
 import path from "node:path";
 import {
   type AgentSession,
-  AuthStorage,
   createAgentSession as createPiAgentSession,
   ModelRegistry,
+  ModelRuntime,
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 
@@ -40,7 +40,7 @@ type CreateAgentSession = typeof createPiAgentSession;
 type CreateModelRegistry = (
   authFilePath: string,
   modelsFilePath: string,
-) => ModelRegistryLike;
+) => ModelRegistryLike | Promise<ModelRegistryLike>;
 
 type CreateSettingsManager = (
   cwd: string,
@@ -70,7 +70,11 @@ export class PiSdkAgentRuntime {
 
   private unsubscribeSession: (() => void) | null = null;
 
-  private modelRegistry: ModelRegistryLike | null = null;
+  private readonly createModelRegistry: () =>
+    | ModelRegistryLike
+    | Promise<ModelRegistryLike>;
+
+  private modelRegistryPromise: Promise<ModelRegistryLike> | null = null;
 
   private settingsManager: SettingsManagerLike | null = null;
 
@@ -121,8 +125,13 @@ export class PiSdkAgentRuntime {
     cwd,
     agentDir,
     createAgentSession = createPiAgentSession,
-    createModelRegistry = (authFilePath, modelsFilePath) =>
-      ModelRegistry.create(AuthStorage.create(authFilePath), modelsFilePath),
+    createModelRegistry = async (authFilePath, modelsFilePath) =>
+      new ModelRegistry(
+        await ModelRuntime.create({
+          authPath: authFilePath,
+          modelsPath: modelsFilePath,
+        }),
+      ),
     createSettingsManager = (nextCwd, nextAgentDir) =>
       SettingsManager.create(nextCwd, nextAgentDir),
   }: PiSdkAgentRuntimeOptions) {
@@ -133,10 +142,12 @@ export class PiSdkAgentRuntime {
     const globalAgentDir = path.join(homedir(), ".pi", "agent");
     const resolvedAgentDir = agentDir ?? globalAgentDir;
 
-    this.modelRegistry = createModelRegistry(
-      path.join(globalAgentDir, "auth.json"),
-      path.join(globalAgentDir, "models.json"),
-    );
+    // Created lazily: Pi's ModelRuntime loads auth and models asynchronously.
+    this.createModelRegistry = () =>
+      createModelRegistry(
+        path.join(globalAgentDir, "auth.json"),
+        path.join(globalAgentDir, "models.json"),
+      );
 
     this.settingsManager = createSettingsManager(cwd, resolvedAgentDir);
   }
@@ -194,7 +205,22 @@ export class PiSdkAgentRuntime {
   }
 
   async getProviders(): Promise<ProviderSnapshot[]> {
-    return getSdkProviders(this.modelRegistry);
+    return getSdkProviders(await this.getModelRegistry());
+  }
+
+  private getModelRegistry(): Promise<ModelRegistryLike> {
+    if (!this.modelRegistryPromise) {
+      const pending = Promise.resolve().then(() => this.createModelRegistry());
+      // Let a failed load be retried on the next call.
+      pending.catch(() => {
+        if (this.modelRegistryPromise === pending) {
+          this.modelRegistryPromise = null;
+        }
+      });
+      this.modelRegistryPromise = pending;
+    }
+
+    return this.modelRegistryPromise;
   }
 
   async getSettings(): Promise<SettingsSnapshot> {

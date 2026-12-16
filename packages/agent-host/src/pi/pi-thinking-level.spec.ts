@@ -16,9 +16,10 @@ describe("mapThinkingLevel", () => {
     expect(mapThinkingLevel("medium")).toBe("medium");
   });
 
-  it("maps high and xhigh to high", () => {
+  it("maps high, xhigh and max to high", () => {
     expect(mapThinkingLevel("high")).toBe("high");
     expect(mapThinkingLevel("xhigh")).toBe("high");
+    expect(mapThinkingLevel("max")).toBe("high");
   });
 
   it("returns undefined for missing level", () => {

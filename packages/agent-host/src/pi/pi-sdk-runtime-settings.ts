@@ -13,7 +13,8 @@ import { mapThinkingLevel, type PiThinkingLevel } from "./pi-thinking-level.js";
 
 type ModelRegistryLike = {
   getAvailable: () => ProviderModelLike[];
-  refresh: () => void;
+  // Pi 1.x reloads models.json asynchronously; older builds returned void.
+  refresh: () => unknown;
 };
 
 type SettingsLike = {
@@ -29,14 +30,14 @@ type SettingsManagerLike = {
   setDefaultModel: (modelId: string) => void;
 };
 
-export function getSdkProviders(
+export async function getSdkProviders(
   modelRegistry: ModelRegistryLike | null,
-): ProviderSnapshot[] {
+): Promise<ProviderSnapshot[]> {
   if (!modelRegistry) {
     return [];
   }
 
-  modelRegistry.refresh();
+  await modelRegistry.refresh();
 
   return mapSdkProviders(modelRegistry.getAvailable());
 }

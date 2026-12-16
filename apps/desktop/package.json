@@ -20,7 +20,7 @@
     "typecheck": "tsc --project tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "0.79.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
     "@monaco-editor/react": "^4.7.0",
     "@phosphor-icons/react": "^2.1.10",
     "@pi-desktop/contracts": "workspace:*",
