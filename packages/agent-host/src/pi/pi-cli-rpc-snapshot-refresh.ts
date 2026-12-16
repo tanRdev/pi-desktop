@@ -6,6 +6,7 @@ import {
   type RpcStateLike,
 } from "./pi-cli-rpc-protocol.js";
 import { getContextUsage, toSnapshotMessages } from "./pi-cli-rpc-snapshot.js";
+import { getLastReplyError } from "./pi-reply-error.js";
 
 type SendCommand = (command: { type: string }) => Promise<unknown>;
 
@@ -35,7 +36,7 @@ export async function refreshCliRpcSnapshot({
       sessionId: rpcState.sessionId,
       status: rpcState.isStreaming ? "streaming" : "ready",
       messages: toSnapshotMessages(rpcMessages),
-      lastError: null,
+      lastError: getLastReplyError(rpcMessages),
       currentProviderId: rpcState.model?.provider,
       currentModelId: rpcState.model?.id,
       contextUsage: getContextUsage(rpcMessages, rpcState.model?.contextWindow),

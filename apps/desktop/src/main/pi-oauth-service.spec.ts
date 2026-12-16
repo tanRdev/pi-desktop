@@ -114,7 +114,7 @@ describe("loginWithOAuthForAgentDir", () => {
     expect(runtime.settleCredentialWrites).toHaveBeenCalledOnce();
   });
 
-  it("opens the verification page for device-code logins", async () => {
+  it("shows the code for device-code logins and leaves opening the page to the dialog", async () => {
     const bridge = fakeBridge();
     const { create } = fakeRuntime({
       login: async (_p: string, _t: string, interaction: LoginInteraction) => {
@@ -130,10 +130,39 @@ describe("loginWithOAuthForAgentDir", () => {
 
     await loginWithOAuthForAgentDir("/agent", "github-copilot", bridge, create);
 
-    expect(bridge.openExternal).toHaveBeenCalledOnce();
-    expect(bridge.openExternal).toHaveBeenCalledWith(
-      "https://github.com/login/device",
-    );
+    expect(bridge.openExternal).not.toHaveBeenCalled();
+    expect(bridge.requestInput).toHaveBeenCalledWith({
+      providerId: "github-copilot",
+      message: "Enter this code on the page that opens.",
+      verificationUri: "https://github.com/login/device",
+      userCode: "ABCD-1234",
+    });
+  });
+
+  it("stops a device-code login when the user cancels the dialog", async () => {
+    const bridge = {
+      openExternal: vi.fn(async () => undefined),
+      requestInput: vi.fn(async () => {
+        throw new Error("Login cancelled");
+      }),
+    };
+    const { create } = fakeRuntime({
+      login: (_p: string, _t: string, interaction: LoginInteraction) =>
+        new Promise((_resolve, reject) => {
+          interaction.signal?.addEventListener("abort", () =>
+            reject(new Error("Login cancelled")),
+          );
+          interaction.notify({
+            type: "device_code",
+            userCode: "ABCD-1234",
+            verificationUri: "https://github.com/login/device",
+          });
+        }),
+    });
+
+    await expect(
+      loginWithOAuthForAgentDir("/agent", "github-copilot", bridge, create),
+    ).rejects.toThrow("Login cancelled");
   });
 
   it("lists select options and returns the chosen id", async () => {
@@ -157,7 +186,11 @@ describe("loginWithOAuthForAgentDir", () => {
 
     expect(bridge.requestInput).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "Choose an account\npersonal: Personal\nwork: Work",
+        message: "Choose an account",
+        options: [
+          { id: "personal", label: "Personal" },
+          { id: "work", label: "Work" },
+        ],
       }),
     );
     expect(answer).toBe("work");

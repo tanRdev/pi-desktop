@@ -11,6 +11,7 @@ import type {
 import { Effect } from "effect";
 import { fromUnknownError } from "../effect/errors";
 import { runEffect } from "../effect/runtime";
+import type { PiCliInfo } from "../pi-cli-info";
 import {
   getOAuthProvidersForAgentDir,
   loginWithOAuthForAgentDir,
@@ -60,12 +61,15 @@ type CreateAgentRuntimeHandlersInput = {
       worktreePath: string;
       command: string[];
     }): Promise<unknown>;
+    markAllOutdated(): void;
   };
   attachContext(context: SelectedThreadContext): Promise<unknown>;
   commitAttachment(attached: unknown): void | Promise<void>;
   workspaceSearchService: Pick<WorkspaceSearchService, "search">;
   oauthPromptBridge: OAuthPromptBridge;
   notifySessionChanged(): void;
+  /** Looks up the installed `pi` command. */
+  inspectPiCli(): Promise<PiCliInfo | null>;
 };
 
 export function createAgentRuntimeHandlers(
@@ -76,6 +80,35 @@ export function createAgentRuntimeHandlers(
       input.getCurrentContext()?.runtimeAgentDirectory ??
       input.defaultAgentDirectory
     );
+  }
+
+  // Accounts belong to the user's Pi, not to one thread.
+  function resolveAccountDirectory(): string {
+    return (
+      input.getCurrentContext()?.agentDirectory ?? input.defaultAgentDirectory
+    );
+  }
+
+  // Where the running Pi looks for skills, prompts and extensions.
+  function resolveResourceDirectory(): string {
+    return input.getCurrentContext()?.agentMode === "cli"
+      ? resolveAccountDirectory()
+      : resolveAgentDirectory();
+  }
+
+  /** Lets the open thread use accounts that were just added or removed. */
+  async function applyAccountChange(): Promise<void> {
+    input.runtimeManager.markAllOutdated();
+    const context = input.getCurrentContext();
+    if (context && context.agentMode !== "mock" && context.command.length > 0) {
+      await input.runtimeManager.restartThreadRuntime({
+        threadId: context.thread.id,
+        worktreePath: context.worktreePath,
+        command: context.command,
+      });
+      await input.commitAttachment(await input.attachContext(context));
+    }
+    input.notifySessionChanged();
   }
 
   function resolveContextCwd(): string {
@@ -128,14 +161,20 @@ export function createAgentRuntimeHandlers(
   }
 
   async function handleGetDiscovery(): Promise<PiDiscoveryResult> {
-    return discoverPiResources(resolveAgentDirectory(), resolveContextCwd());
+    const cli = await input.inspectPiCli();
+    return {
+      ...discoverPiResources(resolveResourceDirectory(), resolveContextCwd()),
+      isInstalled: cli !== null,
+      version: cli?.version,
+      cliPath: cli?.path,
+    };
   }
 
   async function handleGetSlashSuggestions(
     context: AutocompleteContext,
   ): Promise<AutocompleteSuggestions> {
     return getPiSlashSuggestions({
-      agentDir: resolveAgentDirectory(),
+      agentDir: resolveResourceDirectory(),
       cwd: resolveContextCwd(),
       context,
     });
@@ -148,21 +187,21 @@ export function createAgentRuntimeHandlers(
   }
 
   async function handleGetOAuthProviders(): Promise<OAuthProviderSnapshot[]> {
-    return getOAuthProvidersForAgentDir(resolveAgentDirectory());
+    return getOAuthProvidersForAgentDir(resolveAccountDirectory());
   }
 
   async function handleLoginWithOAuth(providerId: string): Promise<void> {
     await loginWithOAuthForAgentDir(
-      resolveAgentDirectory(),
+      resolveAccountDirectory(),
       providerId,
       input.oauthPromptBridge,
     );
-    input.notifySessionChanged();
+    await applyAccountChange();
   }
 
   async function handleLogoutOAuth(providerId: string): Promise<void> {
-    await logoutOAuthForAgentDir(resolveAgentDirectory(), providerId);
-    input.notifySessionChanged();
+    await logoutOAuthForAgentDir(resolveAccountDirectory(), providerId);
+    await applyAccountChange();
   }
 
   return {

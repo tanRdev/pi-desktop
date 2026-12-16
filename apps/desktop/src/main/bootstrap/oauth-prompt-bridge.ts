@@ -11,6 +11,7 @@ type OAuthPromptParams = {
   authUrl?: string;
   verificationUri?: string;
   userCode?: string;
+  options?: OAuthPromptRequest["options"];
 };
 
 type MainWindowLike = {
@@ -57,6 +58,7 @@ export function createOAuthPromptBridge(input: CreateOAuthPromptBridgeInput): {
           ? { verificationUri: params.verificationUri }
           : {}),
         ...(params.userCode ? { userCode: params.userCode } : {}),
+        ...(params.options ? { options: params.options } : {}),
       };
 
       const responsePromise = new Promise<string>((resolve, reject) => {

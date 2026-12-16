@@ -861,11 +861,11 @@ describe("bootstrap helpers (RED)", () => {
     expect(helperSource).toContain("switchModelForContext(request");
     expect(helperSource).toContain("workspaceSearchService.search(request)");
     expect(helperSource).toContain(
-      "discoverPiResources(resolveAgentDirectory(), resolveContextCwd())",
+      "discoverPiResources(resolveResourceDirectory(), resolveContextCwd())",
     );
     expect(helperSource).toContain("getPiSlashSuggestions({");
     expect(helperSource).toContain(
-      "getOAuthProvidersForAgentDir(resolveAgentDirectory())",
+      "getOAuthProvidersForAgentDir(resolveAccountDirectory())",
     );
     expect(helperSource).toContain("notifySessionChanged();");
   });

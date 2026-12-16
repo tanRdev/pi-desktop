@@ -37,6 +37,24 @@ describe("buildCliRpcSpawnRequest", () => {
     });
   });
 
+  it("uses the user's Pi folder but keeps the conversation in the thread", () => {
+    const request = buildCliRpcSpawnRequest({
+      cwd: "/nowhere/my:repo",
+      agentDir: "/home/me/.pi/agent/threads/t1",
+      piDir: "/home/me/.pi/agent",
+      env: {},
+    });
+
+    expect(request.options.env.PI_CODING_AGENT_DIR).toBe("/home/me/.pi/agent");
+    expect(request.args).toEqual([
+      "--mode",
+      "rpc",
+      "--continue",
+      "--session-dir",
+      "/home/me/.pi/agent/threads/t1/sessions/--nowhere-my-repo--",
+    ]);
+  });
+
   it("falls back to the PATH pi command when PI_CLI_PATH is blank", () => {
     expect(
       buildCliRpcSpawnRequest({

@@ -107,6 +107,8 @@ function normalizeEvent(
   return event;
 }
 
+type ReceivedAgentEvent = { event: PiDesktopAgentEvent; receivedAt: number };
+
 export function createShellModel(
   api: PiDesktopApi,
   options: ShellModelOptions = {},
@@ -197,13 +199,27 @@ export function createShellModel(
 
   state = { ...state, followUpQueues: followUps.initialQueues };
 
+  // Agent events that arrive while a refresh is in flight. The snapshot being
+  // fetched may predate them, so they are applied again on top of it.
+  let eventsDuringRefresh: ReceivedAgentEvent[] | null = null;
+
   async function refreshSnapshots(): Promise<void> {
     const nextVersion = refreshVersion + 1;
     refreshVersion = nextVersion;
-    const [shell, agent] = await Promise.all([
-      api.shell.getSnapshot(),
-      api.agent.getSnapshot(),
-    ]);
+    const missedEvents: ReceivedAgentEvent[] = [];
+    eventsDuringRefresh = missedEvents;
+    let shell: ShellSnapshot;
+    let refreshedAgent: AgentSnapshot;
+    try {
+      [shell, refreshedAgent] = await Promise.all([
+        api.shell.getSnapshot(),
+        api.agent.getSnapshot(),
+      ]);
+    } finally {
+      if (eventsDuringRefresh === missedEvents) {
+        eventsDuringRefresh = null;
+      }
+    }
 
     if (refreshVersion !== nextVersion) {
       return;
@@ -217,15 +233,20 @@ export function createShellModel(
       draftRevision += 1;
     }
 
+    let agent = refreshedAgent;
+    let live = createAgentLiveFeedFromSnapshot(refreshedAgent);
+    // After a thread switch, these events may belong to the previous thread.
+    for (const { event, receivedAt } of contextChanged ? [] : missedEvents) {
+      agent = applyAgentEvent(agent, event);
+      live = applyLiveAgentEvent(live, event, receivedAt);
+    }
+
     state = {
       ...state,
       shell,
       agent,
       draft: contextChanged ? "" : state.draft,
-      live: {
-        ...createAgentLiveFeedFromSnapshot(agent),
-        snapshotLoadedAt: Date.now(),
-      },
+      live: { ...live, snapshotLoadedAt: Date.now() },
     };
 
     notify();
@@ -261,6 +282,7 @@ export function createShellModel(
 
     const receivedAt =
       "timestamp" in normalized ? normalized.timestamp : Date.now();
+    eventsDuringRefresh?.push({ event: normalized, receivedAt });
 
     state = {
       ...state,

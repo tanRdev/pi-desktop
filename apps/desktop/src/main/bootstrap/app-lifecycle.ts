@@ -33,6 +33,9 @@ type RegisterDesktopAppLifecycleInput<TWindow> = {
   terminalManager: {
     destroyAllAsync(): Promise<void>;
   };
+  runtimeManager: {
+    terminateAll(): Promise<void>;
+  };
   flushPersistentState(): Promise<void>;
   unsubscribeHost(): void;
   closeCurrentTransport(): void;
@@ -68,6 +71,7 @@ export function registerDesktopAppLifecycle<TWindow>(
 
     Promise.allSettled([
       input.terminalManager.destroyAllAsync(),
+      input.runtimeManager.terminateAll(),
       input.flushPersistentState(),
     ])
       .catch((error) => {

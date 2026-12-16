@@ -57,7 +57,7 @@ export function createMainWindowOptions({
     minWidth: 1180,
     minHeight: 720,
     show: false,
-    backgroundColor: "#09090B",
+    backgroundColor: "#1C1C1F",
     ...(iconPath ? { icon: iconPath } : {}),
     titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 20, y: 12 },

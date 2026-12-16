@@ -34,6 +34,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 import { LocalThreadRuntimeManager } from "./local-thread-runtime-manager";
+import { terminateChildWithEscalation } from "./process-lifecycle";
 
 function createFakeChild() {
   const handlers = new Map<string, Array<(...args: unknown[]) => void>>();
@@ -166,5 +167,27 @@ describe("LocalThreadRuntimeManager", () => {
     const spawnEnv = spawnMock.mock.calls[0]?.[2]?.env as NodeJS.ProcessEnv;
     expect(spawnEnv.PATH).toBe("/enhanced/bin:/usr/bin");
     expect(spawnEnv.PI_CLI_PATH).toBeUndefined();
+  });
+
+  it("stops every running runtime when the app quits", async () => {
+    vi.mocked(terminateChildWithEscalation).mockClear();
+    const children = [createFakeChild(), createFakeChild()];
+    spawnMock.mockReturnValueOnce(children[0]).mockReturnValueOnce(children[1]);
+    const manager = new LocalThreadRuntimeManager();
+    for (const threadId of ["thread-a", "thread-b"]) {
+      await manager.ensureThreadRuntime({
+        threadId,
+        worktreePath: "/tmp/repo",
+        command: ["/bin/electron", "entry.js"],
+      });
+    }
+
+    await manager.terminateAll();
+
+    expect(
+      vi
+        .mocked(terminateChildWithEscalation)
+        .mock.calls.map(([child]) => child),
+    ).toEqual(children);
   });
 });

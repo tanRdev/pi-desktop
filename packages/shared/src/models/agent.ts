@@ -50,7 +50,10 @@ export interface OAuthPromptRequest {
   message: string;
   authUrl?: string;
   verificationUri?: string;
+  /** Code to type on the provider's page. Nothing needs to be typed here. */
   userCode?: string;
+  /** Answers to pick from instead of typing one. */
+  options?: ReadonlyArray<{ id: string; label: string }>;
 }
 
 /** Renderer→main response; `value: null` means the user cancelled. */
@@ -160,6 +163,8 @@ export type PiDesktopAgentEvent =
       role: AgentMessageRole;
       text: string;
       timestamp: number;
+      /** Why the model's reply failed, on the `message_end` of that reply. */
+      errorMessage?: string;
     }
   | {
       type: "message_update";
@@ -244,6 +249,8 @@ export interface PiDiscoveryResult {
   isInstalled: boolean;
   /** Pi version */
   version?: string;
+  /** Absolute path of the installed `pi` command */
+  cliPath?: string;
   /** Global agent directory */
   globalAgentDir?: string;
   /** Available skills */

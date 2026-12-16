@@ -2,6 +2,8 @@ import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 
 import type { AgentMessageRole, PiDesktopAgentEvent } from "@pi-desktop/shared";
 
+import { getReplyError } from "../pi/pi-reply-error.js";
+
 function isStructuredMessage(value: unknown): value is {
   role: string;
   timestamp: number;
@@ -78,12 +80,16 @@ export function normalizeAgentSessionEvent(
         return null;
       }
 
+      const errorMessage =
+        event.type === "message_end" ? getReplyError(event.message) : null;
+
       return {
         type: event.type,
         messageId,
         role,
         text: getMessageText(event.message),
         timestamp: event.message.timestamp,
+        ...(errorMessage ? { errorMessage } : {}),
       };
     }
     case "message_update": {

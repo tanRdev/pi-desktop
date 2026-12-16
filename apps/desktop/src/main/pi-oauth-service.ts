@@ -1,6 +1,9 @@
 import path from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { OAuthProviderSnapshot } from "@pi-desktop/shared";
+import type {
+  OAuthPromptRequest,
+  OAuthProviderSnapshot,
+} from "@pi-desktop/shared";
 
 type OAuthPromptBridge = {
   openExternal(url: string): Promise<void>;
@@ -10,6 +13,7 @@ type OAuthPromptBridge = {
     authUrl?: string;
     verificationUri?: string;
     userCode?: string;
+    options?: OAuthPromptRequest["options"];
   }): Promise<string>;
 };
 
@@ -80,6 +84,7 @@ export async function loginWithOAuthForAgentDir(
   createAuthRuntime: CreateAuthRuntime = createDefaultAuthRuntime,
 ): Promise<void> {
   const runtime = await createAuthRuntime(agentDir);
+  const cancellation = new AbortController();
   let latestAuthInfo: { url: string; instructions?: string } | null = null;
 
   const notify = (event: AuthEvent) => {
@@ -90,30 +95,36 @@ export async function loginWithOAuthForAgentDir(
     }
 
     if (event.type === "device_code") {
-      latestAuthInfo = {
-        url: event.verificationUri,
-        instructions: `Enter code ${event.userCode} to continue authentication.`,
-      };
-      void bridge.openExternal(event.verificationUri);
+      // Show the code first: the provider's page is useless without it. The
+      // dialog opens the page, and closes itself once Pi sees the approval.
+      bridge
+        .requestInput({
+          providerId,
+          message: "Enter this code on the page that opens.",
+          verificationUri: event.verificationUri,
+          userCode: event.userCode,
+        })
+        .catch(() => cancellation.abort());
     }
   };
 
   const prompt = async (request: AuthPrompt): Promise<string> => {
     const message =
-      request.type === "select"
-        ? `${request.message}\n${request.options
-            .map((option) => `${option.id}: ${option.label}`)
-            .join("\n")}`
-        : request.type === "manual_code"
-          ? [latestAuthInfo?.instructions, request.message]
-              .filter(Boolean)
-              .join("\n")
-          : request.message;
+      request.type === "manual_code"
+        ? [latestAuthInfo?.instructions, request.message]
+            .filter(Boolean)
+            .join("\n")
+        : request.message;
 
     const response = bridge.requestInput({
       providerId,
       message,
       authUrl: latestAuthInfo?.url,
+      ...(request.type === "select"
+        ? {
+            options: request.options.map(({ id, label }) => ({ id, label })),
+          }
+        : {}),
     });
 
     // Pi aborts a manual-code prompt when its local callback server
@@ -122,7 +133,11 @@ export async function loginWithOAuthForAgentDir(
     return aborted ? Promise.race([response, aborted]) : response;
   };
 
-  await runtime.login(providerId, "oauth", { prompt, notify });
+  await runtime.login(providerId, "oauth", {
+    prompt,
+    notify,
+    signal: cancellation.signal,
+  });
   await runtime.settleCredentialWrites?.();
 }
 
