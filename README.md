@@ -39,7 +39,7 @@ You need a Mac with Apple silicon.
    xattr -dr com.apple.quarantine "/Applications/Pi Desktop.app"
    ```
 
-3. Install [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), which answers in your threads. This needs [Node.js](https://nodejs.org):
+3. Install [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), which answers in your threads. This needs [Node.js](https://nodejs.org) 22.19 or newer:
 
    ```bash
    npm install -g --ignore-scripts @earendil-works/pi-coding-agent
