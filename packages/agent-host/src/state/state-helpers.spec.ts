@@ -124,7 +124,7 @@ describe("applyEventToSnapshot", () => {
     expect(result.messages[0]?.status).toBe("streaming");
   });
 
-  it("message_end marks message complete and flips status to ready when no other streaming", () => {
+  it("message_end marks the message complete but leaves the run streaming", () => {
     const initial = makeMessage({
       id: "m1",
       text: "partial",
@@ -144,7 +144,8 @@ describe("applyEventToSnapshot", () => {
 
     const result = applyEventToSnapshot(snapshot, event);
 
-    expect(result.status).toBe("ready");
+    // Tool calls or another turn can follow; only agent_end ends the run.
+    expect(result.status).toBe("streaming");
     expect(result.messages[0]).toMatchObject({
       id: "m1",
       text: "final",
@@ -170,6 +171,23 @@ describe("applyEventToSnapshot", () => {
     const result = applyEventToSnapshot(snapshot, event);
 
     expect(result.status).toBe("streaming");
+  });
+
+  it("a user message_end does not end the run", () => {
+    const snapshot = makeSnapshot({ status: "streaming", messages: [] });
+
+    const afterUser = applyEventToSnapshot(snapshot, {
+      type: "message_end",
+      messageId: "user-1",
+      role: "user",
+      text: "hi",
+      timestamp: 1,
+    });
+    expect(afterUser.status).toBe("streaming");
+
+    expect(applyEventToSnapshot(afterUser, { type: "agent_end" }).status).toBe(
+      "ready",
+    );
   });
 
   it("tool_execution_start adds a streaming tool message", () => {

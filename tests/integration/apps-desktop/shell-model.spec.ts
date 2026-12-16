@@ -763,7 +763,7 @@ describe("createShellModel", () => {
     });
   });
 
-  test("marks the agent ready when the final message ends without an explicit agent_end event", async () => {
+  test("keeps the agent streaming after message_end until agent_end", async () => {
     let eventListener: ((event: PiDesktopAgentEvent) => void) | undefined;
     const api = {
       shell: {
@@ -809,6 +809,11 @@ describe("createShellModel", () => {
       text: "Finished response",
       timestamp: 3,
     });
+
+    // A tool call or another turn can still follow the message.
+    expect(model.getState().agent.status).toBe("streaming");
+
+    eventListener?.({ type: "agent_end" });
 
     expect(model.getState().agent.status).toBe("ready");
     expect(model.getState().agent.messages).toContainEqual({
