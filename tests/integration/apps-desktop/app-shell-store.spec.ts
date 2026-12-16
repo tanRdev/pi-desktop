@@ -377,6 +377,27 @@ describe("app-shell-store", () => {
     });
   });
 
+  it("still starts when the saved model is no longer available", async () => {
+    const api = createApiFixture();
+    vi.mocked(api.state.getAppPreferences).mockResolvedValue({
+      leftSidebarWidth: 300,
+      ai: { provider: "anthropic", model: "gone" },
+    });
+    vi.mocked(api.agent.switchModel).mockRejectedValue(
+      new Error("Model not found: anthropic/gone"),
+    );
+    const store = createAppShellStore(api);
+
+    await store.getState().initialize();
+
+    expect(store.getState().isShellReady).toBe(true);
+    expect(store.getState().providerSnapshots).toHaveLength(1);
+    expect(store.getState().appPreferences.leftSidebarWidth).toBe(300);
+    expect(store.getState().settingsSnapshot.currentModelId).toBe(
+      "gemini-2.5-pro",
+    );
+  });
+
   it("switches models through the transport boundary and refreshes renderer-facing state", async () => {
     const api = createApiFixture();
     const store = createAppShellStore(api);
