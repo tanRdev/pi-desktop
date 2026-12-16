@@ -32,7 +32,7 @@ export function StatusBarItem({
   testId,
 }: StatusBarItemProps) {
   const baseClass = cn(
-    "flex h-full items-center gap-1.5 px-2 text-[11px] leading-none text-white/55",
+    "flex h-full items-center gap-1.5 px-2 text-xs leading-none text-white/65",
     "transition-colors duration-150 motion-reduce:transition-none",
     className,
   );
@@ -45,7 +45,7 @@ export function StatusBarItem({
   const content = (
     <>
       {icon ? (
-        <span className="flex shrink-0 items-center text-white/45">{icon}</span>
+        <span className="flex shrink-0 items-center text-white/55">{icon}</span>
       ) : null}
       {label ? <span className="truncate">{label}</span> : null}
     </>

@@ -18,15 +18,12 @@ export function SettingsRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-6 py-3">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <label
-          htmlFor={htmlFor}
-          className="text-[11px] font-normal text-white/80"
-        >
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <label htmlFor={htmlFor} className="text-sm font-medium text-white/90">
           {label}
         </label>
         {description ? (
-          <p className="text-[11px] text-white/40 leading-relaxed">
+          <p className="text-sm leading-relaxed text-white/60 [overflow-wrap:anywhere]">
             {description}
           </p>
         ) : null}
@@ -48,9 +45,9 @@ export function SettingsSection({
   return (
     <div className="flex flex-col">
       <div className="mb-2">
-        <h2 className="text-[12px] font-normal text-white/90">{title}</h2>
+        <h2 className="text-md font-semibold text-white">{title}</h2>
         {description ? (
-          <p className="mt-0.5 text-[11px] text-white/40">{description}</p>
+          <p className="mt-0.5 text-sm text-white/55">{description}</p>
         ) : null}
       </div>
       <div className="divide-y divide-white/[0.04]">{children}</div>
@@ -117,7 +114,7 @@ export function SettingsSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "min-w-[140px] rounded-md border border-white/[0.08] bg-[var(--color-bg-primary)] px-2 py-1 text-[11px] text-white/80 outline-none",
+        "min-w-[140px] rounded-md border border-white/[0.08] bg-[var(--color-bg-primary)] px-2 py-1 text-sm text-white/80 outline-none",
         "transition-colors hover:border-white/[0.14] focus:border-white/[0.2]",
       )}
     >
@@ -165,13 +162,11 @@ export function SettingsNumberInput({
           if (Number.isFinite(parsed)) onChange(parsed);
         }}
         className={cn(
-          "w-20 rounded-md border border-white/[0.08] bg-[var(--color-bg-primary)] px-2 py-1 text-[11px] text-white/80 outline-none",
+          "w-20 rounded-md border border-white/[0.08] bg-[var(--color-bg-primary)] px-2 py-1 text-sm text-white/80 outline-none",
           "transition-colors hover:border-white/[0.14] focus:border-white/[0.2]",
         )}
       />
-      {suffix ? (
-        <span className="text-[11px] text-white/40">{suffix}</span>
-      ) : null}
+      {suffix ? <span className="text-sm text-white/55">{suffix}</span> : null}
     </div>
   );
 }
@@ -195,9 +190,9 @@ export function SettingsTextInput({
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "w-[200px] rounded-md border border-white/[0.08] bg-[var(--color-bg-primary)] px-2 py-1 text-[11px] text-white/80 outline-none",
+        "w-[200px] rounded-md border border-white/[0.08] bg-[var(--color-bg-primary)] px-2 py-1 text-sm text-white/80 outline-none",
         "transition-colors hover:border-white/[0.14] focus:border-white/[0.2]",
-        "placeholder:text-white/50",
+        "placeholder:text-white/60",
       )}
     />
   );

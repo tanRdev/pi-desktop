@@ -123,7 +123,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <h1
         id={slug}
-        className="mt-8 mb-4 text-2xl font-sans font-normal tracking-tight text-white/90"
+        className="mt-6 mb-3 text-xl font-sans font-semibold tracking-tight text-white"
         {...props}
       >
         {children}
@@ -135,7 +135,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <h2
         id={slug}
-        className="mt-8 mb-4 text-xl font-sans font-normal tracking-tight text-white/90"
+        className="mt-6 mb-3 text-xl font-sans font-semibold tracking-tight text-white"
         {...props}
       >
         {children}
@@ -147,7 +147,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <h3
         id={slug}
-        className="mt-6 mb-3 text-lg font-sans font-normal tracking-tight text-white/90"
+        className="mt-6 mb-3 text-lg font-sans font-semibold tracking-tight text-white"
         {...props}
       >
         {children}
@@ -159,7 +159,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <h4
         id={slug}
-        className="mt-6 mb-2 text-base font-sans font-normal tracking-tight text-white/90"
+        className="mt-6 mb-2 text-base font-sans font-semibold tracking-tight text-white"
         {...props}
       >
         {children}
@@ -171,7 +171,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <h5
         id={slug}
-        className="mt-4 mb-2 text-sm font-medium tracking-wide text-white/50"
+        className="mt-4 mb-2 text-base font-semibold text-white/90"
         {...props}
       >
         {children}
@@ -183,7 +183,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <h6
         id={slug}
-        className="mt-4 mb-2 text-xs font-medium tracking-wide text-white/50"
+        className="mt-4 mb-2 text-sm font-semibold text-white/80"
         {...props}
       >
         {children}
@@ -192,7 +192,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
   },
   p: function PComponent({ children, ...props }) {
     return (
-      <p className="my-4 text-[13px] leading-7 text-white/70" {...props}>
+      <p className="my-4 text-base leading-7 text-white/85" {...props}>
         {children}
       </p>
     );
@@ -217,7 +217,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
           void window.piDesktop?.dialog?.openExternal?.(safeHref);
         }}
         className={cn(
-          "text-sm text-[var(--color-accent)]/80 underline underline-offset-4 decoration-[var(--color-accent)]/30",
+          "text-sky-300 underline underline-offset-4 decoration-sky-300/40",
           "transition-all duration-150 ease-out",
           "hover:decoration-[var(--color-accent)]/60 hover:text-[var(--color-accent)]",
         )}
@@ -229,21 +229,21 @@ const INITIAL_COMPONENTS: Partial<Components> = {
   },
   strong: function StrongComponent({ children, ...props }) {
     return (
-      <strong className="font-normal text-white/80" {...props}>
+      <strong className="font-semibold text-white" {...props}>
         {children}
       </strong>
     );
   },
   em: function EmComponent({ children, ...props }) {
     return (
-      <em className="italic text-white/60" {...props}>
+      <em className="italic" {...props}>
         {children}
       </em>
     );
   },
   del: function DelComponent({ children, ...props }) {
     return (
-      <del className="line-through text-white/50" {...props}>
+      <del className="line-through text-white/60" {...props}>
         {children}
       </del>
     );
@@ -264,7 +264,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
   ul: function UlComponent({ children, ...props }) {
     return (
       <ul
-        className="my-4 ml-6 list-none text-sm leading-7 text-white/70"
+        className="my-4 ml-6 list-none text-base leading-7 text-white/85"
         {...props}
       >
         {children}
@@ -274,7 +274,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
   ol: function OlComponent({ children, ...props }) {
     return (
       <ol
-        className="my-4 ml-6 list-decimal text-sm leading-7 text-white/70"
+        className="my-4 ml-6 list-decimal text-base leading-7 text-white/85"
         {...props}
       >
         {children}
@@ -284,7 +284,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
   li: function LiComponent({ children, ...props }) {
     return (
       <li className="my-1.5 pl-1 flex items-start gap-2" {...props}>
-        <span className="text-white/45 mt-1.5 size-1 bg-current shrink-0" />
+        <span className="text-white/55 mt-1.5 size-1 bg-current shrink-0" />
         <div>{children}</div>
       </li>
     );
@@ -293,7 +293,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     return (
       <blockquote
         className={cn(
-          "my-6 border-l-2 border-white/[0.08] pl-4 italic text-white/50",
+          "my-6 border-l-2 border-white/[0.08] pl-4 italic text-white/60",
           "transition-all duration-150 ease-out",
           "hover:border-white/[0.15]",
         )}

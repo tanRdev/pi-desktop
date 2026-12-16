@@ -33,6 +33,8 @@ type SpawnProcess = typeof spawn;
 type PiCliRpcAgentRuntimeOptions = {
   cwd: string;
   agentDir: string;
+  /** The user's Pi folder, shared by every thread. */
+  piDir?: string;
   spawnProcess?: SpawnProcess;
   env?: NodeJS.ProcessEnv;
 };
@@ -45,6 +47,8 @@ export class PiCliRpcAgentRuntime {
   private readonly cwd: string;
 
   private readonly agentDir: string;
+
+  private readonly piDir?: string;
 
   private readonly env: NodeJS.ProcessEnv;
 
@@ -70,11 +74,13 @@ export class PiCliRpcAgentRuntime {
   constructor({
     cwd,
     agentDir,
+    piDir,
     spawnProcess = spawn,
     env = process.env,
   }: PiCliRpcAgentRuntimeOptions) {
     this.cwd = cwd;
     this.agentDir = agentDir;
+    this.piDir = piDir;
     this.spawnProcess = spawnProcess;
     this.env = env;
   }
@@ -186,6 +192,7 @@ export class PiCliRpcAgentRuntime {
     const spawnRequest = buildCliRpcSpawnRequest({
       cwd: this.cwd,
       agentDir: this.agentDir,
+      piDir: this.piDir,
       env: this.env,
     });
     const child = this.spawnProcess(

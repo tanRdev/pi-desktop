@@ -10,6 +10,10 @@ function formatTokenCount(tokens: number): string {
   return String(tokens);
 }
 
+function formatPercent(percent: number): string {
+  return percent > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`;
+}
+
 export function getContextPercentage(
   tokens: number,
   contextWindow: number,
@@ -40,10 +44,10 @@ export function ContextGauge({
     <PromptInputAction
       tooltip={
         <div className="flex flex-col gap-1 px-1 py-0.5">
-          <div className="text-[11px] font-normal text-white">
+          <div className="text-xs font-normal text-white">
             {modelDisplayName}
           </div>
-          <div className="text-[11px] text-white/50">
+          <div className="text-xs text-white/60">
             Context: {formatTokenCount(tokens ?? 0)} /{" "}
             {formatTokenCount(contextWindow)} tokens
           </div>
@@ -55,7 +59,7 @@ export function ContextGauge({
           <svg
             className="size-full -rotate-90 transform"
             viewBox="0 0 24 24"
-            aria-label={`Context window usage ${percent}%`}
+            aria-label={`Context window usage ${formatPercent(percent)}`}
             role="img"
           >
             <circle
@@ -77,12 +81,12 @@ export function ContextGauge({
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
               strokeLinecap="round"
-              className="text-[var(--color-text-tertiary)] transition-all duration-500 ease-in-out"
+              className="text-sky-300 transition-all duration-500 ease-in-out"
             />
           </svg>
         </div>
-        <span className="tabular-nums text-[11px] font-light text-[var(--color-text-tertiary)]">
-          {percent}%
+        <span className="tabular-nums text-xs text-white/60">
+          {formatPercent(percent)}
         </span>
       </div>
     </PromptInputAction>

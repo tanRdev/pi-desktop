@@ -15,12 +15,11 @@ function ActionButton({ className, children, ...props }: BaseBtnProps) {
     <button
       type="button"
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-sm border border-white/[0.06] bg-white/[0.01] px-2",
-        "text-[11px] font-medium tracking-wide text-white/50",
+        "inline-flex size-7 items-center justify-center rounded-md text-white/60",
         "transition-colors duration-[var(--duration-fast)]",
-        "hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/80",
-        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent-ring)]",
-        "disabled:opacity-40 disabled:hover:border-white/[0.06] disabled:hover:bg-white/[0.01] disabled:hover:text-white/50",
+        "hover:bg-white/[0.08] hover:text-white",
+        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+        "disabled:opacity-40",
         className,
       )}
       {...props}
@@ -86,7 +85,7 @@ export function MessageActions({
     <div
       data-testid="message-actions"
       className={cn(
-        "flex items-center gap-1.5",
+        "flex items-center gap-0.5",
         "opacity-0 group-hover:opacity-100 focus-within:opacity-100",
         "transition-opacity duration-[var(--duration-fast)]",
         align === "end" ? "justify-end" : "justify-start",
@@ -96,10 +95,14 @@ export function MessageActions({
       <ActionButton
         onClick={handleCopy}
         data-testid="message-copy"
-        aria-label="Copy message"
+        aria-label={copied ? "Copied" : "Copy message"}
+        title={copied ? "Copied" : "Copy"}
       >
-        {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
-        <span>{copied ? "Copied" : "Copy"}</span>
+        {copied ? (
+          <Check className="size-4 text-[var(--color-accent)]" />
+        ) : (
+          <Copy className="size-4" />
+        )}
       </ActionButton>
 
       {canEdit && onStartEdit ? (
@@ -109,8 +112,7 @@ export function MessageActions({
           aria-label="Edit and send again"
           title="Edit and send again — sends the edited text as a new message"
         >
-          <PencilSimple className="size-3" />
-          <span>Edit</span>
+          <PencilSimple className="size-4" />
         </ActionButton>
       ) : null}
 
@@ -119,9 +121,9 @@ export function MessageActions({
           onClick={onRetry}
           data-testid="message-retry"
           aria-label="Retry failed message"
+          title="Retry"
         >
-          <ArrowClockwise className="size-3" />
-          <span>Retry</span>
+          <ArrowClockwise className="size-4" />
         </ActionButton>
       ) : null}
     </div>
@@ -196,16 +198,16 @@ export function InlineMessageEditor({
         rows={Math.min(8, Math.max(2, value.split("\n").length))}
         className={cn(
           "w-full resize-none bg-transparent text-sm leading-6 text-white/80",
-          "placeholder:text-white/50 focus:outline-none",
+          "placeholder:text-white/60 focus:outline-none",
         )}
       />
-      <p className="mt-1.5 text-[11px] leading-4 text-white/40">
+      <p className="mt-1.5 text-xs leading-4 text-white/55">
         Edit and send again sends the edited text as a new message. The original
         message stays in the conversation.
       </p>
       <div className="mt-1.5 flex items-center justify-end gap-1.5">
         <ActionButton onClick={onCancel} data-testid="message-edit-cancel">
-          <X className="size-3" />
+          <X className="size-3.5" />
           <span>Cancel</span>
         </ActionButton>
         <ActionButton
@@ -213,7 +215,7 @@ export function InlineMessageEditor({
           data-testid="message-edit-submit"
           disabled={value.trim().length === 0}
         >
-          <Check className="size-3" />
+          <Check className="size-3.5" />
           <span>Edit and send again</span>
         </ActionButton>
       </div>

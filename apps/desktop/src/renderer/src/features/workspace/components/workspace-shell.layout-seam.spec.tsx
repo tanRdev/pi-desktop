@@ -23,7 +23,7 @@ type WorkspaceShellLayoutSeamProps = {
     workspacePath: string | null;
   } | null;
   statusBarProps: {
-    currentModelValue?: string | null;
+    currentModelName?: string | null;
   };
 };
 
@@ -137,7 +137,7 @@ function createWorkspaceShellProps(
     autocompleteSuggestions: [],
     autocompleteSelectedIndex: -1,
     displayAgentStatus: "Ready",
-    runtimeModeLabel: "Build",
+    agentMode: "cli",
     providerSnapshots: [],
     currentModelValue: "google::gemini-2.5-pro",
     contextUsage: {
@@ -265,7 +265,7 @@ describe("WorkspaceShell layout seam", () => {
           workspacePath: "/test/workspace",
         }),
         statusBarProps: expect.objectContaining({
-          currentModelValue: "google::gemini-2.5-pro",
+          agentMode: "cli",
         }),
       }),
     );

@@ -62,6 +62,7 @@ export function createThreadRuntimeLaunchDetails({
       `PI_DESKTOP_AGENT_MODE=${mode}`,
       `PI_DESKTOP_AGENT_CWD=${worktreePath}`,
       `PI_DESKTOP_AGENT_DIR=${runtimeAgentDirectory}`,
+      `PI_DESKTOP_PI_DIR=${resolvedAgentDirectory}`,
       ...(nodeEnv ? [`NODE_ENV=${nodeEnv}`] : []),
       execPath,
       sessionServerEntryPath,

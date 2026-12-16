@@ -5,6 +5,7 @@ import {
   type VersionedEnvelope,
   wrapEnvelope,
 } from "@pi-desktop/shared";
+import { upgradeLegacyThreadTitle } from "../../thread-title-defaults";
 import { PersistentJsonFile } from "./persistent-json-file";
 import { recoverCorruptFile } from "./recover-corrupt-file";
 import {
@@ -100,7 +101,7 @@ function normalizeThreadEntry(
   return {
     id: thread.id,
     worktreeId: normalizePathId(thread.worktreeId),
-    title: thread.title,
+    title: upgradeLegacyThreadTitle(thread.title),
     lastActivityAt,
     runtimeId: thread.runtimeId ?? thread.runtimeSessionName ?? null,
     createdAt: thread.createdAt,

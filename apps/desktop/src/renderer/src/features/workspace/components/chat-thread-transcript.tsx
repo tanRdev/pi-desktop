@@ -7,18 +7,12 @@ import {
 import { Skeleton } from "boneyard-js/react";
 import type { ActivityIndicatorProps } from "@/components/ui/activity-indicator";
 import { SystemMessage } from "@/components/ui/system-message";
-import { describeChatError } from "./chat/chat-error";
+import { describeChatError, getChatErrorDetail } from "./chat/chat-error";
 import type { ChatThreadTurn } from "./chat/chat-thread-turns";
 import { ResponseDivider } from "./chat/response-divider";
+import { ChatEmptyState } from "./chat-empty-state";
 import { ChatThreadTurnSlot } from "./chat-thread-turn-slot";
 import { ChatThreadVirtualTurnList } from "./chat-thread-virtual-turn-list";
-
-const CHAT_SUGGESTIONS: ReadonlyArray<string> = [
-  "Explain this repo",
-  "What changed recently?",
-  "Add a feature",
-  "Find a bug",
-];
 
 function MessageSkeleton() {
   return (
@@ -109,16 +103,10 @@ export function ChatThreadTranscript({
   threadId,
 }: ChatThreadTranscriptProps) {
   const lastTurn = turns.length > 0 ? turns[turns.length - 1] : undefined;
-  const lastTurnDividerWorking =
-    lastTurn !== undefined &&
-    (lastTurn.isStreaming ||
-      (isStreaming && lastTurn.lastAssistantTimestamp === null));
-  const lastTurnShowDivider =
-    lastTurn !== undefined &&
-    lastTurn.userMessage !== null &&
-    (lastTurn.messages.some((message) => message.role === "assistant") ||
-      lastTurn.isStreaming ||
-      isStreaming);
+  const completedTurn =
+    lastTurn !== undefined && !isStreaming && !lastTurn.isStreaming
+      ? lastTurn
+      : undefined;
   const hasConversationState =
     messages.length > 0 || isStreaming || lastError !== null;
   const lastUserMessageText = findLastUserMessageText(messages);
@@ -133,7 +121,7 @@ export function ChatThreadTranscript({
       data-testid="chat-transcript"
       className={cn(
         "flex w-full min-h-full flex-1 flex-col px-0 select-text",
-        messages.length > 0 && "pb-32",
+        messages.length > 0 && "pt-4 pb-6",
       )}
     >
       {isLoading ? (
@@ -146,49 +134,7 @@ export function ChatThreadTranscript({
         </Skeleton>
       ) : (
         <>
-          {!hasConversationState ? (
-            <div
-              data-testid="chat-empty-state"
-              className="flex min-h-full w-full flex-1 items-center justify-center px-6"
-            >
-              <div className="flex max-w-md flex-col items-center gap-6 text-center">
-                <div className="flex flex-col gap-2">
-                  <div className="text-[13px] font-medium tracking-tight text-white/70">
-                    Start a Thread with Pi
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-white/40">
-                    Ask about this Repository, or pick a suggestion below. Sign
-                    in from the prompt dock if the model needs authentication.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {CHAT_SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() =>
-                        window.dispatchEvent(
-                          new CustomEvent("pi-chat-suggestion", {
-                            detail: suggestion,
-                          }),
-                        )
-                      }
-                      className={cn(
-                        "inline-flex items-center rounded-md px-2.5 py-1",
-                        "text-[11px] text-white/40",
-                        "border border-white/[0.06] bg-white/[0.01]",
-                        "transition-colors duration-[var(--duration-fast)]",
-                        "hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/70",
-                        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent-ring)]",
-                      )}
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : null}
+          {!hasConversationState ? <ChatEmptyState /> : null}
 
           {turns.length > 0 ? (
             <ChatThreadVirtualTurnList
@@ -217,6 +163,12 @@ export function ChatThreadTranscript({
             >
               <SystemMessage tone="error" title={errorPresentation.title}>
                 <div className="space-y-2">
+                  <p
+                    data-testid="chat-error-detail"
+                    className="break-words text-white/80 select-text"
+                  >
+                    {getChatErrorDetail(lastError)}
+                  </p>
                   <p>{errorPresentation.guidance}</p>
                   {canRetryLastUser && lastUserMessageText ? (
                     <button
@@ -224,7 +176,7 @@ export function ChatThreadTranscript({
                       data-testid="chat-error-retry"
                       className={cn(
                         "inline-flex h-6 items-center gap-1 rounded-sm border border-white/[0.06] bg-white/[0.01] px-2",
-                        "text-[11px] font-medium tracking-wide text-white/50",
+                        "text-xs font-medium tracking-wide text-white/60",
                         "transition-colors duration-[var(--duration-fast)]",
                         "hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/80",
                       )}
@@ -240,14 +192,12 @@ export function ChatThreadTranscript({
             </div>
           ) : null}
 
-          {lastTurnShowDivider ? (
-            <div className="mt-auto">
-              <ResponseDivider
-                userTimestamp={lastTurn.userMessage?.timestamp ?? Date.now()}
-                assistantCompletedAt={lastTurn.lastAssistantTimestamp}
-                isWorking={lastTurnDividerWorking}
-              />
-            </div>
+          {completedTurn?.userMessage &&
+          completedTurn.lastAssistantTimestamp !== null ? (
+            <ResponseDivider
+              userTimestamp={completedTurn.userMessage.timestamp}
+              assistantCompletedAt={completedTurn.lastAssistantTimestamp}
+            />
           ) : null}
 
           {hasConversationState ? <ChatContainerScrollAnchor /> : null}

@@ -17,7 +17,7 @@ vi.mock("@/components/ui/phosphor-icons", () => {
   return {
     ChatText: Stub,
     X: Stub,
-    ICON_SIZE_XS: "size-3",
+    ICON_SIZE_XS: "size-3.5",
   };
 });
 

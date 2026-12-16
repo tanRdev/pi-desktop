@@ -190,7 +190,7 @@ describe("LeftSidebar", () => {
     await user.click(screen.getByText("feature/session-tabs"));
     await user.click(screen.getByText("History thread"));
     await user.click(screen.getByTestId("create-session-button"));
-    await user.click(screen.getByRole("button", { name: "Add workspace" }));
+    await user.click(screen.getByRole("button", { name: "Add repository" }));
 
     expect(onSelectWorktree).toHaveBeenCalledWith("worktree-2");
     expect(onSelectThread).toHaveBeenCalledWith("thread-history");
@@ -202,21 +202,24 @@ describe("LeftSidebar", () => {
     renderLeftSidebar();
 
     const rail = screen.getByTestId("left-sidebar");
-    expect(rail).toHaveClass("bg-[var(--color-bg-primary)]");
+    expect(rail).toHaveClass("bg-[var(--shell-sidebar-bg)]");
     expect(rail).toHaveClass("border-r");
     expect(rail).toHaveClass("border-white/[0.06]");
   });
 
-  it("uses the tab label typography for the Add workspace action", () => {
-    renderLeftSidebar();
+  it("starts a new thread in the open worktree", async () => {
+    const user = userEvent.setup();
+    const onCreateThread = vi.fn();
+    renderLeftSidebar({ onCreateThread });
 
-    const addWorkspaceButton = screen.getByRole("button", {
-      name: "Add workspace",
-    });
+    await user.click(screen.getByRole("button", { name: "New thread" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: "New thread in feature/session-tabs",
+      }),
+    );
 
-    expect(addWorkspaceButton).toHaveClass("text-[12px]");
-    expect(addWorkspaceButton).toHaveClass("tracking-wide");
-    expect(addWorkspaceButton).toHaveClass("font-medium");
+    expect(onCreateThread.mock.calls).toEqual([["worktree-1"], ["worktree-2"]]);
   });
 
   it("toggles the active workspace open state when the workspace row is clicked", async () => {

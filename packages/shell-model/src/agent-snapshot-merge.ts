@@ -97,7 +97,7 @@ export function mergeAgentSnapshots(
       incoming.lastError ??
       (promptError instanceof Error
         ? promptError.message
-        : status === "error"
+        : status === "error" || preserveLiveState
           ? current.lastError
           : null),
     contextUsage: incoming.contextUsage ?? current.contextUsage,

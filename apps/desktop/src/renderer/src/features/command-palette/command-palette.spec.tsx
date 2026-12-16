@@ -8,6 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { commandHistory } from "./command-history";
 import { CommandPalette } from "./command-palette";
 import {
   type Command,
@@ -17,6 +18,7 @@ import {
 
 function clearRegistry() {
   commandRegistry.clear();
+  commandHistory.clear();
 }
 
 function makeCommand(overrides: Partial<Command>): Command {
@@ -181,5 +183,48 @@ describe("<CommandPalette />", () => {
     await waitFor(() => {
       expect(screen.getByText("Alpha")).toBeInTheDocument();
     });
+  });
+
+  it("lists every command under recent ones, in the order arrow keys follow", async () => {
+    registerCommand(makeCommand({ id: "a", title: "Alpha", group: "One" }));
+    registerCommand(makeCommand({ id: "b", title: "Beta", group: "Two" }));
+    registerCommand(makeCommand({ id: "c", title: "Gamma", group: "One" }));
+    commandHistory.recordInvocation("b");
+    render(<CommandPalette open onOpenChange={() => undefined} />);
+    const input = await screen.findByTestId("command-palette-input");
+
+    expect(
+      screen.getAllByRole("option").map((row) => row.dataset.cmdId),
+    ).toEqual(["b", "a", "c"]);
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(screen.getByTestId("command-row-c")).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+  });
+
+  it("re-checks which commands apply each time it opens", async () => {
+    let available = false;
+    registerCommand(
+      makeCommand({ id: "a", title: "Alpha", when: () => available }),
+    );
+    commandHistory.recordInvocation("a");
+    const { rerender } = render(
+      <CommandPalette open onOpenChange={() => undefined} />,
+    );
+    expect(screen.queryByTestId("command-row-a")).toBeNull();
+
+    rerender(<CommandPalette open={false} onOpenChange={() => undefined} />);
+    available = true;
+    rerender(<CommandPalette open onOpenChange={() => undefined} />);
+    expect(await screen.findByTestId("command-row-a")).toBeInTheDocument();
+  });
+
+  it("shows one way to close, not a button over the Esc hint", async () => {
+    render(<CommandPalette open onOpenChange={() => undefined} />);
+    await screen.findByTestId("command-palette");
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
   });
 });

@@ -13,7 +13,6 @@ export {
   unregister,
   useCommands,
 } from "./command-registry";
-export type { ThemeMode } from "./default-commands";
 export {
   DEFAULT_COMMANDS,
   installDefaultCommands,

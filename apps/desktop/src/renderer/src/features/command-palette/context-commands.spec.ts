@@ -1,53 +1,46 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  type CommandContext,
+  resetCommandContext,
+  setCommandContext,
+} from "./command-context";
 import { commandRegistry } from "./command-registry";
 import {
-  __internal,
+  CLOSE_FILE_EVENT,
   CONTEXT_COMMANDS,
   installContextCommands,
 } from "./context-commands";
 
-const { context, defaultContext } = __internal;
+const RUN_CONTEXT = {
+  modifier: false,
+  close: () => undefined,
+  keepOpen: () => undefined,
+};
+
+function publish(overrides: Partial<CommandContext>) {
+  setCommandContext({
+    hasRepository: true,
+    hasWorktree: true,
+    hasActiveThread: true,
+    openFileId: null,
+    workspacePath: null,
+    ...overrides,
+  });
+}
+
+function visibleIds(): string[] {
+  return commandRegistry.search("").map((hit) => hit.command.id);
+}
 
 afterEach(() => {
   commandRegistry.clear();
-  delete window.__piCommandContext;
+  resetCommandContext();
+  Reflect.deleteProperty(window, "piDesktop");
 });
 
 describe("context-commands", () => {
-  const expectedIds = [
-    "editor-close-file",
-    "editor-save-file",
-    "editor-reveal-in-tree",
-    "thread-archive",
-    "thread-rename",
-    "thread-share-transcript",
-    "terminal-clear",
-    "terminal-copy-output",
-  ] as const;
-
-  it("exposes all documented context command ids", () => {
-    const ids = CONTEXT_COMMANDS.map((c) => c.id);
-    for (const id of expectedIds) {
-      expect(ids).toContain(id);
-    }
-  });
-
-  it("registers every context command into the global registry", () => {
-    const dispose = installContextCommands();
-    try {
-      for (const id of expectedIds) {
-        expect(commandRegistry.get(id)).toBeDefined();
-      }
-    } finally {
-      dispose();
-    }
-    for (const id of expectedIds) {
-      expect(commandRegistry.get(id)).toBeUndefined();
-    }
-  });
-
-  it("is idempotent — second install is a no-op", () => {
+  it("installs once and removes everything on teardown", () => {
     const first = installContextCommands();
     const second = installContextCommands();
     expect(commandRegistry.list()).toHaveLength(CONTEXT_COMMANDS.length);
@@ -57,171 +50,44 @@ describe("context-commands", () => {
     expect(commandRegistry.list()).toHaveLength(0);
   });
 
-  it("invokes run without throwing for editor commands", () => {
+  it("hides commands whose target is not open", () => {
     const dispose = installContextCommands();
-    try {
-      const cmd = commandRegistry.get("editor-close-file");
-      expect(cmd).toBeDefined();
-      expect(() =>
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        }),
-      ).not.toThrow();
-    } finally {
-      dispose();
-    }
+    expect(visibleIds()).toEqual([]);
+
+    publish({ openFileId: "file-1" });
+    expect(visibleIds()).toEqual(["editor-close-file"]);
+
+    publish({ workspacePath: "/tmp/repo" });
+    expect(visibleIds()).toEqual(["copy-path"]);
+    dispose();
   });
 
-  it("invokes run without throwing for thread commands", () => {
+  it("closes the file that is open", () => {
+    const listener = vi.fn();
+    window.addEventListener(CLOSE_FILE_EVENT, listener);
     const dispose = installContextCommands();
-    try {
-      const cmd = commandRegistry.get("thread-archive");
-      expect(cmd).toBeDefined();
-      expect(() =>
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        }),
-      ).not.toThrow();
-    } finally {
-      dispose();
-    }
+    publish({ openFileId: "file-1" });
+
+    commandRegistry.run("editor-close-file", RUN_CONTEXT);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({ windowId: "file-1" });
+    dispose();
+    window.removeEventListener(CLOSE_FILE_EVENT, listener);
   });
 
-  it("invokes run without throwing for terminal commands", () => {
+  it("copies the worktree path, not the app's own page path", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window, "piDesktop", {
+      value: { clipboard: { writeText } },
+      configurable: true,
+    });
     const dispose = installContextCommands();
-    try {
-      const cmd = commandRegistry.get("terminal-clear");
-      expect(cmd).toBeDefined();
-      expect(() =>
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        }),
-      ).not.toThrow();
-    } finally {
-      dispose();
-    }
-  });
+    publish({ workspacePath: "/tmp/repo" });
 
-  describe("when predicates", () => {
-    it("editor commands are hidden by default (no focused file)", () => {
-      const defaults = defaultContext();
-      expect(defaults.hasFocusedEditorFile).toBe(false);
-      expect(defaults.hasActiveThread).toBe(false);
-      expect(defaults.hasFocusedTerminal).toBe(false);
-    });
+    commandRegistry.run("copy-path", RUN_CONTEXT);
 
-    it("editor commands return true when hasFocusedEditorFile is true", () => {
-      window.__piCommandContext = {
-        hasFocusedEditorFile: true,
-        hasActiveThread: false,
-        hasFocusedTerminal: false,
-      };
-      expect(context().hasFocusedEditorFile).toBe(true);
-      const editorCmd = CONTEXT_COMMANDS.find(
-        (c) => c.id === "editor-close-file",
-      );
-      expect(editorCmd).toBeDefined();
-      expect(editorCmd?.when?.()).toBe(true);
-    });
-
-    it("editor commands return false when hasFocusedEditorFile is false", () => {
-      window.__piCommandContext = {
-        hasFocusedEditorFile: false,
-        hasActiveThread: true,
-        hasFocusedTerminal: true,
-      };
-      const editorCmd = CONTEXT_COMMANDS.find(
-        (c) => c.id === "editor-save-file",
-      );
-      expect(editorCmd?.when?.()).toBe(false);
-    });
-
-    it("thread commands return true when hasActiveThread is true", () => {
-      window.__piCommandContext = {
-        hasFocusedEditorFile: false,
-        hasActiveThread: true,
-        hasFocusedTerminal: false,
-      };
-      const threadCmd = CONTEXT_COMMANDS.find((c) => c.id === "thread-rename");
-      expect(threadCmd?.when?.()).toBe(true);
-    });
-
-    it("thread commands return false when hasActiveThread is false", () => {
-      window.__piCommandContext = {
-        hasFocusedEditorFile: true,
-        hasActiveThread: false,
-        hasFocusedTerminal: false,
-      };
-      const threadCmd = CONTEXT_COMMANDS.find(
-        (c) => c.id === "thread-share-transcript",
-      );
-      expect(threadCmd?.when?.()).toBe(false);
-    });
-
-    it("terminal commands return true when hasFocusedTerminal is true", () => {
-      window.__piCommandContext = {
-        hasFocusedEditorFile: false,
-        hasActiveThread: false,
-        hasFocusedTerminal: true,
-      };
-      const termCmd = CONTEXT_COMMANDS.find(
-        (c) => c.id === "terminal-copy-output",
-      );
-      expect(termCmd?.when?.()).toBe(true);
-    });
-
-    it("terminal commands return false when hasFocusedTerminal is false", () => {
-      window.__piCommandContext = {
-        hasFocusedEditorFile: true,
-        hasActiveThread: true,
-        hasFocusedTerminal: false,
-      };
-      const termCmd = CONTEXT_COMMANDS.find((c) => c.id === "terminal-clear");
-      expect(termCmd?.when?.()).toBe(false);
-    });
-  });
-
-  describe("command dispatch", () => {
-    it("dispatches pi:context:close-file event on editor-close-file", () => {
-      const listener = vi.fn();
-      window.addEventListener("pi:context:close-file", listener);
-      const dispose = installContextCommands();
-      try {
-        const cmd = commandRegistry.get("editor-close-file");
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        });
-        expect(listener).toHaveBeenCalledTimes(1);
-      } finally {
-        dispose();
-        window.removeEventListener("pi:context:close-file", listener);
-      }
-    });
-
-    it("dispatches pi:context:archive-thread event on thread-archive", () => {
-      const listener = vi.fn();
-      window.addEventListener("pi:context:archive-thread", listener);
-      const dispose = installContextCommands();
-      try {
-        const cmd = commandRegistry.get("thread-archive");
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        });
-        expect(listener).toHaveBeenCalledTimes(1);
-      } finally {
-        dispose();
-        window.removeEventListener("pi:context:archive-thread", listener);
-      }
-    });
+    expect(writeText).toHaveBeenCalledWith("/tmp/repo");
+    dispose();
   });
 });

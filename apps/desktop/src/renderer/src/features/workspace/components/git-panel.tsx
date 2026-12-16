@@ -268,7 +268,7 @@ export function GitPanel({
             onAskAboutSelection={onAskAboutDiffSelection}
           />
         ) : diffLoading ? (
-          <div className="flex h-full items-center justify-center text-[11px] text-white/50">
+          <div className="flex h-full items-center justify-center text-sm text-white/60">
             Loading diff...
           </div>
         ) : (

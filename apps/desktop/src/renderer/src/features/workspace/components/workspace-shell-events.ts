@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CLOSE_FILE_EVENT } from "@/features/command-palette/context-commands";
 import { toast } from "@/lib/toast";
 import { OPEN_MESSAGE_EVENT } from "./thread-search/thread-search-host";
 
@@ -8,6 +9,9 @@ interface WorkspaceShellEventsOptions {
   onToggleSidebar: () => void;
   onSelectThread: (threadId: string) => void | Promise<void>;
   onTargetMessage: (messageId: string) => void;
+  onAddRepository?: () => void | Promise<void>;
+  onConnectProvider?: (providerId?: string) => void;
+  onCloseFileWindow?: (windowId: string) => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,6 +75,9 @@ export function useWorkspaceShellEvents({
   onToggleSidebar,
   onSelectThread,
   onTargetMessage,
+  onAddRepository,
+  onConnectProvider,
+  onCloseFileWindow,
 }: WorkspaceShellEventsOptions) {
   React.useEffect(() => {
     const handleCommand = (event: Event) => {
@@ -87,6 +94,16 @@ export function useWorkspaceShellEvents({
 
       if (commandId === "toggle-sidebar") {
         onToggleSidebar();
+        return;
+      }
+
+      if (commandId === "open-folder") {
+        void onAddRepository?.();
+        return;
+      }
+
+      if (commandId === "connect-provider") {
+        onConnectProvider?.();
         return;
       }
 
@@ -142,6 +159,15 @@ export function useWorkspaceShellEvents({
       }
     };
 
+    const handleCloseFile = (event: Event) => {
+      const detail = getEventDetail(event);
+      const windowId = detail ? getStringDetail(detail, "windowId") : null;
+      if (windowId) {
+        onCloseFileWindow?.(windowId);
+      }
+    };
+
+    window.addEventListener(CLOSE_FILE_EVENT, handleCloseFile);
     window.addEventListener("pi:command", handleCommand);
     window.addEventListener("pi:command:new-thread", handleNewThreadCommand);
     window.addEventListener(
@@ -152,6 +178,7 @@ export function useWorkspaceShellEvents({
     window.addEventListener(OPEN_MESSAGE_EVENT, handleOpenMessage);
 
     return () => {
+      window.removeEventListener(CLOSE_FILE_EVENT, handleCloseFile);
       window.removeEventListener("pi:command", handleCommand);
       window.removeEventListener(
         "pi:command:new-thread",
@@ -166,6 +193,9 @@ export function useWorkspaceShellEvents({
     };
   }, [
     activeWorktreeId,
+    onAddRepository,
+    onCloseFileWindow,
+    onConnectProvider,
     onCreateThread,
     onSelectThread,
     onTargetMessage,

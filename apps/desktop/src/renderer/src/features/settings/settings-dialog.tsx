@@ -1,5 +1,4 @@
 import { cn } from "@pi-desktop/ui";
-import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +27,7 @@ import { TerminalSection } from "./sections/terminal";
 import { UpdatesSection } from "./sections/updates";
 import { useSettings } from "./use-settings";
 
-type SectionId =
+export type SectionId =
   | "appearance"
   | "editor"
   | "terminal"
@@ -43,25 +42,34 @@ const SECTIONS: Array<{
   label: string;
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
+  { id: "agent", label: "Pi", Icon: Robot },
   { id: "appearance", label: "Appearance", Icon: PaintBrush },
   { id: "editor", label: "Editor", Icon: Faders },
   { id: "terminal", label: "Terminal", Icon: TerminalWindow },
   { id: "shortcuts", label: "Shortcuts", Icon: Keyboard },
-  { id: "agent", label: "Agent", Icon: Robot },
   { id: "notifications", label: "Notifications", Icon: Bell },
   { id: "updates", label: "Updates", Icon: Download },
   { id: "danger-zone", label: "Danger zone", Icon: ShieldLock },
 ];
 
+export const DEFAULT_SECTION: SectionId = "agent";
+
+export function isSectionId(value: unknown): value is SectionId {
+  return SECTIONS.some((section) => section.id === value);
+}
+
 export function SettingsDialog({
   open,
   onOpenChange,
+  activeSection,
+  onSectionChange: setActiveSection,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  activeSection: SectionId;
+  onSectionChange: (section: SectionId) => void;
 }) {
   const { settings, update, reset } = useSettings();
-  const [activeSection, setActiveSection] = useState<SectionId>("appearance");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -70,7 +78,7 @@ export function SettingsDialog({
         className="sm:max-w-3xl w-[min(860px,calc(100vw-2rem))] p-0"
       >
         <DialogHeader className="flex-row items-center gap-2">
-          <Gear className="size-4 text-white/60" />
+          <Gear className="size-4 text-white/70" />
           <div className="flex flex-col gap-0.5">
             <DialogTitle>Settings</DialogTitle>
             <DialogDescription>
@@ -95,13 +103,13 @@ export function SettingsDialog({
                   data-testid={`settings-tab-${id}`}
                   onClick={() => setActiveSection(id)}
                   className={cn(
-                    "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[11px] transition-colors outline-none",
+                    "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors outline-none",
                     isActive
                       ? "bg-white/[0.08] text-white/90"
-                      : "text-white/50 hover:bg-white/[0.06] hover:text-white/80",
+                      : "text-white/60 hover:bg-white/[0.06] hover:text-white/80",
                   )}
                 >
-                  <Icon className="size-3.5" />
+                  <Icon className="size-4" />
                   <span>{label}</span>
                 </button>
               );
@@ -122,7 +130,9 @@ export function SettingsDialog({
               <TerminalSection settings={settings} update={update} />
             ) : null}
             {activeSection === "shortcuts" ? <ShortcutsSection /> : null}
-            {activeSection === "agent" ? <AgentSection /> : null}
+            {activeSection === "agent" ? (
+              <AgentSection onClose={() => onOpenChange(false)} />
+            ) : null}
             {activeSection === "notifications" ? (
               <NotificationsSection />
             ) : null}

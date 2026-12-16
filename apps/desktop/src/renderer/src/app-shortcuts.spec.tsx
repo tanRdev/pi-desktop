@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppShortcuts } from "./app-shortcuts";
 import { globalShortcutRegistry } from "./lib/keyboard";
@@ -14,47 +14,26 @@ describe("AppShortcuts", () => {
     globalShortcutRegistry.clear();
   });
 
-  it("dispatches reload-window through the shared command payload", () => {
-    const events: Array<string> = [];
-    const listener = (event: Event) => {
-      if (!(event instanceof CustomEvent)) {
-        return;
-      }
-
-      const detail = event.detail;
-      if (!detail || typeof detail !== "object") {
-        return;
-      }
-
-      const commandId = Reflect.get(detail, "commandId");
-      if (typeof commandId === "string") {
-        events.push(commandId);
-      }
-    };
-
-    window.addEventListener("pi:command", listener);
+  it("registers the app-wide shortcuts", () => {
     render(<AppShortcuts />);
 
-    expect(
-      globalShortcutRegistry
-        .list()
-        .some((entry) => entry.id === "app.reload-window"),
-    ).toBe(true);
+    expect(globalShortcutRegistry.list().map((entry) => entry.id)).toEqual([
+      "command-palette.open.alias",
+      "app.reload-window",
+    ]);
+  });
 
-    act(() => {
-      const reloadShortcut = globalShortcutRegistry
-        .list()
-        .find((entry) => entry.id === "app.reload-window");
+  it.each([
+    { key: "z", metaKey: true },
+    { key: "z", ctrlKey: true },
+    { key: "z", metaKey: true, shiftKey: true },
+    { key: "y", ctrlKey: true },
+  ])("leaves undo and redo to the text field: %o", (init) => {
+    render(<AppShortcuts />);
+    const event = new KeyboardEvent("keydown", { ...init, cancelable: true });
 
-      if (!reloadShortcut) {
-        throw new Error("Expected reload shortcut to be registered");
-      }
+    globalShortcutRegistry.handleEvent(event);
 
-      reloadShortcut.run(new KeyboardEvent("keydown"));
-    });
-
-    expect(events).toEqual(["reload-window"]);
-
-    window.removeEventListener("pi:command", listener);
+    expect(event.defaultPrevented).toBe(false);
   });
 });

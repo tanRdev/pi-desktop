@@ -18,7 +18,7 @@ describe("Button", () => {
     expect(button).toHaveAttribute("data-variant", "default");
     expect(button).toHaveAttribute("data-size", "default");
     expect(button.className).toContain("inline-flex");
-    expect(button.className).toContain("bg-white/[0.75]");
+    expect(button.className).toContain("bg-accent");
   });
 
   it("supports asChild composition", () => {

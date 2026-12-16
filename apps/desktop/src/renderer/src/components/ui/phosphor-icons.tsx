@@ -29,8 +29,10 @@ import {
   ArrowUpRight,
   At,
   Bell,
+  BookOpen,
   BracketsAngle,
   Brain,
+  Bug,
   Calendar,
   CaretDown,
   CaretLeft,
@@ -74,6 +76,7 @@ import {
   GitMerge,
   GitPullRequest,
   Globe,
+  Hammer,
   type IconProps,
   Image,
   Info,
@@ -82,12 +85,14 @@ import {
   Lightning,
   Link,
   List,
+  ListChecks,
   Lock,
   MagnifyingGlass,
   Microphone,
   Minus,
   MinusCircle,
   NavigationArrow,
+  NotePencil,
   Package,
   PaintBrush,
   Paperclip,
@@ -103,6 +108,7 @@ import {
   Robot,
   Shield,
   SidebarSimple,
+  SignIn,
   SignOut,
   Sparkle,
   Spinner,
@@ -187,8 +193,10 @@ export {
   ArrowUpRight,
   At,
   Bell,
+  BookOpen,
   Brain,
   BracketsAngle,
+  Bug,
   Calendar,
   CaretDown,
   CaretLeft,
@@ -233,18 +241,21 @@ export {
   GitPullRequest,
   Globe,
   Image,
+  Hammer,
   Info,
   Keyboard,
   Layout,
   Lightning,
   Link,
   List,
+  ListChecks,
   Lock,
   MagnifyingGlass,
   Microphone,
   Minus,
   MinusCircle,
   NavigationArrow,
+  NotePencil,
   Package,
   PaintBrush,
   SquaresFour,
@@ -261,6 +272,7 @@ export {
   Robot,
   Shield,
   SidebarSimple,
+  SignIn,
   SignOut,
   Sparkle,
   Spinner,
@@ -294,10 +306,10 @@ export {
 // ============================================
 
 /** 12px - Extra small: inline text, compact lists, status indicators */
-export const ICON_SIZE_XS = "size-3";
+export const ICON_SIZE_XS = "size-3.5";
 
 /** 14px - Small: buttons, navigation items, chips */
-export const ICON_SIZE_SM = "size-3.5";
+export const ICON_SIZE_SM = "size-4";
 
 /** 20px - Medium: standard UI elements, toolbars (default per cheatsheet) */
 export const ICON_SIZE_MD = "size-5";

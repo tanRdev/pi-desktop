@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WorkspaceShellMainPaneProps } from "./workspace-shell-main-pane";
 import { WorkspaceShellMainPane } from "./workspace-shell-main-pane";
@@ -37,6 +37,8 @@ function createMainPaneProps(
     activeThreadId: "thread-1",
     activeThreadTitle: "Signal",
     hasActiveThread: true,
+    hasRepository: true,
+    isSidebarCollapsed: false,
     hasChangesToCommit: false,
     hasCommitsToPush: false,
     isPromptExecuting: false,
@@ -49,7 +51,7 @@ function createMainPaneProps(
     autocompleteSuggestions: [],
     autocompleteSelectedIndex: -1,
     displayAgentStatus: "Ready",
-    runtimeModeLabel: "Build",
+    agentMode: "cli",
     providerSnapshots: [],
     currentModelValue: "google::gemini-2.5-pro",
     contextUsage: {
@@ -64,6 +66,10 @@ function createMainPaneProps(
     threadLastError: null,
     targetMessageId: null,
     onTargetMessageNavigated: vi.fn(),
+    onAddRepository: vi.fn(),
+    onCreateWorktree: vi.fn(),
+    onCreateThread: vi.fn(async () => "thread-2"),
+    onToggleSidebar: vi.fn(),
     onToggleTerminal: vi.fn(),
     onSelectContextSurface: vi.fn(),
     onCloseFileWindow: vi.fn(),
@@ -97,6 +103,44 @@ describe("WorkspaceShellMainPane", () => {
     expect(screen.getByTestId("title-bar")).toBeInTheDocument();
     expect(screen.getByTestId("chat-thread-panel")).toBeInTheDocument();
     expect(screen.getByTestId("prompt-dock")).toBeInTheDocument();
+  });
+
+  it("offers to add a repository when none is open", () => {
+    const props = createMainPaneProps({
+      hasRepository: false,
+      hasActiveThread: false,
+      activeThreadId: null,
+      activeWorktreeId: null,
+    });
+    render(<WorkspaceShellMainPane {...props} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a repository" }));
+    expect(props.onAddRepository).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers a new thread when a worktree has none open", () => {
+    const props = createMainPaneProps({
+      hasActiveThread: false,
+      activeThreadId: null,
+    });
+    render(<WorkspaceShellMainPane {...props} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "New thread" }));
+    expect(props.onCreateThread).toHaveBeenCalledWith("worktree-1");
+  });
+
+  it("warns that replies are simulated only in mock mode", () => {
+    const { rerender } = render(
+      <WorkspaceShellMainPane {...createMainPaneProps()} />,
+    );
+    expect(screen.queryByTestId("mock-agent-notice")).toBeNull();
+
+    rerender(
+      <WorkspaceShellMainPane
+        {...createMainPaneProps({ agentMode: "mock" })}
+      />,
+    );
+    expect(screen.getByTestId("mock-agent-notice")).toBeInTheDocument();
   });
 
   it("renders the selected file and hides the prompt dock", () => {

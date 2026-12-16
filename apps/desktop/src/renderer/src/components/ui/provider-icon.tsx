@@ -1,3 +1,6 @@
+import { GithubLogo } from "@phosphor-icons/react";
+import { cn } from "@pi-desktop/ui";
+
 const PROVIDER_ICON_SIZE = 16;
 
 function GoogleIcon({ className }: { className?: string }) {
@@ -33,17 +36,12 @@ function GoogleIcon({ className }: { className?: string }) {
 function AnthropicIcon({ className }: { className?: string }) {
   return (
     <svg
-      width={PROVIDER_ICON_SIZE}
-      height={PROVIDER_ICON_SIZE}
+      className={cn("size-4 text-[#d97757]", className)}
       viewBox="0 0 24 24"
-      fill="none"
-      className={className}
+      fill="currentColor"
       aria-hidden="true"
     >
-      <path
-        d="M17.304 3.541l-5.357 16.918H8.698L14.052 3.54h3.252zm-7.058 0L4.89 20.46H8.14l5.357-16.918H10.246z"
-        fill="#D4A574"
-      />
+      <path d="M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.292 5.945Z" />
     </svg>
   );
 }
@@ -151,6 +149,11 @@ const PROVIDER_ICONS: Record<string, React.FC<{ className?: string }>> = {
   google: GoogleIcon,
   anthropic: AnthropicIcon,
   openai: OpenAIIcon,
+  "openai-codex": OpenAIIcon,
+  "google-ai-ultra": GoogleIcon,
+  "google-gemini-cli": GoogleIcon,
+  "google-vertex": GoogleIcon,
+  "github-copilot": GithubLogo,
   xai: XaiIcon,
   "x-ai": XaiIcon,
   deepseek: DeepSeekIcon,
@@ -172,6 +175,11 @@ const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
   google: "Google",
   anthropic: "Anthropic",
   openai: "OpenAI",
+  "openai-codex": "OpenAI (ChatGPT)",
+  "github-copilot": "GitHub Copilot",
+  openrouter: "OpenRouter",
+  "kimi-coding": "Kimi",
+  "google-ai-ultra": "Google AI Ultra",
   xai: "xAI",
   "x-ai": "xAI",
   deepseek: "DeepSeek",

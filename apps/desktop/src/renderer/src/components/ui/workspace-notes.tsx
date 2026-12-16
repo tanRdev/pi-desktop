@@ -39,10 +39,10 @@ Write your notes here...
             type="button"
             onClick={() => setIsEditing(true)}
             className={cn(
-              "px-2 py-0.5 text-[11px] font-medium tracking-tight rounded-md transition-all duration-150 ease-out",
+              "px-2 py-0.5 text-xs font-medium tracking-tight rounded-md transition-all duration-150 ease-out",
               isEditing
                 ? "bg-white/[0.06] text-white/80"
-                : "text-white/40 hover:bg-white/[0.06] hover:text-white/80",
+                : "text-white/55 hover:bg-white/[0.06] hover:text-white/80",
             )}
           >
             Edit
@@ -51,16 +51,16 @@ Write your notes here...
             type="button"
             onClick={() => setIsEditing(false)}
             className={cn(
-              "px-2 py-0.5 text-[11px] font-medium tracking-tight rounded-md transition-all duration-150 ease-out",
+              "px-2 py-0.5 text-xs font-medium tracking-tight rounded-md transition-all duration-150 ease-out",
               !isEditing
                 ? "bg-white/[0.06] text-white/80"
-                : "text-white/40 hover:bg-white/[0.06] hover:text-white/80",
+                : "text-white/55 hover:bg-white/[0.06] hover:text-white/80",
             )}
           >
             Preview
           </button>
         </div>
-        <span className="text-[11px] font-medium text-white/50 tracking-wide">
+        <span className="text-xs font-medium text-white/60 tracking-wide">
           Markdown
         </span>
       </div>
@@ -73,14 +73,14 @@ Write your notes here...
               value={content}
               onChange={handleChange}
               placeholder={placeholder}
-              className="h-full w-full resize-none border-0 bg-transparent p-0 text-[11px] font-mono leading-relaxed text-white/80 placeholder:text-white/55 focus:outline-none focus-visible:ring-0"
+              className="h-full w-full resize-none border-0 bg-transparent p-0 text-xs font-mono leading-relaxed text-white/80 placeholder:text-white/65 focus:outline-none focus-visible:ring-0"
             />
           ) : (
             <div className="prose prose-sm prose-invert max-w-none font-mono">
               {content ? (
                 <Markdown>{content}</Markdown>
               ) : (
-                <p className="text-white/40 font-medium tracking-wide text-[11px]">
+                <p className="text-white/55 font-medium tracking-wide text-xs">
                   No notes yet. Switch to Edit mode to add content.
                 </p>
               )}

@@ -1,10 +1,8 @@
-import { useTheme } from "@/lib/theme";
 import { useZoom } from "@/lib/zoom";
 import {
   SettingsNumberInput,
   SettingsRow,
   SettingsSection,
-  SettingsSelect,
   SettingsTextInput,
   SettingsToggle,
 } from "../controls";
@@ -17,7 +15,6 @@ export function AppearanceSection({
   settings: UiSettings;
   update: (updater: SettingsUpdater) => void;
 }) {
-  const { theme, setTheme } = useTheme();
   const { zoom, setZoom } = useZoom();
 
   return (
@@ -25,28 +22,6 @@ export function AppearanceSection({
       title="Appearance"
       description="Control how Pi Desktop looks and feels."
     >
-      <SettingsRow
-        label="Theme"
-        description="Use system, light, or dark theme."
-        htmlFor="settings-theme"
-      >
-        <SettingsSelect
-          id="settings-theme"
-          value={theme}
-          onChange={(value) => {
-            const next =
-              value === "light" || value === "dark" || value === "system"
-                ? value
-                : "system";
-            setTheme(next);
-          }}
-          options={[
-            { value: "system", label: "System" },
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-        />
-      </SettingsRow>
       <SettingsRow
         label="Zoom"
         description="Scale the entire interface."

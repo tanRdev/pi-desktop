@@ -2,6 +2,7 @@ import type { AgentMessageSnapshot } from "@pi-desktop/shared";
 import { cn } from "@pi-desktop/ui";
 import * as React from "react";
 import { EnhancedMessage } from "@/components/ui/enhanced-message";
+import { FeedbackBar } from "@/components/ui/feedback-bar";
 import { SystemMessage } from "@/components/ui/system-message";
 import { Tool, type ToolPart } from "@/components/ui/tool";
 import type { ChatThreadTurn } from "./chat/chat-thread-turns";
@@ -16,7 +17,6 @@ type ChatMessageRowProps = {
   message: AgentMessageSnapshot;
   index: number;
   onCopyMessage: (text: string) => void;
-  userTimestamp?: number;
   isFailedLastUser?: boolean;
   canEditUser?: boolean;
   isEditing?: boolean;
@@ -63,17 +63,10 @@ function buildToolPart(message: AgentMessageSnapshot): ToolPart {
 
 interface ChatMessageBodyProps {
   message: AgentMessageSnapshot;
-  onCopy: () => void;
   index: number;
-  userTimestamp?: number;
 }
 
-function ChatMessageBody({
-  message,
-  onCopy,
-  index,
-  userTimestamp,
-}: ChatMessageBodyProps) {
+function ChatMessageBody({ message, index }: ChatMessageBodyProps) {
   switch (message.role) {
     case "system":
       return (
@@ -106,7 +99,6 @@ function ChatMessageBody({
           content={message.text}
           status={message.status}
           animationIndex={index}
-          timestamp={message.timestamp}
         />
       );
     default:
@@ -126,10 +118,7 @@ function ChatMessageBody({
           content={message.text || ""}
           isMarkdown={true}
           status={message.status}
-          onCopy={onCopy}
           animationIndex={index}
-          timestamp={message.timestamp}
-          userTimestamp={userTimestamp}
         />
       );
   }
@@ -137,11 +126,14 @@ function ChatMessageBody({
 
 const MemoizedChatMessageBody = React.memo(ChatMessageBody);
 
+/** Details and actions stay out of the way until a message is pointed at. */
+const REVEAL_ON_HOVER =
+  "opacity-0 transition-opacity duration-[var(--duration-fast)] group-hover:opacity-100 focus-within:opacity-100";
+
 const ChatMessageRow = React.memo(function ChatMessageRow({
   message,
   index,
   onCopyMessage,
-  userTimestamp,
   isFailedLastUser,
   canEditUser,
   isEditing,
@@ -166,7 +158,7 @@ const ChatMessageRow = React.memo(function ChatMessageRow({
     <div
       className={cn(
         "group flex w-full flex-col px-0 py-2",
-        isUser && "justify-end items-end",
+        isUser && "justify-end items-end pt-5",
         isAssistant && "justify-start items-start",
         (isSystem || isTool) && "justify-center items-center",
         "stagger-item",
@@ -183,10 +175,10 @@ const ChatMessageRow = React.memo(function ChatMessageRow({
       >
         <div
           className={cn(
-            "w-full text-sm leading-6",
-            isUser && "text-white/70 text-right",
-            isAssistant && "text-white/70",
-            (isSystem || isTool) && "text-white/40",
+            "w-full text-base leading-relaxed",
+            isUser && "text-white/90",
+            isAssistant && "text-white/85",
+            (isSystem || isTool) && "text-white/55",
           )}
         >
           {isUser && isEditing && onSubmitEdit && onCancelEdit ? (
@@ -196,17 +188,12 @@ const ChatMessageRow = React.memo(function ChatMessageRow({
               onSubmit={onSubmitEdit}
             />
           ) : (
-            <MemoizedChatMessageBody
-              message={message}
-              onCopy={() => onCopyMessage(message.text)}
-              index={index}
-              userTimestamp={userTimestamp}
-            />
+            <MemoizedChatMessageBody message={message} index={index} />
           )}
         </div>
 
         {showUserActions ? (
-          <div className="flex w-full flex-col items-end gap-1">
+          <div className="-mb-4 flex w-full items-center justify-end gap-2">
             <MessageActions
               text={message.text}
               canRetry={isFailedLastUser}
@@ -215,14 +202,26 @@ const ChatMessageRow = React.memo(function ChatMessageRow({
               onStartEdit={onStartEdit}
               align="end"
             />
-            <MessageTimestamp timestamp={message.timestamp} />
+            <MessageTimestamp
+              timestamp={message.timestamp}
+              className={REVEAL_ON_HOVER}
+            />
           </div>
         ) : null}
 
         {showAssistantFooter ? (
-          <div className="flex w-full items-center gap-2 pt-0.5">
-            <TokenCount tokens={tokens} />
+          <div
+            className={cn(
+              "-mb-2 flex w-full items-center gap-2",
+              REVEAL_ON_HOVER,
+            )}
+          >
+            <FeedbackBar
+              className="-ml-1 pt-0"
+              onCopy={() => onCopyMessage(message.text)}
+            />
             <MessageTimestamp timestamp={message.timestamp} />
+            <TokenCount tokens={tokens} />
           </div>
         ) : null}
       </div>
@@ -266,7 +265,6 @@ export const ChatThreadTranscriptTurn = React.memo(
           message={message}
           index={index}
           onCopyMessage={onCopyMessage}
-          userTimestamp={turn.userMessage?.timestamp}
           isFailedLastUser={isUserRetryTarget}
           canEditUser={canEditUser}
           isEditing={editingMessageId === message.id}

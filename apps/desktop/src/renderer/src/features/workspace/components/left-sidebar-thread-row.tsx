@@ -1,7 +1,7 @@
 import type { WorktreeSnapshot } from "@pi-desktop/shared";
 import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@pi-desktop/ui";
 import * as React from "react";
-import { Chat } from "@/components/ui/phosphor-icons";
+import { formatShortAge } from "./left-sidebar-relative-time";
 import { StatusIndicator } from "./left-sidebar-tree-indicators";
 import {
   type IndicatorState,
@@ -40,6 +40,7 @@ function ThreadRowImpl({
         <TooltipTrigger asChild>
           <button
             type="button"
+            aria-current={isActive ? "true" : undefined}
             onClick={() => onSelect(thread.id)}
             onContextMenu={(e) => {
               e.preventDefault();
@@ -47,27 +48,25 @@ function ThreadRowImpl({
               onContextMenu?.(e, thread.id, threadTitle);
             }}
             className={cn(
-              "group flex w-full min-w-0 items-center gap-2 pl-[11px] pr-2 py-1.5 text-left text-[12px]",
+              "flex h-8 w-full min-w-0 items-center gap-2 rounded-md pl-4 pr-2 text-left text-sm",
               "transition-colors duration-150",
+              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
               isActive
-                ? "text-white"
-                : "text-white/40 hover:bg-white/[0.06] hover:text-white/65",
+                ? "bg-white/[0.09] text-white"
+                : resolvedState === "idle"
+                  ? "text-white/65 hover:bg-white/[0.05] hover:text-white/90"
+                  : "text-white/90 hover:bg-white/[0.05]",
             )}
           >
-            <Chat
-              aria-hidden="true"
-              weight="regular"
-              className={cn(
-                "size-3 shrink-0 transition-colors duration-150",
-                isActive
-                  ? "text-white/60"
-                  : "text-white/50 group-hover:text-white/45",
-              )}
-            />
-            <span className="min-w-0 flex-1 truncate">{threadTitle}</span>
-            {resolvedState !== "idle" && (
+            <span className="flex size-3.5 shrink-0 items-center justify-center">
               <StatusIndicator state={resolvedState} />
-            )}
+            </span>
+            <span className="min-w-0 flex-1 truncate">{threadTitle}</span>
+            {thread.lastActivityAt !== null ? (
+              <span className="shrink-0 text-xs tabular-nums text-white/50">
+                {formatShortAge(thread.lastActivityAt, Date.now())}
+              </span>
+            ) : null}
           </button>
         </TooltipTrigger>
         <TooltipContent side="right">{tooltipText}</TooltipContent>

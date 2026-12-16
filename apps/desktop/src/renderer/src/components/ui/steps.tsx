@@ -44,11 +44,11 @@ export function StepItem({
         <StepIcon state={state} />
       </div>
       <div className="min-w-0">
-        <div className="font-medium text-[11px] tracking-tight text-white/80">
+        <div className="font-medium text-xs tracking-tight text-white/80">
           {title}
         </div>
         {detail ? (
-          <div className="mt-1 text-[11px] leading-normal text-white/40">
+          <div className="mt-1 text-xs leading-normal text-white/55">
             {detail}
           </div>
         ) : null}

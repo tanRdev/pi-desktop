@@ -1,12 +1,66 @@
-import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@pi-desktop/ui";
-import { Plus } from "@/components/ui/phosphor-icons";
+import { cn } from "@pi-desktop/ui";
+import {
+  ChatsCircle,
+  Folder,
+  FolderPlus,
+  GitBranch,
+  MagnifyingGlass,
+  NotePencil,
+} from "@/components/ui/phosphor-icons";
 import type { SidebarTab } from "./use-left-sidebar-layout";
 
-const SIDEBAR_TABS: ReadonlyArray<{ id: SidebarTab; label: string }> = [
-  { id: "workspaces", label: "Workspaces" },
-  { id: "git", label: "Git" },
-  { id: "files", label: "Files" },
-];
+const SIDEBAR_TABS = [
+  { id: "workspaces", label: "Threads", Icon: ChatsCircle },
+  { id: "git", label: "Git", Icon: GitBranch },
+  { id: "files", label: "Files", Icon: Folder },
+] as const;
+
+const ACTION_CLASS_NAME = cn(
+  "flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm text-white/75",
+  "transition-colors duration-150 hover:bg-white/[0.06] hover:text-white",
+  "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+  "disabled:pointer-events-none disabled:opacity-40",
+);
+
+export interface LeftSidebarActionsProps {
+  /** Undefined while no worktree is open to hold a new thread. */
+  onNewThread?: () => void;
+}
+
+/** The two things people open the sidebar for, always in the same place. */
+export function LeftSidebarActions({ onNewThread }: LeftSidebarActionsProps) {
+  return (
+    <div className="flex shrink-0 flex-col gap-0.5 px-2 pb-2">
+      <button
+        type="button"
+        data-testid="sidebar-new-thread"
+        disabled={!onNewThread}
+        onClick={onNewThread}
+        className={ACTION_CLASS_NAME}
+      >
+        <NotePencil
+          aria-hidden="true"
+          className="size-4 shrink-0 text-[var(--color-accent)]"
+        />
+        New thread
+      </button>
+      <button
+        type="button"
+        data-testid="sidebar-search"
+        onClick={() =>
+          window.dispatchEvent(new CustomEvent("pi:thread-search:open"))
+        }
+        className={ACTION_CLASS_NAME}
+      >
+        <MagnifyingGlass
+          aria-hidden="true"
+          className="size-4 shrink-0 text-white/60"
+        />
+        Search threads
+      </button>
+    </div>
+  );
+}
 
 export interface LeftSidebarTabsProps {
   activeTab: SidebarTab;
@@ -18,34 +72,42 @@ export function LeftSidebarTabs({
   onSelectTab,
 }: LeftSidebarTabsProps) {
   return (
-    <div
-      data-no-drag="true"
-      className="flex h-11 w-full shrink-0 items-center gap-1 px-3"
-      role="tablist"
-      aria-label="Sidebar tabs"
-    >
-      {SIDEBAR_TABS.map((tab) => {
-        const isActive = activeTab === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            data-testid={`sidebar-tab-${tab.id}`}
-            onClick={() => onSelectTab(tab.id)}
-            className={cn(
-              "flex-1 h-8 px-3 text-[12px] font-medium tracking-wide text-center",
-              "transition-colors duration-150 border-b border-transparent",
-              isActive
-                ? "text-white/90 border-[var(--color-accent)]"
-                : "text-white/40 hover:text-white/70",
-            )}
-          >
-            {tab.label}
-          </button>
-        );
-      })}
+    <div className="shrink-0 px-3 pb-2">
+      <div
+        data-no-drag="true"
+        className="flex w-full items-center gap-0.5 rounded-lg bg-white/[0.04] p-0.5"
+        role="tablist"
+        aria-label="Sidebar tabs"
+      >
+        {SIDEBAR_TABS.map(({ id, label, Icon }) => {
+          const isActive = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              data-testid={`sidebar-tab-${id}`}
+              onClick={() => onSelectTab(id)}
+              className={cn(
+                "flex h-7 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm font-medium",
+                "transition-colors duration-150",
+                "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+                isActive
+                  ? "bg-white/[0.1] text-white shadow-sm"
+                  : "text-white/60 hover:text-white/85",
+              )}
+            >
+              <Icon
+                aria-hidden="true"
+                weight={isActive ? "fill" : "regular"}
+                className="size-4 shrink-0"
+              />
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -58,27 +120,18 @@ export function LeftSidebarAddWorkspaceButton({
   onAddWorkspace,
 }: LeftSidebarAddWorkspaceButtonProps) {
   return (
-    <div className="shrink-0 border-t border-white/[0.06] px-3 py-3">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            onClick={onAddWorkspace}
-            className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-md",
-              "px-3 py-2 text-[12px] font-medium tracking-wide",
-              "border border-white/[0.06] bg-white/[0.02] text-white/50",
-              "transition-all duration-150",
-              "hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/70",
-              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20",
-            )}
-          >
-            <Plus aria-hidden="true" className="size-3.5" />
-            Add workspace
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="top">Add a new workspace</TooltipContent>
-      </Tooltip>
+    <div className="shrink-0 border-t border-white/[0.06] p-2">
+      <button
+        type="button"
+        onClick={onAddWorkspace}
+        className={ACTION_CLASS_NAME}
+      >
+        <FolderPlus
+          aria-hidden="true"
+          className="size-4 shrink-0 text-sky-300/80"
+        />
+        Add repository
+      </button>
     </div>
   );
 }

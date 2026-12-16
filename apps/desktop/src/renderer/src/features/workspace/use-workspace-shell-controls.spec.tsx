@@ -62,26 +62,6 @@ const providerSnapshots: ProviderSnapshot[] = [
   anthropicProvider,
 ];
 
-const extraGoogleProvider: ProviderSnapshot = {
-  id: "google",
-  name: "Google",
-  isConfigured: true,
-  models: [
-    googleModel,
-    {
-      id: "gemini-2.5-flash",
-      name: "Gemini 2.5 Flash",
-      providerId: "google",
-      contextWindow: 1_048_576,
-    },
-  ],
-};
-
-const extraProviderSnapshots: ProviderSnapshot[] = [
-  extraGoogleProvider,
-  anthropicProvider,
-];
-
 const settingsSnapshot: SettingsSnapshot = {
   currentProviderId: "google",
   currentModelId: "gemini-2.5-pro",
@@ -113,7 +93,7 @@ function createOptions(
 
   return {
     agentStatus: "ready",
-    runtimeMode: "build",
+    agentMode: "cli" as const,
     providerSnapshots,
     settingsSnapshot,
     appPreferences: {} satisfies AppPreferences,
@@ -139,7 +119,7 @@ describe("useWorkspaceShellControls", () => {
       useWorkspaceShellControls(
         createOptions({
           agentStatus: "streaming",
-          runtimeMode: "plan",
+          agentMode: "mock",
           appPreferences: {
             leftSidebarWidth: 320,
             favoriteModels: ["anthropic::claude-sonnet-4-20250514"],
@@ -149,46 +129,51 @@ describe("useWorkspaceShellControls", () => {
     );
 
     expect(result.current.displayAgentStatus).toBe("streaming");
-    expect(result.current.runtimeModeLabel).toBe("plan mode");
+    expect(result.current.agentMode).toBe("mock");
     expect(result.current.currentModelValue).toBe("google::gemini-2.5-pro");
     expect(result.current.leftSidebarWidth).toBe(320);
     expect(result.current.favoriteModels).toEqual([
       "anthropic::claude-sonnet-4-20250514",
     ]);
-    expect(result.current.visibleProviderSnapshots).toEqual([
-      {
-        ...googleProvider,
-        models: [googleModel],
-      },
-      {
-        ...anthropicProvider,
-        models: [anthropicModel],
-      },
-    ]);
+    expect(result.current.isSignedOut).toBe(false);
   });
 
-  it("limits visible model picker providers to current, default, and favorites", () => {
-    const { result } = renderHook(() =>
-      useWorkspaceShellControls(
-        createOptions({
-          providerSnapshots: extraProviderSnapshots,
-          appPreferences: {
-            favoriteModels: ["anthropic::claude-sonnet-4-20250514"],
-          },
-        }),
-      ),
+  it("reports signed out once Pi is ready and still lists no models", async () => {
+    const signedOut = createOptions({ providerSnapshots: [] });
+    const { result, rerender } = renderHook(
+      (props: UseWorkspaceShellControlsOptions) =>
+        useWorkspaceShellControls(props),
+      { initialProps: signedOut },
     );
 
-    expect(result.current.visibleProviderSnapshots).toEqual([
-      {
-        ...extraGoogleProvider,
-        models: [googleModel],
-      },
-      {
-        ...anthropicProvider,
-        models: [anthropicModel],
-      },
-    ]);
+    // Models can arrive a moment after Pi is ready.
+    expect(result.current.isSignedOut).toBe(false);
+    await waitFor(() => expect(result.current.isSignedOut).toBe(true));
+
+    rerender({ ...signedOut, providerSnapshots });
+    expect(result.current.isSignedOut).toBe(false);
+
+    rerender({ ...signedOut, agentMode: "mock" });
+    expect(result.current.isSignedOut).toBe(false);
+  });
+
+  it("signs in to one provider directly, or lists them all", () => {
+    const options = createOptions();
+    const { result } = renderHook(() => useWorkspaceShellControls(options));
+
+    result.current.handleConnectProvider("anthropic");
+    result.current.handleConnectProvider();
+
+    expect(options.openOAuthDialog).toHaveBeenNthCalledWith(
+      1,
+      "login",
+      "anthropic",
+    );
+    expect(options.openOAuthDialog).toHaveBeenNthCalledWith(
+      2,
+      "providers",
+      null,
+    );
   });
 
   it("switches models from the select bridge and ignores invalid values", async () => {

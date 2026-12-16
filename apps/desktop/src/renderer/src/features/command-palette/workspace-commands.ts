@@ -2,56 +2,31 @@ import { zoomManager } from "@/lib/zoom";
 import type { Command } from "./command-registry";
 import { registerCommand } from "./command-registry";
 
-function dispatchCommandEvent(id: string, detail?: unknown): void {
+function dispatchCommandEvent(id: string): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(
-    new CustomEvent("pi:command", {
-      detail: {
-        commandId: id,
-        ...(detail != null && typeof detail === "object" ? detail : {}),
-      },
-    }),
+    new CustomEvent("pi:command", { detail: { commandId: id } }),
   );
 }
 
 export const WORKSPACE_COMMANDS: ReadonlyArray<Command> = [
   {
     id: "workspace-open-folder",
-    title: "Open Folder...",
+    title: "Add Repository…",
     group: "File",
-    keywords: ["open", "folder", "directory", "project", "workspace"],
+    keywords: ["open", "folder", "directory", "project", "workspace", "add"],
     run: () => {
-      if (typeof window === "undefined") return;
-      const dialog: unknown = window.piDesktop?.dialog;
-      if (dialog !== null && typeof dialog === "object") {
-        const openDirectory: unknown = Reflect.get(dialog, "openDirectory");
-        if (typeof openDirectory === "function") {
-          void openDirectory();
-          return;
-        }
-      }
       dispatchCommandEvent("open-folder");
     },
   },
   {
-    id: "workspace-new-window",
-    title: "New Window",
-    group: "File",
-    shortcut: "⌘⇧N",
-    keywords: ["new", "window", "instance"],
-    run: () => {
-      dispatchCommandEvent("new-window", { commandId: "new-window" });
-    },
-  },
-  {
-    id: "workspace-toggle-fullscreen",
-    title: "Toggle Full Screen",
+    id: "toggle-sidebar",
+    title: "Toggle Sidebar",
     group: "View",
-    keywords: ["fullscreen", "full", "screen", "maximize"],
+    shortcut: "⌘B",
+    keywords: ["sidebar", "panel", "navigation", "toggle"],
     run: () => {
-      dispatchCommandEvent("toggle-fullscreen", {
-        commandId: "toggle-fullscreen",
-      });
+      dispatchCommandEvent("toggle-sidebar");
     },
   },
   {
@@ -82,16 +57,6 @@ export const WORKSPACE_COMMANDS: ReadonlyArray<Command> = [
     keywords: ["zoom", "reset", "default", "scale"],
     run: () => {
       zoomManager.resetZoom();
-    },
-  },
-  {
-    id: "toggle-sidebar",
-    title: "Toggle Sidebar",
-    group: "View",
-    shortcut: "⌘B",
-    keywords: ["sidebar", "panel", "navigation", "toggle"],
-    run: () => {
-      dispatchCommandEvent("toggle-sidebar");
     },
   },
 ];

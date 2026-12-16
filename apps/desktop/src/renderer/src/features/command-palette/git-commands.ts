@@ -1,3 +1,4 @@
+import { getCommandContext } from "./command-context";
 import type { Command } from "./command-registry";
 import { registerCommand } from "./command-registry";
 
@@ -20,6 +21,7 @@ export const GIT_COMMANDS: ReadonlyArray<Command> = [
     id: "git-stage-all",
     title: "Git: Stage All Changes",
     group: GROUP,
+    when: () => getCommandContext().hasRepository,
     keywords: ["git", "stage", "add", "all"],
     run: () => {
       dispatchGitEvent("stage-all");
@@ -29,6 +31,7 @@ export const GIT_COMMANDS: ReadonlyArray<Command> = [
     id: "git-unstage-all",
     title: "Git: Unstage All",
     group: GROUP,
+    when: () => getCommandContext().hasRepository,
     keywords: ["git", "unstage", "reset", "all"],
     run: () => {
       dispatchGitEvent("unstage-all");
@@ -38,6 +41,7 @@ export const GIT_COMMANDS: ReadonlyArray<Command> = [
     id: "git-commit",
     title: "Git: Commit",
     group: GROUP,
+    when: () => getCommandContext().hasRepository,
     keywords: ["git", "commit", "message"],
     run: () => {
       dispatchGitEvent("focus-commit");
@@ -47,6 +51,7 @@ export const GIT_COMMANDS: ReadonlyArray<Command> = [
     id: "git-pull",
     title: "Git: Pull",
     group: GROUP,
+    when: () => getCommandContext().hasRepository,
     keywords: ["git", "pull", "fetch", "sync"],
     run: () => {
       dispatchGitEvent("pull");
@@ -56,6 +61,7 @@ export const GIT_COMMANDS: ReadonlyArray<Command> = [
     id: "git-push",
     title: "Git: Push",
     group: GROUP,
+    when: () => getCommandContext().hasRepository,
     keywords: ["git", "push", "upload", "sync"],
     run: () => {
       dispatchGitEvent("push");
@@ -63,8 +69,9 @@ export const GIT_COMMANDS: ReadonlyArray<Command> = [
   },
   {
     id: "git-show-diff",
-    title: "Git: Show Diff for Current File",
+    title: "Git: Show Changes",
     group: GROUP,
+    when: () => getCommandContext().hasRepository,
     keywords: ["git", "diff", "current", "file", "changes"],
     run: () => {
       dispatchGitEvent("show-diff");

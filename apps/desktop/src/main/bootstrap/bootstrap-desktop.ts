@@ -43,6 +43,7 @@ import { createSanitizingHandle } from "../ipc/sanitize-ipc-error";
 import { registerIpcHandlers } from "../ipc-router";
 import { LocalThreadRuntimeManager } from "../local-thread-runtime-manager";
 import { PackagesServiceImpl } from "../packages/packages-service-impl";
+import { inspectPiCli } from "../pi-cli-info";
 import { installSecurityHeaders } from "../security/csp";
 import {
   createSessionCapability,
@@ -173,6 +174,20 @@ function getEventTimestamp(event: PiDesktopAgentEvent): number | null {
 export async function bootstrapDesktop() {
   app.name = "Pi Desktop";
   app.setName("Pi Desktop");
+
+  // Chromium opens its profile (localStorage, cookies) when the app becomes
+  // ready, so a custom location only takes effect if it is set before that.
+  const explicitUserDataPath = process.env.PI_DESKTOP_USER_DATA_DIR;
+  if (explicitUserDataPath) {
+    app.setPath("userData", explicitUserDataPath);
+  } else if (process.env.NODE_ENV === "test") {
+    const testHomePath = process.env.HOME ?? app.getPath("home");
+    app.setPath(
+      "userData",
+      path.join(testHomePath, ".pi-desktop-test-user-data"),
+    );
+  }
+
   await app.whenReady();
 
   installSecurityHeaders({
@@ -190,17 +205,6 @@ export async function bootstrapDesktop() {
     rmSync,
     runEffectVoid,
   });
-
-  const explicitUserDataPath = process.env.PI_DESKTOP_USER_DATA_DIR;
-  if (explicitUserDataPath) {
-    app.setPath("userData", explicitUserDataPath);
-  } else if (process.env.NODE_ENV === "test") {
-    const testHomePath = process.env.HOME ?? app.getPath("home");
-    app.setPath(
-      "userData",
-      path.join(testHomePath, ".pi-desktop-test-user-data"),
-    );
-  }
 
   const userDataPath = app.getPath("userData");
   const gitService: GitService = createGitService();
@@ -435,6 +439,7 @@ export async function bootstrapDesktop() {
         >,
       ),
     workspaceSearchService,
+    inspectPiCli,
     oauthPromptBridge,
     notifySessionChanged,
   });
@@ -662,6 +667,7 @@ export async function bootstrapDesktop() {
     shouldAutoDownloadUpdates: () =>
       appPreferencesCatalog.get().autoDownloadUpdates === true,
     terminalManager,
+    runtimeManager,
     flushPersistentState: flushAllPersistentJsonFiles,
     unsubscribeHost: () => {
       session.getUnsubscribe()();

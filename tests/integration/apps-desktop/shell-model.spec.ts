@@ -288,6 +288,59 @@ describe("createShellModel", () => {
     model.dispose();
   });
 
+  test("keeps live events that arrive while a refresh is loading", async () => {
+    let eventListener: ((event: PiDesktopAgentEvent) => void) | undefined;
+    let finishRefresh: (snapshot: AgentSnapshot) => void = () => {};
+    const staleSnapshot = createAgentSnapshotFixture({
+      status: "ready",
+      messages: [],
+    });
+    const api = {
+      shell: { getSnapshot: vi.fn(async () => createShellSnapshotFixture()) },
+      agent: {
+        getSnapshot: vi
+          .fn<() => Promise<AgentSnapshot>>()
+          .mockResolvedValueOnce(staleSnapshot)
+          .mockImplementationOnce(
+            () =>
+              new Promise((resolve) => {
+                finishRefresh = resolve;
+              }),
+          ),
+        subscribe: vi.fn((listener) => {
+          eventListener = listener;
+          return () => {};
+        }),
+      },
+      state: createStateApiFixture(),
+    } as unknown as ShellModelApi;
+    const model = createShellModel(api);
+    await model.load();
+
+    // Sending the first prompt renames the thread, which refreshes the app
+    // just as the run starts.
+    eventListener?.({ type: "session_changed" });
+    eventListener?.({ type: "agent_start" });
+    eventListener?.({
+      type: "message_end",
+      messageId: "user-1",
+      role: "user",
+      text: "Hello",
+      timestamp: 1,
+    });
+    finishRefresh(staleSnapshot);
+
+    await vi.waitFor(() =>
+      expect(api.agent.getSnapshot).toHaveBeenCalledTimes(2),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(model.getState().agent.status).toBe("streaming");
+    expect(model.getState().agent.messages).toMatchObject([
+      { id: "user-1", text: "Hello" },
+    ]);
+    model.dispose();
+  });
+
   test("notifies renderer subscribers when live turn and tool events arrive", async () => {
     let eventListener: ((event: PiDesktopAgentEvent) => void) | undefined;
     const api = {

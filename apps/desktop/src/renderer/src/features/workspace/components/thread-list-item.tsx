@@ -30,16 +30,16 @@ export function ThreadListItem({
       className={cn(
         "group flex w-full items-center gap-1.5 px-1.5 py-1.5 text-left transition-all duration-[var(--duration-fast)]",
         "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent-ring)]",
-        isActive ? "text-white/90" : "text-white/50 hover:text-white/55",
+        isActive ? "text-white/90" : "text-white/60 hover:text-white/65",
         "cursor-pointer",
       )}
     >
       <ChatText
         className={cn(
-          "size-3 shrink-0 transition-colors duration-150",
+          "size-3.5 shrink-0 transition-colors duration-150",
           isActive
-            ? "text-white/60"
-            : "text-white/45 group-hover:text-white/50",
+            ? "text-white/70"
+            : "text-white/55 group-hover:text-white/60",
         )}
         weight="regular"
       />
@@ -47,10 +47,10 @@ export function ThreadListItem({
         <span
           data-testid={isActive ? "current-thread-title" : undefined}
           className={cn(
-            "block truncate text-[11px] leading-none transition-colors duration-150",
+            "block truncate text-xs leading-none transition-colors duration-150",
             isActive
               ? "font-normal text-white/90"
-              : "text-white/45 group-hover:text-white/60",
+              : "text-white/55 group-hover:text-white/70",
           )}
         >
           {thread.title || DEFAULT_UNTITLED_THREAD_TITLE}

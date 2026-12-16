@@ -92,7 +92,10 @@ describe("createAgentRuntimeHandlers", () => {
       defaultAgentDirectory: "/Users/test/.pi/agent",
       getProcessCwd: () => "/fallback/cwd",
       createSettingsManager: vi.fn(),
-      runtimeManager: { restartThreadRuntime: vi.fn() },
+      runtimeManager: {
+        restartThreadRuntime: vi.fn(),
+        markAllOutdated: vi.fn(),
+      },
       attachContext: vi.fn(),
       commitAttachment: vi.fn(),
       workspaceSearchService: { search: vi.fn() },
@@ -101,6 +104,7 @@ describe("createAgentRuntimeHandlers", () => {
         requestInput: vi.fn(),
       },
       notifySessionChanged,
+      inspectPiCli: async () => ({ path: "/bin/pi", version: "1.10.0" }),
     });
 
     await expect(handlers.handleSwitchModel(request)).resolves.toEqual({
@@ -131,7 +135,10 @@ describe("createAgentRuntimeHandlers", () => {
     };
     const notifySessionChanged = vi.fn();
     const createSettingsManager = vi.fn();
-    const runtimeManager = { restartThreadRuntime: vi.fn() };
+    const runtimeManager = {
+      restartThreadRuntime: vi.fn(),
+      markAllOutdated: vi.fn(),
+    };
     const attachContext = vi.fn();
     const commitAttachment = vi.fn();
 
@@ -155,6 +162,7 @@ describe("createAgentRuntimeHandlers", () => {
         requestInput: vi.fn(),
       },
       notifySessionChanged,
+      inspectPiCli: async () => ({ path: "/bin/pi", version: "1.10.0" }),
     });
 
     await expect(handlers.handleSwitchModel(request)).resolves.toEqual({
@@ -179,7 +187,7 @@ describe("createAgentRuntimeHandlers", () => {
     );
   });
 
-  it("uses the same agent directory and cwd resolution for discovery, slash suggestions, and oauth operations", async () => {
+  it("reads the open thread for discovery and suggestions, and the user's Pi folder for accounts", async () => {
     const { createAgentRuntimeHandlers } = await import(
       "./agent-runtime-handlers"
     );
@@ -220,7 +228,10 @@ describe("createAgentRuntimeHandlers", () => {
       defaultAgentDirectory: "/Users/test/.pi/agent",
       getProcessCwd: () => "/fallback/cwd",
       createSettingsManager: vi.fn(),
-      runtimeManager: { restartThreadRuntime: vi.fn() },
+      runtimeManager: {
+        restartThreadRuntime: vi.fn(),
+        markAllOutdated: vi.fn(),
+      },
       attachContext: vi.fn(),
       commitAttachment: vi.fn(),
       workspaceSearchService: { search: vi.fn() },
@@ -229,10 +240,13 @@ describe("createAgentRuntimeHandlers", () => {
         requestInput: vi.fn(),
       },
       notifySessionChanged,
+      inspectPiCli: async () => ({ path: "/bin/pi", version: "1.10.0" }),
     });
 
     await expect(handlers.handleGetDiscovery()).resolves.toEqual({
       isInstalled: true,
+      version: "1.10.0",
+      cliPath: "/bin/pi",
       skills: [],
       commands: [],
     });
@@ -256,18 +270,60 @@ describe("createAgentRuntimeHandlers", () => {
       context,
     });
     expect(getOAuthProvidersForAgentDir).toHaveBeenCalledWith(
-      "/tmp/repo/.pi/agent/runtime",
+      "/tmp/repo/.pi/agent",
     );
     expect(loginWithOAuthForAgentDir).toHaveBeenCalledWith(
-      "/tmp/repo/.pi/agent/runtime",
+      "/tmp/repo/.pi/agent",
       "github",
       expect.any(Object),
     );
     expect(logoutOAuthForAgentDir).toHaveBeenCalledWith(
-      "/tmp/repo/.pi/agent/runtime",
+      "/tmp/repo/.pi/agent",
       "github",
     );
     expect(notifySessionChanged).toHaveBeenCalledTimes(2);
+  });
+
+  it("restarts the open thread after signing in so it can use the account", async () => {
+    const { createAgentRuntimeHandlers } = await import(
+      "./agent-runtime-handlers"
+    );
+    const context: SelectedThreadContext = {
+      ...createSelectedThreadContext("/tmp/repo/worktrees/feature"),
+      agentMode: "cli",
+    };
+    const runtimeManager = {
+      restartThreadRuntime: vi.fn(),
+      markAllOutdated: vi.fn(),
+    };
+    const attachContext = vi.fn(async () => "attached");
+    const commitAttachment = vi.fn();
+    const handlers = createAgentRuntimeHandlers({
+      getCurrentContext: () => context,
+      getCurrentHost: () => ({ switchModel: vi.fn() }),
+      getSelectionState: () => ({ worktreeId: null }),
+      defaultAgentDirectory: "/Users/test/.pi/agent",
+      getProcessCwd: () => "/fallback/cwd",
+      createSettingsManager: vi.fn(),
+      runtimeManager,
+      attachContext,
+      commitAttachment,
+      workspaceSearchService: { search: vi.fn() },
+      oauthPromptBridge: { openExternal: vi.fn(), requestInput: vi.fn() },
+      notifySessionChanged: vi.fn(),
+      inspectPiCli: async () => null,
+    });
+
+    await handlers.handleLoginWithOAuth("anthropic");
+
+    // Threads in the background restart when they are next opened.
+    expect(runtimeManager.markAllOutdated).toHaveBeenCalledOnce();
+    expect(runtimeManager.restartThreadRuntime).toHaveBeenCalledWith({
+      threadId: "thread-1",
+      worktreePath: "/tmp/repo/worktrees/feature",
+      command: ["node", "server.mjs"],
+    });
+    expect(commitAttachment).toHaveBeenCalledWith("attached");
   });
 
   it("falls back to the selected worktree and process cwd when no active context exists", async () => {
@@ -299,7 +355,10 @@ describe("createAgentRuntimeHandlers", () => {
       defaultAgentDirectory: "/Users/test/.pi/agent",
       getProcessCwd: () => "/fallback/cwd",
       createSettingsManager: vi.fn(),
-      runtimeManager: { restartThreadRuntime: vi.fn() },
+      runtimeManager: {
+        restartThreadRuntime: vi.fn(),
+        markAllOutdated: vi.fn(),
+      },
       attachContext: vi.fn(),
       commitAttachment: vi.fn(),
       workspaceSearchService: { search: vi.fn() },
@@ -308,9 +367,12 @@ describe("createAgentRuntimeHandlers", () => {
         requestInput: vi.fn(),
       },
       notifySessionChanged: vi.fn(),
+      inspectPiCli: async () => null,
     });
 
-    await handlers.handleGetDiscovery();
+    await expect(handlers.handleGetDiscovery()).resolves.toMatchObject({
+      isInstalled: false,
+    });
 
     expect(discoverPiResources).toHaveBeenCalledWith(
       "/Users/test/.pi/agent",
@@ -350,7 +412,10 @@ describe("createAgentRuntimeHandlers", () => {
       defaultAgentDirectory: "/Users/test/.pi/agent",
       getProcessCwd: () => "/fallback/cwd",
       createSettingsManager: vi.fn(),
-      runtimeManager: { restartThreadRuntime: vi.fn() },
+      runtimeManager: {
+        restartThreadRuntime: vi.fn(),
+        markAllOutdated: vi.fn(),
+      },
       attachContext: vi.fn(),
       commitAttachment: vi.fn(),
       workspaceSearchService: { search },
@@ -359,6 +424,7 @@ describe("createAgentRuntimeHandlers", () => {
         requestInput: vi.fn(),
       },
       notifySessionChanged: vi.fn(),
+      inspectPiCli: async () => null,
     });
 
     await expect(handlers.handleSearchFiles(request)).resolves.toBe(response);

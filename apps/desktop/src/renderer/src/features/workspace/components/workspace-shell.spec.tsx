@@ -193,7 +193,7 @@ function createWorkspaceShellProps(
     autocompleteSuggestions: [],
     autocompleteSelectedIndex: -1,
     displayAgentStatus: "Ready",
-    runtimeModeLabel: "Build",
+    agentMode: "cli",
     providerSnapshots: [],
     currentModelValue: "google::gemini-2.5-pro",
     contextUsage: {

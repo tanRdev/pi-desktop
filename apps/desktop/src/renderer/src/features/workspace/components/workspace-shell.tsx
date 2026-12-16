@@ -3,10 +3,12 @@ import type {
   MentionSuggestion,
   ProviderSnapshot,
   RepositorySnapshot,
+  ShellAgentMode,
   ShellGitSnapshot,
   SlashSuggestion,
 } from "@pi-desktop/shared";
 import * as React from "react";
+import { usePublishCommandContext } from "@/features/command-palette/command-context";
 import type {
   ContextSurfaceKey,
   ContextWindow,
@@ -35,7 +37,8 @@ export interface WorkspaceShellProps {
   autocompleteSuggestions: (SlashSuggestion | MentionSuggestion)[];
   autocompleteSelectedIndex: number;
   displayAgentStatus: string;
-  runtimeModeLabel: string;
+  agentMode: ShellAgentMode;
+  isSignedOut?: boolean;
   providerSnapshots: ProviderSnapshot[];
   currentModelValue: string;
   contextUsage: import("@pi-desktop/shared").AgentSnapshot["contextUsage"];
@@ -115,7 +118,7 @@ export interface WorkspaceShellProps {
     source: string,
     destination: string,
   ) => void | Promise<void>;
-  onConnectProvider?: () => void;
+  onConnectProvider?: (providerId?: string) => void;
   favoriteModels?: string[];
   onToggleFavorite?: (modelValue: string) => void;
   onAgentGitAction?: (prompt: string) => void;
@@ -136,7 +139,8 @@ function WorkspaceShellImpl({
   autocompleteSuggestions,
   autocompleteSelectedIndex,
   displayAgentStatus,
-  runtimeModeLabel,
+  agentMode,
+  isSignedOut,
   providerSnapshots,
   currentModelValue,
   contextUsage,
@@ -235,6 +239,9 @@ function WorkspaceShellImpl({
     onToggleSidebar: handleToggleSidebar,
     onSelectThread,
     onTargetMessage: setTargetMessageId,
+    onAddRepository,
+    onConnectProvider,
+    onCloseFileWindow,
   });
 
   React.useEffect(() => {
@@ -270,6 +277,14 @@ function WorkspaceShellImpl({
       selectedContextSurface,
     ],
   );
+
+  usePublishCommandContext({
+    hasRepository: repositories.length > 0,
+    hasWorktree: activeWorktreeId !== null,
+    hasActiveThread,
+    openFileId: selectedFileWindow?.id ?? null,
+    workspacePath,
+  });
 
   const gitPanel = (
     <GitPanel
@@ -319,6 +334,7 @@ function WorkspaceShellImpl({
     threadLastViewedAt,
     leftSidebarWidth,
     onLeftSidebarResize,
+    onToggleSidebar: handleToggleSidebar,
     onSelectRepository,
     onRemoveRepository,
     onCopyRepositoryPath,
@@ -344,7 +360,8 @@ function WorkspaceShellImpl({
     autocompleteSuggestions,
     autocompleteSelectedIndex,
     displayAgentStatus,
-    runtimeModeLabel,
+    agentMode,
+    isSignedOut,
     providerSnapshots,
     currentModelValue,
     contextUsage,

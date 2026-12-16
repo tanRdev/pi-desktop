@@ -44,12 +44,12 @@ function TitleBarTab({
       tabIndex={0}
       aria-selected={isActive}
       className={cn(
-        "group flex h-7 min-w-0 max-w-[160px] items-center gap-1.5 px-2",
-        "text-[12px] font-medium tracking-wide transition-colors duration-150",
+        "group flex h-7 min-w-0 max-w-[220px] items-center gap-1.5 rounded-md px-2.5",
+        "text-sm font-medium transition-colors duration-150",
         "focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 cursor-pointer select-none",
         isActive
-          ? "text-white/90 border-b border-white/20"
-          : "text-white/40 hover:text-white/70 border-b border-transparent",
+          ? "bg-white/[0.08] text-white"
+          : "text-white/60 hover:bg-white/[0.05] hover:text-white/85",
       )}
       onClick={onSelect}
       onKeyDown={(event) => {
@@ -59,7 +59,7 @@ function TitleBarTab({
         }
       }}
     >
-      <Icon className="size-3 shrink-0" weight="regular" />
+      <Icon className="size-4 shrink-0" weight="regular" />
       <span className="truncate">{label}</span>
       {isClosable && onClose && (
         <button
@@ -70,12 +70,12 @@ function TitleBarTab({
           }}
           className={cn(
             "ml-auto shrink-0 flex size-4 items-center justify-center",
-            "text-white/45 hover:text-white/60",
+            "text-white/55 hover:text-white/70",
             "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-100",
           )}
           aria-label={`Close ${label}`}
         >
-          <X className="size-2.5" weight="bold" />
+          <X className="size-3" weight="bold" />
         </button>
       )}
     </div>
@@ -106,7 +106,7 @@ export function TitleBarTabs({
     <div
       data-slot="titlebar-tabs"
       data-no-drag="true"
-      className="flex min-w-0 items-center gap-0 overflow-x-auto"
+      className="flex min-w-0 items-center gap-1 overflow-x-auto"
       role="tablist"
     >
       {activeThreadId && (

@@ -5,12 +5,9 @@ import {
   getRepositoryName,
   ProjectRow,
   type ThreadContextMenuHandler,
-  TreeConnector,
   type WorktreeContextMenuHandler,
   WorktreeRow,
 } from "./left-sidebar-workspace-tree";
-
-type IndicatorState = "streaming" | "unread" | "idle";
 
 export interface LeftSidebarWorkspacesPanelProps {
   repositories: RepositorySnapshot[];
@@ -35,33 +32,6 @@ export interface LeftSidebarWorkspacesPanelProps {
   onThreadContextMenu?: ThreadContextMenuHandler;
 }
 
-function getWorktreeIndicatorState(
-  session: RepositorySnapshot["worktrees"][number],
-  isActive: boolean,
-  isPromptExecuting?: boolean,
-  threadLastViewedAt?: Record<string, number>,
-): IndicatorState {
-  const isSessionWorking =
-    session.threads.some((thread) => thread.runtime.status === "streaming") ||
-    (isActive && Boolean(isPromptExecuting));
-
-  if (isSessionWorking) {
-    return "streaming";
-  }
-
-  const hasUnreadThread = session.threads.some(
-    (thread) =>
-      thread.lastActivityAt !== null &&
-      thread.lastActivityAt > (threadLastViewedAt?.[thread.id] ?? 0),
-  );
-
-  if (!isActive && hasUnreadThread) {
-    return "unread";
-  }
-
-  return "idle";
-}
-
 export function LeftSidebarWorkspacesPanel({
   repositories,
   activeRepositoryId,
@@ -82,8 +52,8 @@ export function LeftSidebarWorkspacesPanel({
   onThreadContextMenu,
 }: LeftSidebarWorkspacesPanelProps) {
   return (
-    <div className="py-2">
-      <div className="space-y-0.5">
+    <div className="px-2 py-1">
+      <div className="space-y-2">
         {repositories.map((repository) => {
           const isActiveRepo = repository.id === activeRepositoryId;
           const isExpanded = expandedRepositoryIds.has(repository.id);
@@ -103,14 +73,7 @@ export function LeftSidebarWorkspacesPanel({
               />
 
               {isExpanded && (
-                <div className="relative ml-4">
-                  <TreeConnector
-                    count={sessions.length}
-                    rowHeight={36}
-                    startY={18}
-                    indent={20}
-                  />
-
+                <div>
                   <Skeleton
                     name="session-list"
                     loading={Boolean(isLoading && isActiveRepo)}
@@ -118,7 +81,7 @@ export function LeftSidebarWorkspacesPanel({
                       <div key={i} className="h-10" />
                     ))}
                   >
-                    <div>
+                    <div className="space-y-1">
                       {sessions.map((session) => {
                         const isSessionActive = session.id === activeWorktreeId;
 
@@ -128,12 +91,6 @@ export function LeftSidebarWorkspacesPanel({
                             session={session}
                             repositoryName={getRepositoryName(repository)}
                             isActive={isSessionActive}
-                            indicatorState={getWorktreeIndicatorState(
-                              session,
-                              isSessionActive,
-                              isPromptExecuting,
-                              threadLastViewedAt,
-                            )}
                             activeThreadId={activeThreadId}
                             isPromptExecuting={isPromptExecuting}
                             threadLastViewedAt={threadLastViewedAt}

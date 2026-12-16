@@ -5,7 +5,7 @@ import type {
 } from "@pi-desktop/shared";
 import * as React from "react";
 import { getContextPercentage } from "./context-gauge";
-import { getCurrentModelName } from "./model-picker";
+import { getCurrentModelName } from "./model-name";
 import {
   builtInSlashSuggestions,
   dispatchPiCommand,

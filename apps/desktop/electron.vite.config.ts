@@ -113,6 +113,9 @@ export default defineConfig({
     },
     build: {
       outDir: "out/renderer",
+      // electron-vite leaves the renderer unminified by default. Smaller
+      // scripts parse faster, so the window appears sooner.
+      minify: "esbuild",
     },
     plugins: [react(), tailwindcss()],
   },

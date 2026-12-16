@@ -27,7 +27,7 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
       <UpdateBannerShell
         className={className}
         tone="info"
-        icon={<DownloadSimple className="size-3.5" />}
+        icon={<DownloadSimple className="size-4" />}
         title={`Downloading update${
           state.updateInfo ? ` ${state.updateInfo.version}` : ""
         }`}
@@ -41,7 +41,7 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
       <UpdateBannerShell
         className={className}
         tone="error"
-        icon={<Warning className="size-3.5" />}
+        icon={<Warning className="size-4" />}
         title="Update failed"
         description={state.error.message}
         actions={
@@ -53,7 +53,7 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
                 void actions.check();
               }}
             >
-              <ArrowClockwise className="size-3" />
+              <ArrowClockwise className="size-3.5" />
               Retry
             </Button>
             <DismissButton onClick={actions.dismissError} />
@@ -68,7 +68,7 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
       <UpdateBannerShell
         className={className}
         tone="success"
-        icon={<ArrowClockwise className="size-3.5" />}
+        icon={<ArrowClockwise className="size-4" />}
         title={
           state.updateInfo
             ? `Pi Desktop ${state.updateInfo.version} is ready`
@@ -89,7 +89,7 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
     <UpdateBannerShell
       className={className}
       tone="info"
-      icon={<DownloadSimple className="size-3.5" />}
+      icon={<DownloadSimple className="size-4" />}
       title={
         state.updateInfo
           ? `Pi Desktop ${state.updateInfo.version} is available`
@@ -132,7 +132,7 @@ function UpdateBannerShell({
     <output
       aria-live="polite"
       className={cn(
-        "flex w-full items-center gap-3 border-b border-white/[0.06] px-4 py-2 text-[11px]",
+        "flex w-full items-center gap-3 border-b border-white/[0.06] px-4 py-2 text-sm",
         tone === "info" && "bg-white/[0.06] text-white/80",
         tone === "success" && "bg-emerald-500/10 text-emerald-200",
         tone === "error" && "bg-red-500/10 text-red-200",
@@ -143,7 +143,7 @@ function UpdateBannerShell({
         aria-hidden
         className={cn(
           "flex size-5 items-center justify-center",
-          tone === "info" && "text-white/50",
+          tone === "info" && "text-white/60",
           tone === "success" && "text-emerald-300",
           tone === "error" && "text-red-300",
         )}
@@ -153,9 +153,7 @@ function UpdateBannerShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{title}</span>
         {description ? (
-          <span className="truncate text-[11px] text-white/50">
-            {description}
-          </span>
+          <span className="truncate text-sm text-white/60">{description}</span>
         ) : null}
       </div>
       {actions ? (
@@ -178,7 +176,7 @@ function DismissButton({ onClick }: DismissButtonProps) {
       aria-label="Dismiss update notification"
       onClick={onClick}
     >
-      <X className="size-3" />
+      <X className="size-3.5" />
     </Button>
   );
 }

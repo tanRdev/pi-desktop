@@ -12,6 +12,7 @@ describe("registerDesktopAppLifecycle", () => {
     const unsubscribeHost = vi.fn();
     const closeCurrentTransport = vi.fn();
     const destroyAllAsync = vi.fn(async () => undefined);
+    const terminateAll = vi.fn(async () => undefined);
     const flushPersistentState = vi.fn(async () => undefined);
     const exit = vi.fn();
     const quit = vi.fn();
@@ -46,6 +47,7 @@ describe("registerDesktopAppLifecycle", () => {
       terminalManager: {
         destroyAllAsync,
       },
+      runtimeManager: { terminateAll },
       flushPersistentState,
       unsubscribeHost,
       closeCurrentTransport,
@@ -79,6 +81,7 @@ describe("registerDesktopAppLifecycle", () => {
     expect(unsubscribeHost).toHaveBeenCalledTimes(1);
     expect(closeCurrentTransport).toHaveBeenCalledTimes(1);
     expect(destroyAllAsync).toHaveBeenCalledTimes(1);
+    expect(terminateAll).toHaveBeenCalledTimes(1);
     expect(flushPersistentState).toHaveBeenCalledTimes(1);
 
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -108,6 +111,7 @@ describe("registerDesktopAppLifecycle", () => {
       terminalManager: {
         destroyAllAsync: vi.fn(async () => undefined),
       },
+      runtimeManager: { terminateAll: vi.fn(async () => undefined) },
       flushPersistentState: vi.fn(async () => undefined),
       unsubscribeHost: vi.fn(),
       closeCurrentTransport: vi.fn(),
@@ -147,6 +151,7 @@ describe("registerDesktopAppLifecycle", () => {
       terminalManager: {
         destroyAllAsync: vi.fn(async () => undefined),
       },
+      runtimeManager: { terminateAll: vi.fn(async () => undefined) },
       flushPersistentState: vi.fn(async () => undefined),
       unsubscribeHost: vi.fn(),
       closeCurrentTransport: vi.fn(),
@@ -191,6 +196,7 @@ describe("registerDesktopAppLifecycle", () => {
       terminalManager: {
         destroyAllAsync: vi.fn(async () => undefined),
       },
+      runtimeManager: { terminateAll: vi.fn(async () => undefined) },
       flushPersistentState: vi.fn(async () => undefined),
       unsubscribeHost: vi.fn(),
       closeCurrentTransport: vi.fn(),

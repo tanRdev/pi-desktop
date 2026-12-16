@@ -100,13 +100,21 @@ describe("StatusBar", () => {
     expect(changes).toHaveTextContent("1");
   });
 
-  it("renders the active model placeholder when no value is supplied", () => {
+  it("hides the model when none is in use", () => {
     render(<StatusBar />);
-    expect(screen.getByTestId("status-bar-model")).toHaveTextContent("auto");
+    expect(screen.queryByTestId("status-bar-model")).toBeNull();
   });
 
-  it("renders the supplied active model value", () => {
-    render(<StatusBar currentModelValue="claude-opus-4" />);
+  it("labels the mock agent instead of showing a model it does not call", () => {
+    render(<StatusBar agentMode="mock" currentModelName="Gemini 2.5 Pro" />);
+    expect(screen.getByTestId("status-bar-mock-agent")).toHaveTextContent(
+      "Mock agent",
+    );
+    expect(screen.queryByTestId("status-bar-model")).toBeNull();
+  });
+
+  it("renders the supplied active model name", () => {
+    render(<StatusBar currentModelName="claude-opus-4" />);
     expect(screen.getByTestId("status-bar-model")).toHaveTextContent(
       "claude-opus-4",
     );

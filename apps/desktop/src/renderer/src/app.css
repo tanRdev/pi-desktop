@@ -2,20 +2,26 @@
 @import "@pi-desktop/ui/styles/pi-desktop-shell.css";
 @import "@pi-desktop/ui/styles/fonts.css";
 
+/* Tailwind skips node_modules, so the shared UI package must be listed. */
+@source "../../../../../packages/ui/src";
+
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================
    DESIGN SYSTEM - Semantic Variables
-   Linear / Cursor glass: cool zinc floor, soft mint accent, Geist
+   Neutral greys for surfaces. Color carries meaning:
+   green = active or done, blue = you, links and places,
+   violet = plan mode, amber = needs attention, red = failed
    ============================================ */
 
 :root {
-  /* Color System — zinc-950 floor */
-  --color-bg-primary: #09090B;
-  --color-bg-secondary: #111113;
-  --color-bg-quaternary: #1F1F23;
-  --color-bg-hover: #1C1C1F;
-  --color-bg-active: #232326;
+  /* Color System — neutral grey floor; sidebar sits one step darker */
+  --color-bg-primary: #1C1C1F;
+  --color-bg-secondary: #242428;
+  --color-bg-quaternary: #313136;
+  --color-bg-code: #161619;
+  --color-bg-hover: #2C2C31;
+  --color-bg-active: #37373D;
 
   /* Bg hover ladder — layered hover intensities */
   --bg-hover-1: rgba(255, 255, 255, 0.04);
@@ -23,12 +29,12 @@
   --bg-hover-3: rgba(255, 255, 255, 0.10);
 
   /* Glass Morphism System — Cursor 2.0 style */
-  --glass-bg-primary: rgba(9, 9, 11, 0.88);
-  --glass-bg-secondary: rgba(17, 17, 19, 0.82);
-  --glass-bg-solid: rgba(9, 9, 11, 0.96);
-  --shell-sidebar-bg: #09090B;
-  --shell-main-bg: #09090B;
-  --shell-overlay-bg: #111113;
+  --glass-bg-primary: rgba(28, 28, 31, 0.88);
+  --glass-bg-secondary: rgba(36, 36, 40, 0.82);
+  --glass-bg-solid: rgba(28, 28, 31, 0.96);
+  --shell-sidebar-bg: #18181B;
+  --shell-main-bg: #1C1C1F;
+  --shell-overlay-bg: #242428;
 
   --glass-border-subtle: rgba(255, 255, 255, 0.05);
   --glass-border-default: rgba(255, 255, 255, 0.09);
@@ -36,7 +42,7 @@
   --glass-border-glow: color-mix(in srgb, var(--accent) 28%, transparent);
 
   /* Dim ladder — selection-focus text dimming */
-  /* Ensure all text dims meet WCAG AA (4.5:1) on #09090B background */
+  /* Ensure all text dims meet WCAG AA (4.5:1) on the #1C1C1F background */
   --text-dim-1: rgba(255, 255, 255, 0.72);
   --text-dim-2: rgba(255, 255, 255, 0.56);
   --text-dim-3: rgba(255, 255, 255, 0.42);
@@ -53,21 +59,21 @@
   --glass-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --glass-shadow-lg: 0 28px 56px -12px rgba(0, 0, 0, 0.55);
 
-  --color-border-subtle: #1C1C1F;
-  --color-border-default: #27272A;
-  --color-border-strong: #3F3F46;
-  --color-border-hover: #52525B;
+  --color-border-subtle: #2C2C31;
+  --color-border-default: #38383E;
+  --color-border-strong: #505058;
+  --color-border-hover: #66666F;
 
   --color-text-primary: #FAFAFA;
-  --color-text-secondary: #A1A1AA;
-  --color-text-tertiary: #71717A;
-  --color-text-quaternary: #52525B;
-  --color-text-inverse: #09090B;
+  --color-text-secondary: #B9B9C2;
+  --color-text-tertiary: #93939D;
+  --color-text-quaternary: #7C7C86;
+  --color-text-inverse: #141416;
 
   /* Surface aliases — ordered light → dark to match surface scale */
-  --color-surface: #09090B;
-  --color-surface-secondary: #111113;
-  --color-text-muted: #8B8B96;
+  --color-surface: #1C1C1F;
+  --color-surface-secondary: #242428;
+  --color-text-muted: #A3A3AD;
   --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.5);
   --accent-pale-red-text: #f87171;
   --accent-pale-red-bg: rgba(248, 113, 113, 0.08);
@@ -79,14 +85,14 @@
   --color-accent-subtle: color-mix(in srgb, var(--accent) 12%, transparent);
   --color-accent-ring: color-mix(in srgb, var(--accent) 35%, transparent);
   --color-secondary-accent: #38BDF8;
-  --color-tertiary-accent: #8B5CF6;
+  --color-tertiary-accent: #A78BFA;
 
   /* Semantic colors — muted/desaturated for dark-first palette */
-  --color-link: #7FB3D9;
-  --color-error: #D97373;
-  --color-warning: #D9A355;
-  --color-info: #7FB3D9;
-  --color-success: #5FB87A;
+  --color-link: #8AC4F2;
+  --color-error: #F08585;
+  --color-warning: #EBB35C;
+  --color-info: #7CBDF2;
+  --color-success: #5FD08A;
 
   /* Spacing Scale — 4px base, tight */
   --space-0: 1.75px;
@@ -195,7 +201,7 @@
 
   /* Window chrome title bar */
   .glass-titlebar {
-    background: rgba(9, 9, 11, 0.88);
+    background: rgba(28, 28, 31, 0.88);
     backdrop-filter: var(--glass-blur-md);
     -webkit-backdrop-filter: var(--glass-blur-md);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -623,7 +629,8 @@ code:not(.shiki code):not(pre code) {
   padding: 0.15em 0.4em;
   font-family: var(--app-font-mono);
   font-size: 0.9em;
-  color: var(--color-text-secondary);
+  border-radius: var(--radius-xs);
+  color: var(--color-link);
 }
 
 .shiki ::selection {

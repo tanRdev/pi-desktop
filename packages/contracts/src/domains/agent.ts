@@ -41,6 +41,7 @@ const OAUTH_PROMPT_REQUEST_KEYS = new Set([
   "authUrl",
   "verificationUri",
   "userCode",
+  "options",
 ]);
 const OAUTH_PROMPT_RESPONSE_KEYS = new Set(["requestId", "value"]);
 const PROMPT_KEYS = new Set(["text", "images"]);
@@ -149,6 +150,11 @@ export const OAuthPromptRequestSchema =
     authUrl: Schema.optional(ipcStringSchema()),
     verificationUri: Schema.optional(ipcStringSchema()),
     userCode: Schema.optional(ipcStringSchema()),
+    options: Schema.optional(
+      Schema.Array(
+        Schema.Struct({ id: ipcStringSchema(), label: ipcStringSchema() }),
+      ),
+    ),
   });
 
 export const OAuthPromptResponseSchema =
@@ -172,6 +178,7 @@ const PiCommandInfoSchema = Schema.Struct({
 export const PiDiscoveryResultSchema = Schema.Struct({
   isInstalled: Schema.Boolean,
   version: Schema.optional(Schema.String),
+  cliPath: Schema.optional(Schema.String),
   globalAgentDir: Schema.optional(Schema.String),
   skills: mutableArray(PiSkillInfoSchema),
   commands: mutableArray(PiCommandInfoSchema),
@@ -232,6 +239,7 @@ const AgentMessageBoundaryEventSchema = Schema.Struct({
   role: AgentMessageRoleSchema,
   text: Schema.String,
   timestamp: Schema.Number,
+  errorMessage: Schema.optional(Schema.String),
 });
 
 const AgentMessageUpdateEventSchema = Schema.Struct({

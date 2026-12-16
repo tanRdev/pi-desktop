@@ -14,18 +14,22 @@ import {
 } from "@pi-desktop/ui";
 import * as React from "react";
 import { Loader } from "@/components/ui/loader";
-import { ICON_SIZE_XS, Paperclip } from "@/components/ui/phosphor-icons";
+import { Paperclip } from "@/components/ui/phosphor-icons";
 import PromptAutocomplete from "@/components/ui/prompt-autocomplete";
 import { Attachments, useAttachments } from "./prompt-dock/attachments";
 import { CharacterCounter } from "./prompt-dock/character-counter";
 import { ContextGauge } from "./prompt-dock/context-gauge";
 import { FollowUpQueue } from "./prompt-dock/follow-up-queue";
 import { ModelPicker } from "./prompt-dock/model-picker";
+import {
+  type PromptMode,
+  PromptModeSwitch,
+} from "./prompt-dock/prompt-mode-switch";
 import { SendButton } from "./prompt-dock/send-button";
 import { usePromptDockDisplay } from "./prompt-dock/use-prompt-dock-display";
 import { usePromptDockInput } from "./prompt-dock/use-prompt-dock-input";
 
-export type PromptMode = "build" | "plan";
+export type { PromptMode };
 
 /**
  * Follow-up queue + steer props for the prompt dock (issue #10). Kept as
@@ -60,8 +64,9 @@ export interface PromptDockProps extends FollowUpDockProps {
   onAutocompleteHover: (index: number) => void;
   onPromptKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement>;
   displayAgentStatus?: string;
-  runtimeModeLabel?: string;
   providerSnapshots: ProviderSnapshot[];
+  /** Pi has no account to answer with; sending asks to sign in instead. */
+  isSignedOut?: boolean;
   currentModelValue: string;
   contextUsage?: {
     tokens: number | null;
@@ -75,7 +80,7 @@ export interface PromptDockProps extends FollowUpDockProps {
   onModelSelection: (
     event: React.ChangeEvent<HTMLSelectElement>,
   ) => void | Promise<void>;
-  onConnectProvider?: () => void;
+  onConnectProvider?: (providerId?: string) => void;
   favoriteModels?: string[];
   onToggleFavorite?: (modelValue: string) => void;
 }
@@ -95,8 +100,8 @@ export function PromptDock({
   onAutocompleteHover,
   onPromptKeyDown,
   displayAgentStatus: _displayAgentStatus,
-  runtimeModeLabel: _runtimeModeLabel,
   providerSnapshots,
+  isSignedOut = false,
   currentModelValue,
   contextUsage = null,
   isSwitchingModel,
@@ -119,6 +124,8 @@ export function PromptDock({
 }: PromptDockProps) {
   const [isFocused, setIsFocused] = React.useState(false);
   const hasActiveThread = activeThreadId !== null;
+  // Slash commands work without an account.
+  const needsSignIn = isSignedOut && !draft.trimStart().startsWith("/");
 
   const { uploadedFiles, imageFiles, handlePickFiles, handleRemoveFile } =
     useAttachments(draft, onDraftChange, activeThreadId);
@@ -149,7 +156,7 @@ export function PromptDock({
       isPromptExecuting,
       autocompleteVisible,
       onDraftChange,
-      onSend,
+      onSend: needsSignIn ? () => onConnectProvider?.() : onSend,
       onCancelPrompt,
       onPromptKeyDown,
     });
@@ -158,9 +165,11 @@ export function PromptDock({
     <div
       aria-hidden={!isVisible}
       className={cn(
-        "relative mx-auto w-full max-w-3xl overflow-visible rounded-t-lg border-t border-l border-r border-white/[0.08] bg-[var(--color-bg-primary)] select-none -mb-1",
-        "transition-[max-height,opacity] duration-[var(--duration-slow)] ease-out",
-        isVisible ? "max-h-[42rem]" : "max-h-0 overflow-hidden opacity-0",
+        "relative mx-auto w-full max-w-3xl overflow-visible rounded-2xl border border-white/[0.1] bg-[var(--color-bg-secondary)] shadow-[0_8px_24px_rgba(0,0,0,0.25)] select-none",
+        "transition-[max-height,opacity,border-color] duration-[var(--duration-slow)] ease-out focus-within:border-white/[0.2]",
+        isVisible
+          ? "mb-4 max-h-[42rem]"
+          : "max-h-0 overflow-hidden border-0 opacity-0",
       )}
     >
       <div
@@ -184,7 +193,7 @@ export function PromptDock({
           value={draft}
           onValueChange={onDraftChange}
           onSubmit={handleSubmit}
-          className={cn("px-6 pb-3 pt-3")}
+          className="px-3 pb-3 pt-3.5"
         >
           <FollowUpQueue
             queue={followUpQueue}
@@ -219,8 +228,8 @@ export function PromptDock({
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             className={cn(
-              "min-h-[28px] resize-none border-0 bg-transparent px-0 py-0",
-              "text-[11px] leading-normal text-[var(--color-text-primary)]",
+              "min-h-[44px] resize-none border-0 bg-transparent px-2 py-0",
+              "text-base leading-relaxed text-[var(--color-text-primary)]",
               "placeholder:text-[var(--color-text-tertiary)]",
               "focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none",
               "disabled:opacity-50",
@@ -228,8 +237,8 @@ export function PromptDock({
             )}
           />
 
-          <PromptInputActions className="mt-1.5 flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <PromptInputActions className="mt-2 flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
               <PromptInputAction tooltip="Attach files">
                 <Button
                   type="button"
@@ -238,43 +247,23 @@ export function PromptDock({
                   disabled={!hasActiveThread}
                   onClick={() => void handlePickFiles()}
                   aria-label="Attach files"
-                  className="size-5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]"
+                  className="size-8 rounded-lg text-white/65 hover:bg-white/[0.08] hover:text-white"
                 >
-                  <Paperclip className={ICON_SIZE_XS} />
+                  <Paperclip className="size-5" />
                 </Button>
               </PromptInputAction>
 
-              <fieldset
-                aria-label="Prompt mode"
-                className="m-0 inline-flex items-center rounded-md border border-white/[0.06] bg-white/[0.02] p-0.5"
-              >
-                {(["build", "plan"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    data-testid={`prompt-mode-${mode}`}
-                    disabled={!hasActiveThread || !onPromptModeChange}
-                    aria-pressed={promptMode === mode}
-                    onClick={() => onPromptModeChange?.(mode)}
-                    className={cn(
-                      "rounded-sm px-2 py-0.5 text-[11px] font-medium capitalize",
-                      "transition-colors duration-[var(--duration-fast)]",
-                      "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent-ring)]",
-                      "disabled:opacity-40",
-                      promptMode === mode
-                        ? "bg-white/[0.08] text-white/90"
-                        : "text-white/40 hover:text-white/70",
-                    )}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </fieldset>
+              <PromptModeSwitch
+                mode={promptMode}
+                disabled={!hasActiveThread}
+                onChange={onPromptModeChange}
+              />
 
               <ModelPicker
                 providerSnapshots={providerSnapshots}
                 currentModelValue={currentModelValue}
                 isSwitchingModel={isSwitchingModel}
+                isSignedOut={isSignedOut}
                 disabled={!hasActiveThread}
                 favoriteModels={favoriteModels}
                 onModelSelection={onModelSelection}
@@ -287,13 +276,6 @@ export function PromptDock({
             <div className="flex items-center gap-[var(--space-3)]">
               {isSwitchingModel ? <Loader label="Switching" /> : null}
 
-              {currentContextWindow != null ? (
-                <CharacterCounter
-                  tokens={currentContextTokens}
-                  contextWindow={currentContextWindow}
-                />
-              ) : null}
-
               {currentContextWindow != null &&
               currentContextPercentage !== null ? (
                 <ContextGauge
@@ -301,6 +283,11 @@ export function PromptDock({
                   contextWindow={currentContextWindow}
                   percent={currentContextPercentage}
                   modelDisplayName={currentModelDisplay}
+                />
+              ) : currentContextWindow != null ? (
+                <CharacterCounter
+                  tokens={currentContextTokens}
+                  contextWindow={currentContextWindow}
                 />
               ) : null}
 

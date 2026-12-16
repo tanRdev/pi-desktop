@@ -1,19 +1,14 @@
 "use client";
 
-import {
-  CaretDown,
-  CheckCircle,
-  CircleNotch,
-  Gear,
-  XCircle,
-} from "@phosphor-icons/react";
-import { Button, cn } from "@pi-desktop/ui";
+import { CaretRight, CircleNotch, XCircle } from "@phosphor-icons/react";
+import { cn } from "@pi-desktop/ui";
 import { useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { getToolPresentation } from "./tool-presentation";
 
 export type ToolPart = {
   type: string;
@@ -34,231 +29,117 @@ export type ToolProps = {
   className?: string;
 };
 
-const Tool = ({ toolPart, defaultOpen = false, className }: ToolProps) => {
+function formatValue(value: unknown): string {
+  return typeof value === "string"
+    ? value
+    : (JSON.stringify(value, null, 2) ?? "");
+}
+
+/** Pi sends a tool's output as one transcript; show that text as it is. */
+function formatOutput(output: Record<string, unknown>): string {
+  return formatValue(
+    typeof output.transcript === "string" ? output.transcript : output,
+  );
+}
+
+/** First line that says something; a lone bracket does not. */
+function getPreview(text: string): string {
+  return (
+    text
+      .split("\n")
+      .find((line) => /[\p{L}\p{N}]/u.test(line))
+      ?.trim() ?? ""
+  );
+}
+
+/** One step Pi took: a single line that opens to show what came back. */
+export function Tool({ toolPart, defaultOpen = false, className }: ToolProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
-
-  const { state, input, output, toolCallId } = toolPart;
-
-  const getStateIcon = () => {
-    switch (state) {
-      case "input-streaming":
-        return (
-          <CircleNotch
-            className={cn(
-              "h-3.5 w-3.5 animate-spin text-[var(--color-accent)]/60",
-              "transition-all duration-[var(--duration-fast)] ease-out",
-            )}
-          />
-        );
-      case "input-available":
-        return (
-          <Gear
-            className={cn(
-              "h-3.5 w-3.5 text-amber-400/60",
-              "transition-all duration-[var(--duration-fast)] ease-out",
-            )}
-          />
-        );
-      case "output-available":
-        return (
-          <CheckCircle
-            className={cn(
-              "h-3.5 w-3.5 text-white/50",
-              "transition-all duration-[var(--duration-fast)] ease-out",
-            )}
-          />
-        );
-      case "output-error":
-        return (
-          <XCircle
-            className={cn(
-              "h-3.5 w-3.5 text-red-400/80",
-              "transition-all duration-[var(--duration-fast)] ease-out",
-            )}
-          />
-        );
-      default:
-        return (
-          <Gear
-            className={cn(
-              "h-3.5 w-3.5 text-white/45",
-              "transition-all duration-[var(--duration-fast)] ease-out",
-            )}
-          />
-        );
-    }
-  };
-
-  const getStateBadge = () => {
-    const baseClasses = cn(
-      "px-1.5 py-0.5 text-[11px] font-normal",
-      "transition-all duration-[var(--duration-fast)] ease-out",
-    );
-    switch (state) {
-      case "input-streaming":
-        return (
-          <span
-            className={cn(
-              baseClasses,
-              "bg-[var(--color-accent)]/10 text-[var(--color-accent)]/60",
-              "animate-pulse",
-            )}
-          >
-            Processing
-          </span>
-        );
-      case "input-available":
-        return (
-          <span
-            className={cn(baseClasses, "bg-amber-500/10 text-amber-400/60")}
-          >
-            Ready
-          </span>
-        );
-      case "output-available":
-        return (
-          <span className={cn(baseClasses, "bg-white/[0.06] text-white/40")}>
-            Completed
-          </span>
-        );
-      case "output-error":
-        return (
-          <span className={cn(baseClasses, "bg-red-500/10 text-red-400/80")}>
-            Error
-          </span>
-        );
-      default:
-        return (
-          <span className={cn(baseClasses, "bg-white/[0.06] text-white/50")}>
-            Pending
-          </span>
-        );
-    }
-  };
-
-  const formatValue = (value: unknown): string => {
-    if (value === null) return "null";
-    if (value === undefined) return "undefined";
-    if (typeof value === "string") return value;
-    if (typeof value === "object") {
-      return JSON.stringify(value, null, 2);
-    }
-    return String(value);
-  };
+  const { state, input, output, errorText } = toolPart;
+  const isRunning = state === "input-streaming";
+  const hasFailed = state === "output-error";
+  const { label, runningLabel, Icon, color } = getToolPresentation(
+    toolPart.type,
+  );
+  const text = hasFailed
+    ? (errorText ?? "")
+    : output
+      ? formatOutput(output)
+      : "";
+  const inputText = input && Object.keys(input).length > 0 ? input : null;
 
   return (
-    <div
-      className={cn(
-        "select-none",
-        // Flat design - no card styling
-        "border-b border-white/[0.04]",
-        state === "output-error" && "border-red-500/10",
-        className,
-      )}
+    <Collapsible
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      className={cn("-mx-2 select-none", className)}
     >
-      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <CollapsibleTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            className={cn(
-              "h-auto w-full justify-between rounded-md px-0 py-2 font-normal select-none",
-              "transition-all duration-[var(--duration-fast)] ease-out",
-              "hover:bg-white/[0.02]",
-              "active:scale-[0.99]",
-            )}
-          >
-            <div className="flex items-center gap-2">
-              {getStateIcon()}
-              <span className="font-mono text-sm font-normal text-white/60">
-                {toolPart.type}
-              </span>
-              {getStateBadge()}
-            </div>
-            <CaretDown
-              className={cn(
-                "h-3.5 w-3.5 text-white/45 transition-transform duration-[var(--duration-normal)] ease-out",
-                isOpen && "rotate-180",
-              )}
-            />
-          </Button>
-        </CollapsibleTrigger>
-        <CollapsibleContent
+      <CollapsibleTrigger asChild>
+        <button
+          type="button"
           className={cn(
-            "overflow-hidden",
-            "data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down",
+            "group/tool flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm",
+            "transition-colors duration-[var(--duration-fast)] hover:bg-white/[0.05]",
+            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
           )}
         >
-          <div className="space-y-3 pb-3 pl-6">
-            {input && Object.keys(input).length > 0 && (
-              <div>
-                <h4 className="mb-2 text-xs font-normal text-white/50">
-                  Input
-                </h4>
-                <div className="rounded-md border border-white/[0.04] bg-white/[0.02] p-2 font-mono text-sm text-white/60">
-                  {Object.entries(input).map(([key, value]) => (
-                    <div key={key} className="mb-1">
-                      <span className="text-white/50">{key}:</span>{" "}
-                      <span>{formatValue(value)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {isRunning ? (
+            <CircleNotch
+              aria-hidden="true"
+              weight="bold"
+              className="size-4 shrink-0 animate-spin text-[var(--color-accent)] motion-reduce:animate-none"
+            />
+          ) : hasFailed ? (
+            <XCircle
+              aria-hidden="true"
+              weight="fill"
+              className="size-4 shrink-0 text-red-300"
+            />
+          ) : (
+            <Icon aria-hidden="true" className={cn("size-4 shrink-0", color)} />
+          )}
+          <span
+            className={cn(
+              "shrink-0 font-medium",
+              hasFailed ? "text-red-300" : "text-white/80",
             )}
-
-            {output && (
-              <div>
-                <h4 className="mb-2 text-xs font-normal text-white/50">
-                  Output
-                </h4>
-                <div className="max-h-60 overflow-auto rounded-md border border-white/[0.04] bg-white/[0.02] p-2 font-mono text-sm text-white/60">
-                  <pre className="whitespace-pre-wrap">
-                    {formatValue(output)}
-                  </pre>
-                </div>
-              </div>
+          >
+            {isRunning ? runningLabel : label}
+            {hasFailed ? " failed" : ""}
+          </span>
+          {isOpen ? null : (
+            <span className="min-w-0 truncate font-mono text-xs text-white/55">
+              {getPreview(text)}
+            </span>
+          )}
+          <CaretRight
+            aria-hidden="true"
+            weight="bold"
+            className={cn(
+              "ml-auto size-3 shrink-0 text-white/50 transition-transform duration-[var(--duration-fast)]",
+              isOpen && "rotate-90",
             )}
-
-            {!output &&
-              state !== "input-streaming" &&
-              state !== "output-error" && (
-                <div>
-                  <h4 className="mb-2 text-xs font-normal text-white/50">
-                    Output
-                  </h4>
-                  <div className="text-sm text-white/40 italic">
-                    No output available
-                  </div>
-                </div>
-              )}
-
-            {state === "output-error" && toolPart.errorText && (
-              <div>
-                <h4 className="mb-2 text-xs font-medium text-red-400/80">
-                  Error
-                </h4>
-                <div className="border border-red-500/20 bg-red-500/[0.04] p-2 text-sm text-red-400/80">
-                  {toolPart.errorText}
-                </div>
-              </div>
-            )}
-
-            {state === "input-streaming" && (
-              <div className="text-sm text-white/50 animate-pulse">
-                Processing tool call...
-              </div>
-            )}
-
-            {toolCallId && (
-              <div className="border-t border-white/[0.04] pt-2 text-xs text-white/45">
-                <span className="font-mono">Call ID: {toolCallId}</span>
-              </div>
-            )}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-    </div>
+          />
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent
+        className={cn(
+          "overflow-hidden",
+          "data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down",
+        )}
+      >
+        <pre
+          className={cn(
+            "mx-2 mb-2 mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-[var(--color-bg-code)] p-3 font-mono text-xs leading-relaxed select-text",
+            hasFailed
+              ? "border-red-400/20 text-red-200"
+              : "border-white/[0.07] text-white/80",
+          )}
+        >
+          {inputText ? `${formatValue(inputText)}\n\n` : null}
+          {text || (isRunning ? "Working…" : "No output")}
+        </pre>
+      </CollapsibleContent>
+    </Collapsible>
   );
-};
-
-export { Tool };
+}

@@ -38,14 +38,14 @@ export function ShortcutsSection() {
       description="Keyboard shortcuts registered in this window. Press ? for the full overlay."
     >
       {groups.length === 0 ? (
-        <p className="py-3 text-[11px] text-white/40">
+        <p className="py-3 text-sm text-white/55">
           No shortcuts registered yet.
         </p>
       ) : (
         <div className="flex flex-col gap-4 py-2">
           {groups.map(([groupName, items]) => (
             <section key={groupName} className="space-y-1.5">
-              <h3 className="text-[10px] font-medium tracking-wide text-white/40 uppercase">
+              <h3 className="text-xs font-medium tracking-wide text-white/55 uppercase">
                 {groupName}
               </h3>
               <ul className="space-y-0.5">
@@ -54,7 +54,7 @@ export function ShortcutsSection() {
                     key={entry.id}
                     className="flex items-center justify-between gap-4 py-1"
                   >
-                    <span className="text-[11px] text-white/75">
+                    <span className="text-sm text-white/75">
                       {entry.description}
                     </span>
                     <span className="flex shrink-0 gap-1">
@@ -64,7 +64,7 @@ export function ShortcutsSection() {
                           className={cn(
                             "px-1.5 py-0.5 rounded-sm",
                             "border border-white/[0.08] bg-white/[0.06]",
-                            "text-[10px] font-mono text-white/65",
+                            "text-xs font-mono text-white/70",
                           )}
                         >
                           {formatShortcut(parsed, platform)}

@@ -1,4 +1,8 @@
-import type { GitRepositoryStatus, ShellGitSnapshot } from "@pi-desktop/shared";
+import type {
+  GitRepositoryStatus,
+  ShellAgentMode,
+  ShellGitSnapshot,
+} from "@pi-desktop/shared";
 import { cn } from "@pi-desktop/ui";
 import {
   Brain,
@@ -6,9 +10,11 @@ import {
   ICON_SIZE_XS,
   PencilSimple,
   Pulse,
+  Robot,
   Settings,
 } from "@/components/ui/phosphor-icons";
 import { useNotifications } from "@/features/notifications/use-notifications";
+import { openSettings } from "@/features/settings/open-settings";
 
 import { StatusBarItem } from "./status-bar-item";
 import { useStatusBarData } from "./use-status-bar-data";
@@ -16,31 +22,22 @@ import { useStatusBarData } from "./use-status-bar-data";
 export interface StatusBarProps {
   gitStatus?: GitRepositoryStatus | null;
   shellGit?: ShellGitSnapshot | null;
-  currentModelValue?: string | null;
+  currentModelName?: string | null;
+  agentMode?: ShellAgentMode;
   className?: string;
-}
-
-const SETTINGS_COMMAND_ID = "open-settings";
-
-function dispatchOpenSettings(): void {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(
-    new CustomEvent("pi:command", {
-      detail: { commandId: SETTINGS_COMMAND_ID },
-    }),
-  );
 }
 
 /**
  * Bottom-anchored status bar showing branch, change counts, active model
- * placeholder, notifications count, and a settings affordance. Each cell
+ * (or the mock agent), notifications count, and a settings affordance. Each cell
  * hides itself when its data is unavailable so the bar gracefully shrinks
  * to the items that have meaningful state.
  */
 export function StatusBar({
   gitStatus,
   shellGit,
-  currentModelValue,
+  currentModelName,
+  agentMode,
   className,
 }: StatusBarProps) {
   // Always subscribe to the notifications center; it returns an empty
@@ -51,7 +48,8 @@ export function StatusBar({
   const data = useStatusBarData({
     gitStatus,
     shellGit,
-    currentModelValue,
+    currentModelName,
+    agentMode,
     notificationsCount: notifications.length,
   });
 
@@ -62,14 +60,14 @@ export function StatusBar({
       data-testid="status-bar"
       className={cn(
         "flex h-6 shrink-0 items-stretch border-t border-white/[0.06]",
-        "bg-[var(--color-bg-primary)] text-white/55 select-none",
+        "bg-[var(--shell-sidebar-bg)] text-white/65 select-none",
         className,
       )}
     >
       {data.branchName ? (
         <StatusBarItem
           testId="status-bar-branch"
-          icon={<GitBranch className={ICON_SIZE_XS} />}
+          icon={<GitBranch className={cn(ICON_SIZE_XS, "text-sky-300")} />}
           label={data.branchName}
           tooltip={`On branch ${data.branchName}`}
           ariaLabel={`Current branch: ${data.branchName}`}
@@ -79,13 +77,13 @@ export function StatusBar({
       {totalChanges > 0 ? (
         <StatusBarItem
           testId="status-bar-changes"
-          icon={<PencilSimple className={ICON_SIZE_XS} />}
+          icon={<PencilSimple className={cn(ICON_SIZE_XS, "text-amber-300")} />}
           label={
             <span className="tabular-nums">
               <span className="text-[var(--color-accent)]/70">
                 {data.stagedCount}
               </span>
-              <span className="text-white/50">/</span>
+              <span className="text-white/60">/</span>
               <span className="text-yellow-400/70">{data.unstagedCount}</span>
             </span>
           }
@@ -96,13 +94,26 @@ export function StatusBar({
 
       <div className="flex-1" />
 
-      <StatusBarItem
-        testId="status-bar-model"
-        icon={<Brain className={ICON_SIZE_XS} />}
-        label={data.activeModel}
-        tooltip="Active model"
-        ariaLabel={`Active model: ${data.activeModel}`}
-      />
+      {data.isMockAgent ? (
+        <StatusBarItem
+          testId="status-bar-mock-agent"
+          icon={<Robot className={cn(ICON_SIZE_XS, "text-amber-300/80")} />}
+          label={<span className="text-amber-200/80">Mock agent</span>}
+          onClick={() => openSettings("agent")}
+          tooltip="Replies are simulated. Click to set up Pi."
+          ariaLabel="Mock agent: replies are simulated. Open Pi settings"
+        />
+      ) : null}
+
+      {data.activeModel ? (
+        <StatusBarItem
+          testId="status-bar-model"
+          icon={<Brain className={ICON_SIZE_XS} />}
+          label={data.activeModel}
+          tooltip="Active model"
+          ariaLabel={`Active model: ${data.activeModel}`}
+        />
+      ) : null}
 
       {data.notificationsCount > 0 ? (
         <StatusBarItem
@@ -121,7 +132,7 @@ export function StatusBar({
       <StatusBarItem
         testId="status-bar-settings"
         icon={<Settings className={ICON_SIZE_XS} />}
-        onClick={dispatchOpenSettings}
+        onClick={() => openSettings()}
         tooltip="Open settings"
         ariaLabel="Open settings"
       />

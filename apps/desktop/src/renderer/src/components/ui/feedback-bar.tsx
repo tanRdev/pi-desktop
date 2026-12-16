@@ -19,18 +19,18 @@ export function FeedbackBar({
       {...props}
     >
       {duration && (
-        <span className="text-[11px] text-white/50 font-mono">{duration}</span>
+        <span className="text-xs text-white/60 font-mono">{duration}</span>
       )}
       {onCopy ? (
         <Button
           type="button"
-          size="icon-xs"
+          size="icon-sm"
           variant="ghost"
           onClick={onCopy}
           aria-label="Copy response"
-          className="text-white/45 hover:text-white/50 hover:bg-transparent"
+          className="text-white/60 hover:bg-white/[0.08] hover:text-white"
         >
-          <Copy className="size-3" />
+          <Copy className="size-4" />
         </Button>
       ) : null}
     </div>

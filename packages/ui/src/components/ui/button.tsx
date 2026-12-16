@@ -6,7 +6,7 @@ const buttonBaseClassName =
 
 const buttonVariantClassNames = {
   default:
-    "bg-white/[0.75] text-[var(--color-bg-secondary)] hover:bg-white/[0.85] active:bg-white/60 border-none font-normal",
+    "bg-accent text-accent-foreground hover:bg-accent/90 active:bg-accent/80 border-none font-medium",
   destructive:
     "bg-red-500/80 text-white hover:bg-red-500 active:bg-red-600 border-none",
   outline:
@@ -14,18 +14,18 @@ const buttonVariantClassNames = {
   secondary:
     "bg-white/[0.06] text-white/80 hover:bg-white/[0.1] active:bg-white/[0.14] border-none",
   ghost:
-    "text-white/40 hover:text-white/70 hover:bg-white/[0.06] active:text-white active:bg-white/[0.06]",
+    "text-white/55 hover:text-white/70 hover:bg-white/[0.06] active:text-white active:bg-white/[0.06]",
   link: "text-white underline-offset-4 hover:underline",
 } as const;
 
 const buttonSizeClassNames = {
-  default: "h-8 px-4 py-2 text-[11px]",
-  xs: "h-4 gap-1 px-1 text-[11px] [&_svg]:size-3",
-  sm: "h-6 gap-1 px-2 text-[11px]",
-  lg: "h-12 px-8 text-[11px]",
-  icon: "size-8",
-  "icon-xs": "size-5 [&_svg]:size-3",
-  "icon-sm": "size-6",
+  default: "h-9 px-4 py-2 text-sm",
+  xs: "h-6 gap-1 px-2 text-xs [&_svg]:size-3.5",
+  sm: "h-7 gap-1.5 px-2.5 text-xs",
+  lg: "h-11 px-6 text-base",
+  icon: "size-9",
+  "icon-xs": "size-6 [&_svg]:size-3.5",
+  "icon-sm": "size-7",
   "icon-lg": "size-10",
 } as const;
 

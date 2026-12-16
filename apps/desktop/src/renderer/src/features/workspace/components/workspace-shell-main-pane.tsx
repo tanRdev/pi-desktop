@@ -3,9 +3,11 @@ import type {
   AgentSnapshot,
   MentionSuggestion,
   ProviderSnapshot,
+  ShellAgentMode,
   SlashSuggestion,
 } from "@pi-desktop/shared";
 import * as React from "react";
+import { SignInCard } from "@/features/sign-in/sign-in-card";
 import type {
   ContextSurfaceKey,
   ContextWindow,
@@ -13,12 +15,14 @@ import type {
 import { DEFAULT_UNTITLED_THREAD_TITLE } from "../../../../../thread-title-defaults";
 import { CenterFileViewer } from "./center-file-viewer";
 import { ChatThreadPanel } from "./chat-thread-panel";
+import { MockAgentNotice } from "./mock-agent-notice";
 import {
   type FollowUpDockProps,
   PromptDock,
   type PromptMode,
 } from "./prompt-dock";
 import { TitleBar } from "./title-bar";
+import { WorkspaceEmptyState } from "./workspace-empty-state";
 
 export interface WorkspaceShellMainPaneProps {
   platform: string | null;
@@ -26,6 +30,8 @@ export interface WorkspaceShellMainPaneProps {
   activeThreadId: string | null;
   activeThreadTitle: string | null;
   hasActiveThread: boolean;
+  hasRepository: boolean;
+  isSidebarCollapsed: boolean;
   hasChangesToCommit: boolean;
   hasCommitsToPush: boolean;
   isPromptExecuting: boolean;
@@ -36,7 +42,8 @@ export interface WorkspaceShellMainPaneProps {
   autocompleteSuggestions: (SlashSuggestion | MentionSuggestion)[];
   autocompleteSelectedIndex: number;
   displayAgentStatus: string;
-  runtimeModeLabel: string;
+  agentMode: ShellAgentMode;
+  isSignedOut?: boolean;
   providerSnapshots: ProviderSnapshot[];
   currentModelValue: string;
   contextUsage: AgentSnapshot["contextUsage"];
@@ -50,6 +57,10 @@ export interface WorkspaceShellMainPaneProps {
   selectedFileWindow: Extract<ContextWindow, { kind: "file" }> | null;
   targetMessageId: string | null;
   onTargetMessageNavigated: (messageId: string) => void;
+  onAddRepository: () => void | Promise<void>;
+  onCreateWorktree: () => void | Promise<void>;
+  onCreateThread: (worktreeId: string) => string | Promise<string>;
+  onToggleSidebar: () => void;
   onToggleTerminal: () => void;
   onSelectContextSurface: (surfaceKey: ContextSurfaceKey | null) => void;
   onCloseFileWindow: (windowId: string) => void;
@@ -70,7 +81,7 @@ export interface WorkspaceShellMainPaneProps {
     event: React.ChangeEvent<HTMLSelectElement>,
   ) => void | Promise<void>;
   onPromptModeChange: (mode: PromptMode) => void;
-  onConnectProvider?: () => void;
+  onConnectProvider?: (providerId?: string) => void;
   favoriteModels?: string[];
   onToggleFavorite?: (modelValue: string) => void;
   onAgentGitAction?: (prompt: string) => void;
@@ -83,6 +94,8 @@ function WorkspaceShellMainPaneImpl({
   activeThreadId,
   activeThreadTitle,
   hasActiveThread,
+  hasRepository,
+  isSidebarCollapsed,
   hasChangesToCommit,
   hasCommitsToPush,
   isPromptExecuting,
@@ -93,7 +106,8 @@ function WorkspaceShellMainPaneImpl({
   autocompleteSuggestions,
   autocompleteSelectedIndex,
   displayAgentStatus,
-  runtimeModeLabel,
+  agentMode,
+  isSignedOut,
   providerSnapshots,
   currentModelValue,
   contextUsage,
@@ -107,6 +121,10 @@ function WorkspaceShellMainPaneImpl({
   selectedFileWindow,
   targetMessageId,
   onTargetMessageNavigated,
+  onAddRepository,
+  onCreateWorktree,
+  onCreateThread,
+  onToggleSidebar,
   onToggleTerminal,
   onSelectContextSurface,
   onCloseFileWindow,
@@ -135,6 +153,9 @@ function WorkspaceShellMainPaneImpl({
         platform={platform}
         onAgentGitAction={onAgentGitAction}
         hasActiveThread={hasActiveThread}
+        hasRepository={hasRepository}
+        isSidebarCollapsed={isSidebarCollapsed}
+        onToggleSidebar={onToggleSidebar}
         hasChangesToCommit={hasChangesToCommit}
         hasCommitsToPush={hasCommitsToPush}
         isPromptExecuting={isPromptExecuting}
@@ -178,10 +199,26 @@ function WorkspaceShellMainPaneImpl({
                 onResubmitUserMessage={onResubmitUserMessage}
                 className="tab-content-enter h-full"
               />
-            ) : null}
+            ) : (
+              <WorkspaceEmptyState
+                hasRepository={hasRepository}
+                activeWorktreeId={activeWorktreeId}
+                onAddRepository={onAddRepository}
+                onCreateWorktree={onCreateWorktree}
+                onCreateThread={onCreateThread}
+              />
+            )}
           </div>
 
-          <div className="shrink-0">
+          <div className="shrink-0 px-4">
+            {selectedFileWindow === null &&
+            isPromptVisible &&
+            agentMode === "mock" ? (
+              <MockAgentNotice />
+            ) : null}
+            {selectedFileWindow === null && isPromptVisible && isSignedOut ? (
+              <SignInCard onSignIn={(id) => onConnectProvider?.(id)} />
+            ) : null}
             {selectedFileWindow === null ? (
               <PromptDock
                 draft={draft}
@@ -198,8 +235,8 @@ function WorkspaceShellMainPaneImpl({
                 onAutocompleteHover={onAutocompleteHover}
                 onPromptKeyDown={onPromptKeyDown}
                 displayAgentStatus={displayAgentStatus}
-                runtimeModeLabel={runtimeModeLabel}
                 providerSnapshots={providerSnapshots}
+                isSignedOut={isSignedOut}
                 currentModelValue={currentModelValue}
                 contextUsage={contextUsage}
                 isSwitchingModel={isSwitchingModel}

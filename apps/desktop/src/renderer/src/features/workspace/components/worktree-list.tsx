@@ -19,7 +19,7 @@ export function WorktreeList({
   return (
     <section className="space-y-2 px-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-medium tracking-wide text-white/50">
+        <p className="text-xs font-medium tracking-wide text-white/60">
           Worktrees
         </p>
         <Button
@@ -27,7 +27,7 @@ export function WorktreeList({
           variant="ghost"
           size="icon"
           className={cn(
-            "size-8 rounded-md border border-white/[0.06] bg-white/[0.02] text-white/50",
+            "size-8 rounded-md border border-white/[0.06] bg-white/[0.02] text-white/60",
             "transition-all duration-150 ease-out",
             "hover:bg-white/[0.06] hover:text-white/70",
             "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/10",
@@ -63,23 +63,23 @@ export function WorktreeList({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <GitBranch className="size-5 shrink-0 text-white/50" />
+                    <GitBranch className="size-5 shrink-0 text-white/60" />
                     <span className="truncate text-sm font-normal text-white/80">
                       {worktree.label}
                     </span>
                     {worktree.isMain && (
-                      <span className="rounded-sm border border-white/[0.08] px-1.5 py-0.5 text-[11px] tracking-wide text-white/50">
+                      <span className="rounded-sm border border-white/[0.08] px-1.5 py-0.5 text-xs tracking-wide text-white/60">
                         main
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 truncate text-xs text-white/50">
+                  <div className="mt-1 truncate text-xs text-white/60">
                     {worktree.path}
                   </div>
                 </div>
                 <GitStatusChip git={worktree.git} />
               </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-white/50">
+              <div className="mt-2 flex items-center justify-between text-xs text-white/60">
                 <span>
                   {threadCount} thread
                   {threadCount === 1 ? "" : "s"}

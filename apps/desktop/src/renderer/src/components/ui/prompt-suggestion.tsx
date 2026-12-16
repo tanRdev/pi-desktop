@@ -17,7 +17,7 @@ export function PromptSuggestion({
     <button
       type="button"
       className={cn(
-        "group inline-flex h-9 min-w-fit shrink-0 items-center gap-2.5 whitespace-nowrap border border-white/[0.06] bg-[#111111] rounded-md px-3 text-left",
+        "group inline-flex h-9 min-w-fit shrink-0 items-center gap-2.5 whitespace-nowrap border border-white/[0.06] bg-[var(--color-bg-secondary)] rounded-md px-3 text-left",
         "transition-[transform,border-color,background-color,color] duration-150 ease-out",
         "hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/80 active:scale-[0.99]",
         className,
@@ -25,15 +25,15 @@ export function PromptSuggestion({
       {...props}
     >
       <div className="flex min-w-0 items-center gap-1.5 truncate">
-        <span className="truncate font-medium text-[11px] tracking-tight text-white/80">
+        <span className="truncate font-medium text-xs tracking-tight text-white/80">
           {title}
         </span>
         {description ? (
           <>
-            <span aria-hidden="true" className="text-white/50">
+            <span aria-hidden="true" className="text-white/60">
               /
             </span>
-            <span className="truncate text-[11px] text-white/40 group-hover:text-white/60">
+            <span className="truncate text-xs text-white/55 group-hover:text-white/70">
               {description}
             </span>
           </>

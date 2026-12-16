@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { globalShortcutRegistry } from "@/lib/keyboard";
-import { SettingsDialog } from "./settings-dialog";
+import {
+  DEFAULT_SECTION,
+  isSectionId,
+  type SectionId,
+  SettingsDialog,
+} from "./settings-dialog";
 import { SettingsEffects } from "./settings-effects";
 
 type PiCommandEventDetail = {
   commandId?: string;
+  section?: string;
 };
 
 /**
@@ -13,6 +19,7 @@ type PiCommandEventDetail = {
  */
 export function SettingsHost() {
   const [open, setOpen] = useState(false);
+  const [section, setSection] = useState<SectionId>(DEFAULT_SECTION);
 
   const handleOpenChange = useCallback((next: boolean) => {
     setOpen(next);
@@ -42,6 +49,9 @@ export function SettingsHost() {
         detail?.commandId === "open-settings" ||
         detail?.commandId === "settings"
       ) {
+        if (isSectionId(detail.section)) {
+          setSection(detail.section);
+        }
         openSettings();
       }
     };
@@ -58,7 +68,12 @@ export function SettingsHost() {
   return (
     <>
       <SettingsEffects />
-      <SettingsDialog open={open} onOpenChange={handleOpenChange} />
+      <SettingsDialog
+        open={open}
+        onOpenChange={handleOpenChange}
+        activeSection={section}
+        onSectionChange={setSection}
+      />
     </>
   );
 }

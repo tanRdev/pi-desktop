@@ -85,7 +85,7 @@ export function applyAgentEvent(
 ): AgentSnapshot {
   switch (event.type) {
     case "agent_start":
-      return { ...snapshot, status: "streaming" };
+      return { ...snapshot, status: "streaming", lastError: null };
     case "agent_end":
       return { ...snapshot, status: "ready" };
     case "message_start":
@@ -115,6 +115,7 @@ export function applyAgentEvent(
       // message and after each assistant message that calls tools.
       return {
         ...snapshot,
+        lastError: event.errorMessage ?? snapshot.lastError,
         messages: upsertMessage(snapshot.messages, {
           id: event.messageId,
           role: event.role,

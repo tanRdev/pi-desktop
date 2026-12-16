@@ -11,6 +11,7 @@ type AgentRuntimeEnvironment = Partial<
     | "NODE_ENV"
     | "PI_DESKTOP_AGENT_CWD"
     | "PI_DESKTOP_AGENT_DIR"
+    | "PI_DESKTOP_PI_DIR"
     | "PI_DESKTOP_AGENT_MODE",
     string
   >
@@ -68,6 +69,17 @@ export function resolveAgentRuntimeOptions(
       mode,
       cwd: resolvedCwd,
       agentDir: resolvedAgentDir,
+    };
+  }
+
+  if (mode === "cli") {
+    return {
+      mode,
+      cwd: resolvedCwd,
+      agentDir: resolvedAgentDir,
+      ...(environment.PI_DESKTOP_PI_DIR
+        ? { piDir: environment.PI_DESKTOP_PI_DIR }
+        : {}),
     };
   }
 

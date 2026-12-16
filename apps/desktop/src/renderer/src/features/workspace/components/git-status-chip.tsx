@@ -26,17 +26,17 @@ export function GitStatusChip({ git, className }: GitStatusChipProps) {
   if (git.status !== "ready") {
     const statusIcons: Record<string, React.ReactNode> = {
       loading: (
-        <Spinner className={cn(iconClass, "animate-spin text-white/50")} />
+        <Spinner className={cn(iconClass, "animate-spin text-white/60")} />
       ),
       error: <WarningCircle className={cn(iconClass, "text-yellow-400/60")} />,
-      disconnected: <WifiSlash className={cn(iconClass, "text-white/50")} />,
+      disconnected: <WifiSlash className={cn(iconClass, "text-white/60")} />,
       starting: (
-        <Spinner className={cn(iconClass, "animate-spin text-white/40")} />
+        <Spinner className={cn(iconClass, "animate-spin text-white/55")} />
       ),
       missing: (
         <WarningCircle className={cn(iconClass, "text-yellow-400/60")} />
       ),
-      unavailable: <WifiSlash className={cn(iconClass, "text-white/50")} />,
+      unavailable: <WifiSlash className={cn(iconClass, "text-white/60")} />,
     };
     return (
       <span
@@ -48,7 +48,7 @@ export function GitStatusChip({ git, className }: GitStatusChipProps) {
         )}
       >
         {statusIcons[git.status] ?? (
-          <WarningCircle className={cn(iconClass, "text-white/50")} />
+          <WarningCircle className={cn(iconClass, "text-white/60")} />
         )}
       </span>
     );
@@ -82,7 +82,7 @@ export function GitStatusChip({ git, className }: GitStatusChipProps) {
           className,
         )}
       >
-        <GitBranch className={cn(iconClass, "text-white/50")} />
+        <GitBranch className={cn(iconClass, "text-white/60")} />
       </span>
     );
   }
@@ -111,7 +111,7 @@ export function GitStatusChip({ git, className }: GitStatusChipProps) {
         className,
       )}
     >
-      <ArrowDown className={cn(iconClass, "text-white/40")} />
+      <ArrowDown className={cn(iconClass, "text-white/55")} />
     </span>
   );
 }

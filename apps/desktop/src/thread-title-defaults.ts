@@ -1,4 +1,14 @@
-export const DEFAULT_UNTITLED_THREAD_TITLE = "Pi";
+export const DEFAULT_UNTITLED_THREAD_TITLE = "New thread";
+
+/** Untitled threads saved by earlier versions carry this title. */
+const LEGACY_UNTITLED_THREAD_TITLE = "Pi";
+
+/** Maps the old placeholder title to the current one; keeps real titles. */
+export function upgradeLegacyThreadTitle(title: string): string {
+  return title === LEGACY_UNTITLED_THREAD_TITLE
+    ? DEFAULT_UNTITLED_THREAD_TITLE
+    : title;
+}
 
 export const FALLBACK_THREAD_TITLES = [
   "Signal",
@@ -120,26 +130,24 @@ export function createThreadTitle(
   return availableTitles[index] ?? DEFAULT_UNTITLED_THREAD_TITLE;
 }
 
+const MAX_TITLE_LENGTH = 48;
+
 /**
- * Generates a thread title based on the first user message.
- * Uses the first few words of the message, capped at a reasonable length.
+ * Generates a thread title from the first line of the first user message.
+ * Long lines are cut at a word boundary and end with an ellipsis, so a
+ * shortened title never reads like a complete sentence.
  */
 export function generateThreadTitleFromMessage(messageText: string): string {
-  const MAX_TITLE_LENGTH = 30;
-  const WORDS_TO_INCLUDE = 5;
-
-  const trimmed = messageText.trim();
-  if (!trimmed) {
+  const firstLine = messageText.trim().split(/\r?\n/, 1)[0] ?? "";
+  let title = firstLine.replace(/\s+/g, " ").trim();
+  if (!title) {
     return DEFAULT_UNTITLED_THREAD_TITLE;
   }
 
-  // Take first N words and join them
-  const words = trimmed.split(/\s+/).slice(0, WORDS_TO_INCLUDE);
-  let title = words.join(" ");
-
-  // If the title is too long, truncate it and add ellipsis
   if (title.length > MAX_TITLE_LENGTH) {
-    title = `${title.slice(0, MAX_TITLE_LENGTH - 3).trimEnd()}...`;
+    const cut = title.slice(0, MAX_TITLE_LENGTH - 1);
+    const lastSpace = cut.lastIndexOf(" ");
+    title = `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
   }
 
   // Capitalize the first letter

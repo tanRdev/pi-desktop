@@ -1,5 +1,5 @@
 import { Button } from "@pi-desktop/ui";
-import { FolderOpen, Trash } from "@/components/ui/phosphor-icons";
+import { Trash } from "@/components/ui/phosphor-icons";
 import { toast } from "@/lib/toast";
 import { SettingsRow, SettingsSection } from "../controls";
 
@@ -18,18 +18,6 @@ export function DangerZoneSection({
       toast.success("Cache cleared");
     } catch {
       toast.error("Could not clear cache");
-    }
-  };
-
-  const handleRevealDataFolder = () => {
-    try {
-      // No userData / showItemInFolder IPC is exposed on window.piDesktop yet.
-      toast.info("Reveal data folder unavailable", {
-        description:
-          "No path API is exposed yet. Look under Application Support for the Pi Desktop data directory.",
-      });
-    } catch {
-      toast.error("Could not reveal data folder");
     }
   };
 
@@ -57,7 +45,7 @@ export function DangerZoneSection({
           size="sm"
           onClick={() => void handleClearCache()}
         >
-          <Trash className="size-3.5" />
+          <Trash className="size-4" />
           Clear cache
         </Button>
       </SettingsRow>
@@ -72,20 +60,6 @@ export function DangerZoneSection({
           onClick={handleReset}
         >
           Reset preferences
-        </Button>
-      </SettingsRow>
-      <SettingsRow
-        label="Reveal data folder"
-        description="Open the Pi Desktop application support directory."
-      >
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={handleRevealDataFolder}
-        >
-          <FolderOpen className="size-3.5" />
-          Reveal in Finder
         </Button>
       </SettingsRow>
     </SettingsSection>

@@ -147,7 +147,7 @@ export function WorkspaceFileContent({
 
   const toolbar = onSave ? (
     <div className="flex h-11 shrink-0 items-center justify-between border-b border-white/[0.04] bg-transparent px-5">
-      <div className="text-[11px] font-medium tracking-tight text-white/50">
+      <div className="text-xs font-medium tracking-tight text-white/60">
         {fileName}
       </div>
       <Button
@@ -156,9 +156,9 @@ export function WorkspaceFileContent({
         size="xs"
         onClick={onSave}
         disabled={isReadOnly || !isDirty}
-        className="h-6 gap-1.5 px-2 text-[11px] font-medium tracking-tight text-white/40"
+        className="h-6 gap-1.5 px-2 text-xs font-medium tracking-tight text-white/55"
       >
-        <Save className="size-3" />
+        <Save className="size-3.5" />
         Save
       </Button>
     </div>
@@ -184,7 +184,7 @@ export function WorkspaceFileContent({
         <div className={cn("flex h-full flex-col", className)}>
           {breadcrumbBar}
           <div className="flex flex-1 items-center justify-center">
-            <div className="flex flex-col items-center gap-3 text-white/50">
+            <div className="flex flex-col items-center gap-3 text-white/60">
               <File className="h-7 w-7" />
               <span className="text-sm">No file loaded</span>
             </div>
@@ -198,10 +198,10 @@ export function WorkspaceFileContent({
         <div className={cn("flex h-full flex-col", className)}>
           {breadcrumbBar}
           <div className="flex flex-1 items-center justify-center">
-            <div className="flex flex-col items-center gap-3 text-white/50">
+            <div className="flex flex-col items-center gap-3 text-white/60">
               <File className="h-7 w-7" />
               <span className="text-sm">Binary file</span>
-              <span className="text-xs text-white/50">
+              <span className="text-xs text-white/60">
                 {content.size ?? 0} bytes
               </span>
             </div>
@@ -215,7 +215,7 @@ export function WorkspaceFileContent({
         <div className={cn("flex h-full flex-col", className)}>
           {breadcrumbBar}
           <div className="flex flex-1 items-center justify-center">
-            <div className="flex flex-col items-center gap-3 text-white/50">
+            <div className="flex flex-col items-center gap-3 text-white/60">
               <File className="h-7 w-7" />
               <span className="text-sm">Unsupported preview</span>
             </div>
@@ -268,7 +268,7 @@ export function WorkspaceFileContent({
 
     return (
       <div className={cn("flex h-full items-center justify-center", className)}>
-        <div className="flex flex-col items-center gap-3 text-white/50">
+        <div className="flex flex-col items-center gap-3 text-white/60">
           <ImageIcon className="h-7 w-7" />
           <span className="text-sm">No preview available</span>
         </div>

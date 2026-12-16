@@ -176,6 +176,25 @@ export class LocalThreadRuntimeManager implements ThreadRuntimeManager {
     this.runtimes.delete(threadId);
   }
 
+  /**
+   * Makes every runtime restart the next time its thread is opened. Pi reads
+   * sign-ins at startup, so running ones would keep the old accounts.
+   */
+  markAllOutdated(): void {
+    for (const runtime of this.runtimes.values()) {
+      runtime.commandSignature = "";
+    }
+  }
+
+  /** Stops every runtime; otherwise they keep running after the app quits. */
+  async terminateAll(): Promise<void> {
+    await Promise.allSettled(
+      Array.from(this.runtimes.keys(), (threadId) =>
+        this.terminateThreadRuntime(threadId),
+      ),
+    );
+  }
+
   async reconcile(threads: ThreadRuntimeRef[]) {
     const threadStates = await Promise.all(
       threads.map((thread) => this.getRuntimeState(thread)),

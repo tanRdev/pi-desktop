@@ -82,3 +82,42 @@ export function describeChatError(lastError: string): ChatErrorPresentation {
       "Retry your last message. If it keeps failing, check the provider connection.",
   };
 }
+
+const MAX_DETAIL_LENGTH = 300;
+
+/**
+ * The provider's own sentence. Providers often wrap it in JSON, sometimes
+ * twice: `{"error":{"message":"{\\"error\\":{\\"message\\":\\"…\\"}}"}}`.
+ */
+export function getChatErrorDetail(lastError: string): string {
+  let detail = lastError.trim();
+
+  for (let depth = 0; depth < 4; depth += 1) {
+    const start = detail.indexOf("{");
+    if (start === -1) break;
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(detail.slice(start));
+    } catch {
+      break;
+    }
+
+    const inner = readMessage(parsed);
+    if (!inner) break;
+    detail = inner.trim();
+  }
+
+  return detail.length > MAX_DETAIL_LENGTH
+    ? `${detail.slice(0, MAX_DETAIL_LENGTH)}…`
+    : detail;
+}
+
+function readMessage(value: unknown): string | null {
+  if (typeof value !== "object" || value === null) return null;
+  const error: unknown = Reflect.get(value, "error");
+  if (typeof error === "string") return error;
+  if (typeof error === "object" && error !== null) return readMessage(error);
+  const message: unknown = Reflect.get(value, "message");
+  return typeof message === "string" ? message : null;
+}

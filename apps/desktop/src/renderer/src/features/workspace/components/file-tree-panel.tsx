@@ -208,7 +208,7 @@ export function FileTreePanel({
   return (
     <div className="flex h-full flex-col select-none">
       <div className="flex items-center justify-between px-3 py-2 border-b border-white/[0.06]">
-        <span className="text-[11px] text-white/50 font-medium tracking-wide">
+        <span className="text-xs text-white/60 font-medium tracking-wide">
           Files
         </span>
         <div className="flex items-center gap-0.5">
@@ -218,11 +218,11 @@ export function FileTreePanel({
             aria-label="New file"
             title="New file"
             className={cn(
-              "p-1 text-white/50 hover:text-white/60",
+              "p-1 text-white/60 hover:text-white/70",
               "transition-colors duration-100",
             )}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
           </button>
           <button
             type="button"
@@ -230,11 +230,11 @@ export function FileTreePanel({
             aria-label="New folder"
             title="New folder"
             className={cn(
-              "p-1 text-white/50 hover:text-white/60",
+              "p-1 text-white/60 hover:text-white/70",
               "transition-colors duration-100",
             )}
           >
-            <FolderPlus className="w-3.5 h-3.5" />
+            <FolderPlus className="w-4 h-4" />
           </button>
           <button
             type="button"
@@ -242,18 +242,18 @@ export function FileTreePanel({
             aria-label="Refresh"
             title="Refresh"
             className={cn(
-              "p-1 text-white/50 hover:text-white/60",
+              "p-1 text-white/60 hover:text-white/70",
               "transition-colors duration-100",
             )}
           >
-            <ArrowClockwise className="w-3.5 h-3.5" />
+            <ArrowClockwise className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       <div className="px-2 py-1.5 border-b border-white/[0.06]">
         <div className="relative flex items-center">
-          <MagnifyingGlass className="absolute left-2 w-3 h-3 text-white/50 pointer-events-none" />
+          <MagnifyingGlass className="absolute left-2 w-3 h-3 text-white/60 pointer-events-none" />
           <input
             type="text"
             value={filter}
@@ -262,7 +262,7 @@ export function FileTreePanel({
             aria-label="Filter files"
             className={cn(
               "w-full rounded-md bg-white/[0.06] border border-white/[0.04] pl-7 pr-2 py-1",
-              "text-[11px] text-white/70 placeholder:text-white/50",
+              "text-sm text-white/70 placeholder:text-white/60",
               "focus:outline-none focus:border-white/[0.12] focus:bg-white/[0.05]",
               "transition-colors duration-100",
             )}
@@ -285,8 +285,8 @@ export function FileTreePanel({
           {hasRecentFiles && (
             <div className="border-b border-white/[0.06]">
               <div className="flex items-center gap-1.5 px-3 py-1">
-                <ClockCounterClockwise className="w-3 h-3 text-white/50" />
-                <span className="text-[9.5px] text-white/50 font-medium tracking-wide">
+                <ClockCounterClockwise className="w-3 h-3 text-white/60" />
+                <span className="text-xs text-white/60 font-medium tracking-wide">
                   Recent
                 </span>
               </div>
@@ -306,13 +306,13 @@ export function FileTreePanel({
                     }}
                     className={cn(
                       "flex items-center gap-1.5 w-full px-3 h-6",
-                      "text-[11px] text-white/50 hover:text-white/80 truncate",
+                      "text-sm text-white/60 hover:text-white/80 truncate",
                       "hover:bg-white/[0.06] transition-colors duration-100",
                     )}
                   >
                     {isPinned && (
                       <PushPin
-                        className="w-2.5 h-2.5 text-white/50 shrink-0"
+                        className="w-2.5 h-2.5 text-white/60 shrink-0"
                         weight="fill"
                       />
                     )}
@@ -323,7 +323,7 @@ export function FileTreePanel({
             </div>
           )}
           {rootNodes.length === 0 ? (
-            <div className="px-3 py-6 text-center text-[11px] text-white/50">
+            <div className="px-3 py-6 text-center text-sm text-white/60">
               No files
             </div>
           ) : filter.length > 0 ? (
@@ -354,7 +354,7 @@ export function FileTreePanel({
                 />
               ))}
               {flatRows.length === 0 && (
-                <div className="px-3 py-6 text-center text-[11px] text-white/50">
+                <div className="px-3 py-6 text-center text-sm text-white/60">
                   No matches
                 </div>
               )}

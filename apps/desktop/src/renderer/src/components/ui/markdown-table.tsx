@@ -67,7 +67,7 @@ export function MarkdownTh({
 }: ComponentPropsWithoutRef<"th"> & NodeExtra) {
   return (
     <th
-      className="px-3 py-2 text-left text-xs font-medium tracking-wide text-white/40"
+      className="px-3 py-2 text-left text-xs font-medium tracking-wide text-white/55"
       {...props}
     >
       {children}
@@ -81,7 +81,7 @@ export function MarkdownTd({
 }: ComponentPropsWithoutRef<"td"> & NodeExtra) {
   return (
     <td
-      className="px-3 py-2 text-sm text-white/60 border-white/[0.06]"
+      className="px-3 py-2 text-sm text-white/70 border-white/[0.06]"
       {...props}
     >
       {children}

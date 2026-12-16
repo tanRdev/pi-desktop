@@ -25,15 +25,13 @@ export function SourceItem({
       )}
       {...props}
     >
-      <ArrowSquareOut className="size-5 shrink-0 text-white/45" />
+      <ArrowSquareOut className="size-5 shrink-0 text-white/55" />
       <span className="min-w-0">
-        <span className="block truncate font-medium text-[11px] tracking-tight text-white/82">
+        <span className="block truncate font-medium text-xs tracking-tight text-white/82">
           {label}
         </span>
         {detail ? (
-          <span className="block truncate text-[11px] text-white/45">
-            {detail}
-          </span>
+          <span className="block truncate text-xs text-white/55">{detail}</span>
         ) : null}
       </span>
     </button>

@@ -4,6 +4,7 @@ import type {
   ContextUsageSnapshot,
 } from "@pi-desktop/shared";
 
+import { getLastReplyError } from "./pi-reply-error.js";
 import { toSnapshotMessages } from "./pi-sdk-message-snapshot.js";
 
 type SessionUsageLike = {
@@ -62,7 +63,7 @@ export function buildSdkSessionSnapshot(
     sessionId: session.sessionId,
     status,
     messages: toSnapshotMessages(session.messages),
-    lastError: null,
+    lastError: getLastReplyError(session.messages),
   };
 }
 
