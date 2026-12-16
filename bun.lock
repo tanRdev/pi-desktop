@@ -24,7 +24,7 @@
     },
     "apps/desktop": {
       "name": "@pi-desktop/desktop",
-      "version": "0.9.5",
+      "version": "0.10.0",
       "dependencies": {
         "@earendil-works/pi-coding-agent": "1.10.0",
         "@monaco-editor/react": "^4.7.0",

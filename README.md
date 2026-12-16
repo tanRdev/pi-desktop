@@ -26,19 +26,32 @@
 > **Alpha.** Expect breaking changes and rough edges. Without the `pi` CLI installed, chat uses the built-in **mock** agent so the shell stays usable out of the box. Install `pi` (or set `PI_CLI_PATH`) for real CLI/SDK chat.
 
 > [!TIP]
-> Grab the latest arm64 DMG from [Releases](https://github.com/tanRdev/pi-desktop/releases), open it, and drag **Pi Desktop** into Applications.
+> Grab the latest DMG from [Releases](https://github.com/tanRdev/pi-desktop/releases/latest), then follow the [install steps](#install).
 
 ## Install
 
-**macOS (recommended)** — download `Pi Desktop-<version>-arm64.dmg` from [GitHub Releases](https://github.com/tanRdev/pi-desktop/releases). Drag **Pi Desktop** into Applications, then clear Gatekeeper quarantine:
+You need a Mac with Apple silicon.
 
-```bash
-xattr -dr com.apple.quarantine "/Applications/Pi Desktop.app"
-```
+1. Download `Pi-Desktop-<version>-arm64.dmg` from the [latest release](https://github.com/tanRdev/pi-desktop/releases/latest), open it, and drag **Pi Desktop** into Applications.
+2. Pi Desktop is not signed by Apple yet, so macOS blocks it at first. Run this once in Terminal:
 
-Release builds are unsigned unless Developer ID credentials are present in the release workflow. Unsigned downloads need that `xattr` command to launch.
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Pi Desktop.app"
+   ```
 
-**From source**
+3. Install [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), which answers in your threads. This needs [Node.js](https://nodejs.org) 22.19 or newer:
+
+   ```bash
+   npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+   ```
+
+4. Open Pi Desktop, add a repository, and sign in above the message box.
+
+Without Pi, the app still opens, but replies come from a built-in **mock** agent.
+
+To update, download the new DMG and repeat steps 1 and 2. Updating from inside the app needs a signed build.
+
+### From source
 
 ```bash
 git clone https://github.com/tanRdev/pi-desktop.git
@@ -48,7 +61,7 @@ bun run build
 bun run --filter @pi-desktop/desktop dist:mac   # optional packaged build
 ```
 
-**Requirements:** macOS 11+, Bun 1.3+, Node.js 24.13.1+. After Electron upgrades, run `bun install` so native modules (e.g. `node-pty`) rebuild.
+**Requirements:** macOS 12+, Bun 1.3+, Node.js 24.13.1+. After Electron upgrades, run `bun install` so native modules (e.g. `node-pty`) rebuild.
 
 ## Quick start
 
