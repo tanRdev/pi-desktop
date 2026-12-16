@@ -1598,6 +1598,11 @@ describe("bootstrap helpers (RED)", () => {
     expect(source).toContain("attachToPath,");
     expect(source).not.toContain("async function attachToPath(");
     expect(source).not.toContain("async function attachContext(");
+    // New and reopened threads must use the same Pi folder as the first one,
+    // or they start signed out.
+    expect(
+      source.split("resolveRuntimeOptions: resolveThreadRuntimeOptions"),
+    ).toHaveLength(3);
     expect(source).not.toContain("function buildFastThreadContext(");
     expect(source).not.toContain("async function createWorktreeContext(");
     expect(source).not.toContain("async function resolveDefaultThreadContext(");

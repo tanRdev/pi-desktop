@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import path from "node:path";
 import type {
   TerminalBackend,
   TerminalCreateOptions,
@@ -269,8 +268,6 @@ export class TerminalManager {
         backend === "pi"
           ? {
               ...this.env,
-              PI_CODING_AGENT_DIR:
-                this.env.PI_CODING_AGENT_DIR ?? path.join(cwd, ".pi", "agent"),
               PATH: buildEnhancedPath(),
             }
           : this.env;
