@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { CreateAgentRuntimeOptions } from "@pi-desktop/agent-host";
+import { resolveThreadAgentDirectory } from "./thread-agent-directory";
 
 type AgentRuntimeMode = CreateAgentRuntimeOptions["mode"];
 
@@ -23,13 +24,6 @@ export interface ThreadRuntimeLaunchDetails {
   command: string[];
 }
 
-function createThreadAgentDirectory(
-  baseAgentDirectory: string,
-  threadId: string,
-): string {
-  return path.join(baseAgentDirectory, "threads", threadId);
-}
-
 export function createThreadRuntimeLaunchDetails({
   threadId,
   worktreePath,
@@ -44,10 +38,11 @@ export function createThreadRuntimeLaunchDetails({
   const socketPath = path.join(socketDirectory, socketFileName);
   const resolvedAgentDirectory =
     agentDirectory ?? path.join(worktreePath, ".pi", "agent");
-  const runtimeAgentDirectory = createThreadAgentDirectory(
-    resolvedAgentDirectory,
+  const runtimeAgentDirectory = resolveThreadAgentDirectory({
+    baseAgentDirectory: resolvedAgentDirectory,
+    worktreePath,
     threadId,
-  );
+  });
 
   return {
     threadId,

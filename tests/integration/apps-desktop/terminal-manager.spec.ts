@@ -342,11 +342,11 @@ describe("terminalManager", () => {
         cols: 120,
         rows: 40,
         cwd: "/tmp/project-gamma",
-        env: expect.objectContaining({
-          PI_CODING_AGENT_DIR: "/tmp/project-gamma/.pi/agent",
-        }),
       }),
     );
+    // Pi falls back to the user's own folder, which holds their accounts.
+    const [, , options] = harness.ptySpawn.mock.calls.at(-1) ?? [];
+    expect(options?.env).not.toHaveProperty("PI_CODING_AGENT_DIR");
   });
 
   it("falls back to child_process when node-pty is unavailable", () => {

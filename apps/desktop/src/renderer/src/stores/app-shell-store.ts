@@ -124,10 +124,15 @@ export function createAppShellStore(api: PiDesktopApi) {
             (storedAiPreferences.provider !== selectedModel.providerId ||
               storedAiPreferences.model !== selectedModel.modelId)
           ) {
-            await api.agent.switchModel({
-              providerId: storedAiPreferences.provider,
-              modelId: storedAiPreferences.model,
-            });
+            try {
+              await api.agent.switchModel({
+                providerId: storedAiPreferences.provider,
+                modelId: storedAiPreferences.model,
+              });
+            } catch {
+              // The saved model is gone, for example after signing out of its
+              // provider. Keep Pi's own choice instead of failing to start.
+            }
             settingsSnapshot = await api.agent.getSettings();
             await shellModel.load();
             providerSnapshots = await api.agent.getProviders();

@@ -326,6 +326,15 @@ export async function bootstrapDesktop() {
     return resolvedInspection;
   }
 
+  // Every thread uses the user's Pi folder, which holds their accounts.
+  const resolveThreadRuntimeOptions = (
+    environment: NodeJS.ProcessEnv,
+    cwd: string,
+  ) => ({
+    ...resolveAgentRuntimeOptions(environment, cwd),
+    agentDir: environment.PI_DESKTOP_AGENT_DIR || defaultAgentDirectory,
+  });
+
   function buildThreadContext(
     repositoryId: string,
     inspection: ResolvedRepositoryInspection,
@@ -342,14 +351,7 @@ export async function bootstrapDesktop() {
       repositoryCatalog,
       selectionState,
       ensureDirectory: mkdirSync,
-      resolveRuntimeOptions: (environment, cwd) => {
-        const runtimeOptions = resolveAgentRuntimeOptions(environment, cwd);
-        return {
-          mode: runtimeOptions.mode,
-          cwd: runtimeOptions.cwd,
-          agentDir: environment.PI_DESKTOP_AGENT_DIR || defaultAgentDirectory,
-        };
-      },
+      resolveRuntimeOptions: resolveThreadRuntimeOptions,
       createLaunchDetails: (input) =>
         createThreadRuntimeLaunchDetails({
           ...input,
@@ -381,8 +383,7 @@ export async function bootstrapDesktop() {
     execPath: process.execPath,
     sessionServerEntryPath: agentHostSessionServerEntryPath,
     ensureDirectory: mkdirSync,
-    resolveRuntimeOptions: (environment, cwd) =>
-      resolveAgentRuntimeOptions(environment, cwd),
+    resolveRuntimeOptions: resolveThreadRuntimeOptions,
     createLaunchDetails: (input) =>
       createThreadRuntimeLaunchDetails({
         ...input,
