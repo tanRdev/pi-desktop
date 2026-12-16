@@ -21,6 +21,8 @@ describe("toSnapshotMessages", () => {
           timestamp: 2,
           content: [{ type: "text", text: "ignore" }],
         },
+        // Pi 1.x keeps the system prompt as a message; it is not chat.
+        { role: "system", timestamp: 3, content: "" },
       ]),
     ).toEqual([
       {

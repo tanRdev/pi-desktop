@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 import type {
   AgentSnapshot,
   ModelSwitchRequest,
@@ -8,7 +9,7 @@ import type {
   SettingsSnapshot,
 } from "@pi-desktop/shared";
 
-import { normalizeAgentSessionEvent } from "../events/normalize-agent-session-event.js";
+import { createAgentSessionEventNormalizer } from "../events/normalize-agent-session-event.js";
 import { applyEventToSnapshot } from "../state/state-helpers.js";
 import { serializeRpcCommand } from "./pi-cli-rpc-framing.js";
 import {
@@ -56,6 +57,8 @@ export class PiCliRpcAgentRuntime {
   private readonly pendingRequests = new Map<string, PendingRequest>();
 
   private rpcState: RpcStateLike | null = null;
+
+  private normalizeEvent = createAgentSessionEventNormalizer();
 
   private snapshot: AgentSnapshot = {
     sessionId: "",
@@ -192,6 +195,7 @@ export class PiCliRpcAgentRuntime {
     ) as ChildProcessLike;
 
     this.childProcess = child;
+    this.normalizeEvent = createAgentSessionEventNormalizer();
     attachCliRpcProcessLifecycle({
       childProcess: child,
       piCommand: spawnRequest.command,
@@ -215,7 +219,9 @@ export class PiCliRpcAgentRuntime {
         this.setErrorState(message, sessionId);
         return this.snapshot;
       },
-      normalizeEvent: normalizeAgentSessionEvent,
+      // RPC lines are parsed JSON; the normalizer checks their shape.
+      normalizeEvent: (event) =>
+        this.normalizeEvent(event as AgentSessionEvent),
       applyEvent: applyEventToSnapshot,
     });
 

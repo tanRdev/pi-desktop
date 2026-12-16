@@ -2,7 +2,7 @@ import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 
 import type { AgentSnapshot, PiDesktopAgentEvent } from "@pi-desktop/shared";
 
-import { normalizeAgentSessionEvent } from "../events/normalize-agent-session-event.js";
+import { createAgentSessionEventNormalizer } from "../events/normalize-agent-session-event.js";
 
 type SessionBootstrapTarget = {
   subscribe: (listener: (event: AgentSessionEvent) => void) => () => void;
@@ -51,6 +51,7 @@ export async function createBootstrappedSession<
   const result = await createSession(createSessionOptions);
   const session = result.session;
   let nextSnapshot = snapshot;
+  const normalizeAgentSessionEvent = createAgentSessionEventNormalizer();
 
   const unsubscribe = session.subscribe((event: AgentSessionEvent) => {
     const normalized = normalizeAgentSessionEvent(event);

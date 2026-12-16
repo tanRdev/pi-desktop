@@ -47,7 +47,8 @@ function getMessageText(message: RpcMessageLike): string {
 }
 
 function toSnapshotRole(role: string): AgentMessageSnapshot["role"] | null {
-  if (role === "assistant" || role === "system" || role === "user") {
+  // Pi's own "system" messages hold model context, not chat.
+  if (role === "assistant" || role === "user") {
     return role;
   }
 

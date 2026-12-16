@@ -16,7 +16,9 @@ function isStructuredMessage(value: unknown): value is {
 }
 
 function toRole(role: string): AgentMessageRole | null {
-  if (role === "assistant" || role === "system" || role === "user") {
+  // Pi's own "system" messages (Pi 1.x) carry the system prompt and tool
+  // changes for the model; they are not part of the chat transcript.
+  if (role === "assistant" || role === "user") {
     return role;
   }
 
@@ -135,4 +137,138 @@ export function normalizeAgentSessionEvent(
     default:
       return null;
   }
+}
+
+type StreamingAssistantMessage = {
+  messageId: string;
+  timestamp: number;
+  // Text of each content block by index, as in AssistantMessage.content.
+  blocks: string[];
+};
+
+function getContentBlockTexts(value: unknown): string[] {
+  if (!isStructuredMessage(value) || !Array.isArray(value.content)) {
+    return [];
+  }
+
+  return value.content.map((item) =>
+    item && typeof item.text === "string" ? item.text : "",
+  );
+}
+
+function getDeltaEvent(
+  value: unknown,
+): { type: string; contentIndex: number; delta: string } | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+
+  const type = Reflect.get(value, "type");
+  const contentIndex = Reflect.get(value, "contentIndex");
+  const delta = Reflect.get(value, "delta");
+
+  if (
+    (type !== "text_delta" && type !== "thinking_delta") ||
+    typeof contentIndex !== "number" ||
+    typeof delta !== "string"
+  ) {
+    return null;
+  }
+
+  return { type, contentIndex, delta };
+}
+
+/**
+ * Creates a normalizer that keeps the state needed for Pi's newer event
+ * shapes. Use one per Pi session or process:
+ *
+ * - Pi 0.84+ RPC sends `message_update` with only the delta (no `message`);
+ *   updates always belong to the assistant message that last started.
+ * - Pi 1.x sends `agent_end` with `willRetry: true` before an automatic
+ *   retry, and `agent_settled` once the run is truly over.
+ */
+export function createAgentSessionEventNormalizer(): (
+  event: AgentSessionEvent,
+) => PiDesktopAgentEvent | null {
+  let streaming: StreamingAssistantMessage | null = null;
+  let retryPending = false;
+
+  return (event) => {
+    switch (event.type) {
+      case "agent_end": {
+        if (Reflect.get(event, "willRetry") === true) {
+          retryPending = true;
+          return null;
+        }
+
+        retryPending = false;
+        return { type: "agent_end" };
+      }
+      case "agent_settled": {
+        // A retry that was cancelled never sends a final agent_end.
+        if (!retryPending) {
+          return null;
+        }
+
+        retryPending = false;
+        return { type: "agent_end" };
+      }
+      case "message_update": {
+        if (isStructuredMessage(Reflect.get(event, "message"))) {
+          return normalizeAgentSessionEvent(event);
+        }
+
+        const deltaEvent = getDeltaEvent(event.assistantMessageEvent);
+
+        if (!streaming || !deltaEvent) {
+          return null;
+        }
+
+        if (deltaEvent.type === "text_delta") {
+          streaming.blocks[deltaEvent.contentIndex] =
+            (streaming.blocks[deltaEvent.contentIndex] ?? "") +
+            deltaEvent.delta;
+        }
+
+        return {
+          type: "message_update",
+          messageId: streaming.messageId,
+          role: "assistant",
+          text: streaming.blocks.join(""),
+          delta: deltaEvent.delta,
+          timestamp: streaming.timestamp,
+        };
+      }
+      case "message_start": {
+        const normalized = normalizeAgentSessionEvent(event);
+
+        if (normalized?.type === "message_start") {
+          streaming =
+            normalized.role === "assistant"
+              ? {
+                  messageId: normalized.messageId,
+                  timestamp: normalized.timestamp,
+                  blocks: getContentBlockTexts(event.message),
+                }
+              : streaming;
+        }
+
+        return normalized;
+      }
+      case "message_end": {
+        const normalized = normalizeAgentSessionEvent(event);
+
+        if (
+          normalized?.type === "message_end" &&
+          streaming?.messageId === normalized.messageId
+        ) {
+          streaming = null;
+        }
+
+        return normalized;
+      }
+      default:
+        return normalizeAgentSessionEvent(event);
+    }
+  };
 }
