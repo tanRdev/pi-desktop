@@ -89,7 +89,7 @@ export function ThinkingBlock({
               >
                 <Brain
                   className={cn(
-                    "size-3.5 text-cyan-400/70",
+                    "size-4 text-cyan-400/70",
                     isThinking && "animate-pulse",
                   )}
                   weight="fill"
@@ -97,7 +97,7 @@ export function ThinkingBlock({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-normal text-cyan-400/80">
+                <span className="text-xs font-normal text-cyan-400/80">
                   {isThinking ? "Thinking" : "Thought process"}
                 </span>
 
@@ -119,13 +119,13 @@ export function ThinkingBlock({
 
             <div className="flex items-center gap-2">
               {duration && !isThinking && (
-                <span className="text-[11px] tabular-nums text-cyan-400/40">
+                <span className="text-xs tabular-nums text-cyan-400/40">
                   {duration}
                 </span>
               )}
               <CaretDown
                 className={cn(
-                  "size-3.5 text-cyan-400/40 transition-transform duration-[var(--duration-normal)]",
+                  "size-4 text-cyan-400/40 transition-transform duration-[var(--duration-normal)]",
                   isOpen && "rotate-180",
                 )}
               />
@@ -148,7 +148,7 @@ export function ThinkingBlock({
             >
               <pre
                 className={cn(
-                  "whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed",
+                  "whitespace-pre-wrap break-words font-mono text-xs leading-relaxed",
                   "text-cyan-100/50",
                 )}
               >
@@ -247,7 +247,7 @@ function ReasoningStep({ step, isLast }: ReasoningStepProps) {
       <div className="flex min-w-0 flex-1 items-center gap-2 pb-3">
         <span
           className={cn(
-            "text-[11px]",
+            "text-xs",
             step.status === "running" ? "text-cyan-100/70" : "text-cyan-100/40",
           )}
         >
@@ -255,7 +255,7 @@ function ReasoningStep({ step, isLast }: ReasoningStepProps) {
         </span>
 
         {step.duration && step.status === "complete" && (
-          <span className="text-[11px] tabular-nums text-cyan-400/30">
+          <span className="text-xs tabular-nums text-cyan-400/30">
             {step.duration}
           </span>
         )}

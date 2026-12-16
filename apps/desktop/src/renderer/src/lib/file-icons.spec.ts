@@ -122,7 +122,7 @@ describe("getFileIconByExtension", () => {
 
     it("uses a muted default color for the fallback", () => {
       expect(getFileIconByExtension("randomfile", null).colorClassName).toBe(
-        "text-white/50",
+        "text-white/60",
       );
     });
   });

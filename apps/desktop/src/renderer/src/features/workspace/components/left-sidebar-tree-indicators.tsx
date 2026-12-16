@@ -1,23 +1,16 @@
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, CircleNotch } from "@phosphor-icons/react";
 import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@pi-desktop/ui";
 import * as React from "react";
 import type { IndicatorState } from "./left-sidebar-tree-types";
 
+/** What a thread is doing: working, has something new, or nothing to report. */
 export function StatusIndicator({ state }: { state: IndicatorState }) {
   if (state === "streaming") {
     return (
-      <span aria-hidden="true" className="relative size-2 shrink-0">
-        <span className="absolute inset-0 size-full bg-[var(--color-accent)]/70" />
-        <span className="absolute inset-0 size-full bg-[var(--color-accent)]/40 animate-indicator-pulse" />
-      </span>
-    );
-  }
-
-  if (state === "unread") {
-    return (
-      <span
+      <CircleNotch
         aria-hidden="true"
-        className="size-2 shrink-0 bg-[var(--color-secondary-accent)]/80"
+        weight="bold"
+        className="size-3.5 shrink-0 animate-spin text-[var(--color-accent)] motion-reduce:animate-none"
       />
     );
   }
@@ -25,71 +18,11 @@ export function StatusIndicator({ state }: { state: IndicatorState }) {
   return (
     <span
       aria-hidden="true"
-      className="size-2 shrink-0 border border-white/20"
+      className={cn(
+        "size-1.5 shrink-0 rounded-full",
+        state === "unread" ? "bg-sky-400" : "bg-white/25",
+      )}
     />
-  );
-}
-
-export function TreeConnector({
-  count,
-  rowHeight,
-  startY,
-  indent,
-}: {
-  count: number;
-  rowHeight: number;
-  startY: number;
-  indent: number;
-}) {
-  if (count === 0) return null;
-
-  const lastBranchY = startY + (count - 1) * rowHeight;
-
-  return (
-    <svg
-      className="absolute pointer-events-none"
-      aria-hidden="true"
-      style={{
-        left: 0,
-        top: 0,
-        width: indent + 6,
-        height: lastBranchY + 1,
-        overflow: "visible",
-      }}
-    >
-      <line
-        x1={0}
-        y1={0}
-        x2={0}
-        y2={lastBranchY}
-        stroke="rgba(255, 255, 255, 0.06)"
-        strokeWidth={1}
-      />
-
-      {Array.from({ length: count }).map((_, i) => {
-        const y = startY + i * rowHeight;
-        return (
-          <g key={i}>
-            <line
-              x1={0}
-              y1={y}
-              x2={indent - 2}
-              y2={y}
-              stroke="rgba(255, 255, 255, 0.06)"
-              strokeWidth={1}
-            />
-            <line
-              x1={indent - 2}
-              y1={y}
-              x2={indent + 4}
-              y2={y}
-              stroke="rgba(255, 255, 255, 0.04)"
-              strokeWidth={1}
-            />
-          </g>
-        );
-      })}
-    </svg>
   );
 }
 
@@ -152,7 +85,7 @@ export function SidebarEdgeToggle({
             }}
             className={cn(
               "flex h-8 w-3 touch-manipulation items-center justify-center",
-              "bg-[var(--color-bg-primary)] text-white/50",
+              "bg-[var(--color-bg-primary)] text-white/60",
               "border border-white/[0.10]",
               "opacity-0 group-hover:opacity-100",
               "transition-all duration-150 hover:text-white hover:border-white/30 hover:shadow-[0_0_8px_2px_rgba(255,255,255,0.08)]",

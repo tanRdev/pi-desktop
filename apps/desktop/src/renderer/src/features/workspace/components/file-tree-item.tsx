@@ -102,7 +102,7 @@ function RenameInput({ initialValue, onSubmit, onCancel }: RenameInputProps) {
         }
       }}
       onClick={(e) => e.stopPropagation()}
-      className="bg-white/[0.06] border border-white/[0.12] rounded-sm px-1 py-0 text-[11px] text-white/80 outline-none w-full min-w-0"
+      className="bg-white/[0.06] border border-white/[0.12] rounded-sm px-1 py-0 text-sm text-white/80 outline-none w-full min-w-0"
     />
   );
 }
@@ -163,7 +163,7 @@ export const FileTreeItem = React.memo(function FileTreeItem({
         }}
         className={cn(
           "flex h-7 w-full items-center gap-1.5 select-none",
-          "text-[11px] text-white/50 hover:text-white/80",
+          "text-sm text-white/60 hover:text-white/80",
           "hover:bg-white/[0.06]",
           "transition-colors duration-100",
           "focus:outline-none focus-visible:ring-1 focus-visible:ring-white/20",
@@ -175,11 +175,11 @@ export const FileTreeItem = React.memo(function FileTreeItem({
       >
         {isDir ? (
           isLoading ? (
-            <CircleNotch className="w-3 h-3 text-white/50 animate-spin" />
+            <CircleNotch className="w-3 h-3 text-white/60 animate-spin" />
           ) : (
             <CaretRight
               className={cn(
-                "w-3 h-3 text-white/50 transition-transform duration-150",
+                "w-3 h-3 text-white/60 transition-transform duration-150",
                 isExpanded && "rotate-90",
               )}
             />
@@ -187,10 +187,10 @@ export const FileTreeItem = React.memo(function FileTreeItem({
         ) : (
           <span className="w-3 h-3" />
         )}
-        {DirIcon && <DirIcon className="w-3.5 h-3.5 text-white/40 shrink-0" />}
+        {DirIcon && <DirIcon className="w-4 h-4 text-white/55 shrink-0" />}
         {fileIcon && (
           <fileIcon.Icon
-            className={cn("w-3.5 h-3.5 shrink-0", fileIcon.colorClassName)}
+            className={cn("w-4 h-4 shrink-0", fileIcon.colorClassName)}
           />
         )}
         {isRenaming ? (
@@ -211,7 +211,7 @@ export const FileTreeItem = React.memo(function FileTreeItem({
               <span
                 title={`git ${gitStatus}`}
                 data-testid="git-status-badge"
-                className="ml-auto shrink-0 pr-1 text-[9.5px] font-mono font-medium select-none"
+                className="ml-auto shrink-0 pr-1 text-xs font-mono font-medium select-none"
                 style={{ color: badge.color, opacity: 0.75 }}
               >
                 {badge.char}

@@ -60,13 +60,13 @@ export function ShortcutHelpOverlay({
         </DialogHeader>
         <div className="px-6 py-4 space-y-6 text-sm">
           {groups.length === 0 ? (
-            <div className="text-white/40 text-xs">
+            <div className="text-white/55 text-sm">
               No shortcuts registered yet.
             </div>
           ) : (
             groups.map(([groupName, items]) => (
               <section key={groupName} className="space-y-2">
-                <h3 className="text-xs font-medium tracking-wide text-white/40">
+                <h3 className="text-xs font-medium tracking-wide text-white/55">
                   {groupName}
                 </h3>
                 <ul className="space-y-1">

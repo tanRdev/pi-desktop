@@ -23,7 +23,7 @@ const STATUS_LABEL: Record<FollowUpItem["status"], string> = {
 };
 
 export function smallButtonClassName(): string {
-  return "h-5 px-1.5 text-[10px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)]";
+  return "h-5 px-1.5 text-sm text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)]";
 }
 
 export function FollowUpQueueItem({
@@ -50,14 +50,14 @@ export function FollowUpQueueItem({
     >
       <span
         className={cn(
-          "mt-0.5 shrink-0 rounded-sm px-1 py-px text-[9px] font-medium uppercase tracking-wide",
+          "mt-0.5 shrink-0 rounded-sm px-1 py-px text-xs font-medium uppercase tracking-wide",
           item.status === "failed"
             ? "bg-red-500/15 text-red-300"
             : item.status === "sent"
               ? "bg-emerald-500/15 text-emerald-300"
               : item.status === "sending"
                 ? "bg-amber-500/15 text-amber-300"
-                : "bg-white/[0.06] text-white/50",
+                : "bg-white/[0.06] text-white/60",
         )}
         title={item.lastError ?? undefined}
       >
@@ -72,7 +72,7 @@ export function FollowUpQueueItem({
               value={editingText}
               onChange={(event) => setEditingText(event.target.value)}
               rows={2}
-              className="w-full resize-none rounded-sm border border-white/[0.08] bg-transparent px-1 py-0.5 text-[11px] text-[var(--color-text-primary)] focus:outline-none"
+              className="w-full resize-none rounded-sm border border-white/[0.08] bg-transparent px-1 py-0.5 text-sm text-[var(--color-text-primary)] focus:outline-none"
             />
             <div className="flex gap-1">
               <Button
@@ -101,7 +101,7 @@ export function FollowUpQueueItem({
           </div>
         ) : (
           <p
-            className="truncate text-[11px] text-[var(--color-text-primary)]"
+            className="truncate text-sm text-[var(--color-text-primary)]"
             title={item.text}
           >
             {item.text}
@@ -111,9 +111,7 @@ export function FollowUpQueueItem({
           </p>
         )}
         {item.status === "failed" && item.lastError ? (
-          <p className="truncate text-[10px] text-red-300/80">
-            {item.lastError}
-          </p>
+          <p className="truncate text-sm text-red-300/80">{item.lastError}</p>
         ) : null}
       </div>
 

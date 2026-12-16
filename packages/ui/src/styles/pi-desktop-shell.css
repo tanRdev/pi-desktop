@@ -1,6 +1,6 @@
 /* ============================================
    Pi Desktop Shell - shared fonts, tokens, base layer, and utilities
-   Linear / Cursor 2.0 glass language: cool zinc floor, soft mint accent,
+   Linear / Cursor 2.0 glass language: neutral grey floor, soft mint accent,
    Geist typography, soft radius on every surface utility.
    ============================================ */
 
@@ -8,34 +8,34 @@
 
 @layer base {
   :root {
-    --background: #09090B;
+    --background: #1C1C1F;
     --foreground: #FAFAFA;
-    --surface-1: #09090B;
-    --surface-2: #111113;
-    --surface-3: #18181B;
-    --surface-4: #1F1F23;
-    --card: #111113;
+    --surface-1: #1C1C1F;
+    --surface-2: #242428;
+    --surface-3: #2A2A2F;
+    --surface-4: #313136;
+    --card: #242428;
     --card-foreground: #FAFAFA;
-    --popover: #141416;
+    --popover: #2A2A2F;
     --popover-foreground: #FAFAFA;
     --primary: #FAFAFA;
-    --primary-foreground: #09090B;
-    --secondary: #A1A1AA;
-    --secondary-foreground: #09090B;
-    --muted: #18181B;
-    --muted-foreground: #71717A;
+    --primary-foreground: #141416;
+    --secondary: #B9B9C2;
+    --secondary-foreground: #141416;
+    --muted: #2A2A2F;
+    --muted-foreground: #93939D;
     --accent: #4ADE80;
     --accent-foreground: #052E16;
     --destructive: #F87171;
     --destructive-foreground: #FFFFFF;
-    --border: #27272A;
-    --border-subtle: #1C1C1F;
-    --border-hover: #3F3F46;
-    --input: #18181B;
+    --border: #38383E;
+    --border-subtle: #2C2C31;
+    --border-hover: #505058;
+    --input: #2A2A2F;
     --ring: #4ADE80;
     --glass-blur: 28px;
-    --glass-bg: rgba(9, 9, 11, 0.72);
-    --glass-bg-solid: rgba(9, 9, 11, 0.92);
+    --glass-bg: rgba(28, 28, 31, 0.72);
+    --glass-bg-solid: rgba(28, 28, 31, 0.92);
     --glass-border: rgba(255, 255, 255, 0.08);
     --glass-border-strong: rgba(255, 255, 255, 0.14);
     --app-font-sans: var(--font-body, sans-serif);
@@ -53,7 +53,7 @@
   }
 
   html {
-    font-size: 13px;
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -63,7 +63,7 @@
     line-height: 1.55;
     font-weight: 400;
     font-family: var(--app-font-sans);
-    font-size: 13px;
+    font-size: 14px;
     letter-spacing: -0.011em;
     background: var(--background);
     color: var(--foreground);
@@ -74,7 +74,7 @@
   }
 
   .text-small {
-    font-size: var(--font-size-xs, 11px);
+    font-size: var(--font-size-xs, 12px);
   }
 
   code,
@@ -92,7 +92,7 @@
 .prose {
   color: var(--foreground);
   line-height: 1.6;
-  font-size: var(--font-size-base, 13px);
+  font-size: var(--font-size-base, 14px);
 }
 
 .prose code {
@@ -163,7 +163,7 @@
     justify-content: center;
     padding: 7px 10.5px;
     border-radius: var(--radius-sm);
-    font-size: var(--font-size-sm, 12px);
+    font-size: var(--font-size-sm, 13px);
     font-weight: 500;
     letter-spacing: -0.01em;
     transition: all var(--duration-fast) var(--ease-out);
@@ -185,7 +185,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 7px 10.5px;
-    font-size: var(--font-size-sm, 12px);
+    font-size: var(--font-size-sm, 13px);
     transition: border-color var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
   }

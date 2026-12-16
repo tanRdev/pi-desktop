@@ -87,13 +87,13 @@ function MetricCard({
     >
       <div className="flex items-center gap-1.5">
         {icon ? (
-          <span className={cn(ICON_SIZE_SM, "text-white/50")}>{icon}</span>
+          <span className={cn(ICON_SIZE_SM, "text-white/60")}>{icon}</span>
         ) : null}
-        <span className="text-[11px] text-white/40 font-medium tracking-wide">
+        <span className="text-xs text-white/55 font-medium tracking-wide">
           {label}
         </span>
       </div>
-      <span className="text-[11px] font-mono tabular-nums text-white/80">
+      <span className="text-xs font-mono tabular-nums text-white/80">
         {value}
       </span>
     </div>
@@ -106,8 +106,8 @@ export function SessionHealthPanel({ snapshot }: SessionHealthPanelProps) {
   return (
     <div data-testid="session-health-panel" className="flex flex-col gap-3 p-3">
       <div className="flex items-center gap-2 px-1">
-        <Heart className={cn(ICON_SIZE_MD, "text-white/50")} />
-        <span className="text-[11px] font-medium tracking-wide text-white/70">
+        <Heart className={cn(ICON_SIZE_MD, "text-white/60")} />
+        <span className="text-xs font-medium tracking-wide text-white/70">
           Session Health
         </span>
       </div>
@@ -127,7 +127,7 @@ export function SessionHealthPanel({ snapshot }: SessionHealthPanelProps) {
       >
         <ConnectionIcon status={snapshot.connectionStatus} />
         <span className={cn("block size-1.5 rounded-full", conn.dot)} />
-        <span className="text-[11px] font-semibold tracking-wide">
+        <span className="text-xs font-semibold tracking-wide">
           {conn.label}
         </span>
       </div>
@@ -137,7 +137,7 @@ export function SessionHealthPanel({ snapshot }: SessionHealthPanelProps) {
           <MetricCard
             label="Memory"
             value={formatBytes(snapshot.memory.usedJsHeapMb)}
-            icon={<Heart className="size-3.5" />}
+            icon={<Heart className="size-4" />}
             testId="session-health-memory"
           />
         ) : null}
@@ -161,7 +161,7 @@ export function SessionHealthPanel({ snapshot }: SessionHealthPanelProps) {
             <Warning
               className={cn(
                 ICON_SIZE_SM,
-                snapshot.errorRate > 0 ? "text-red-400" : "text-white/50",
+                snapshot.errorRate > 0 ? "text-red-400" : "text-white/60",
               )}
             />
           }

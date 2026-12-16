@@ -72,8 +72,8 @@ export function ThreadList({
       <section className="space-y-3 px-2 pt-3 select-none">
         <div className="flex items-center justify-between border-b border-white/[0.04] pb-2 px-1 select-none">
           <div className="flex items-center gap-2">
-            <ChatText className="size-5 text-white/50" weight="regular" />
-            <span className="text-[11px] font-medium tracking-wide text-white/50">
+            <ChatText className="size-5 text-white/60" weight="regular" />
+            <span className="text-xs font-medium tracking-wide text-white/60">
               Threads
             </span>
           </div>
@@ -81,7 +81,7 @@ export function ThreadList({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-8 text-white/50 transition-all duration-150 hover:bg-white/[0.06] hover:text-white/60 active:scale-95"
+            className="size-8 text-white/60 transition-all duration-150 hover:bg-white/[0.06] hover:text-white/70 active:scale-95"
             onClick={() => onCreate()}
             aria-label="Create thread"
           >
@@ -92,8 +92,8 @@ export function ThreadList({
         <div className="space-y-0.5">
           {threads.length === 0 ? (
             <div className="rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-center">
-              <p className="text-[11px] text-white/50">No threads yet</p>
-              <p className="mt-1 text-[11px] text-white/50">
+              <p className="text-xs text-white/60">No threads yet</p>
+              <p className="mt-1 text-xs text-white/60">
                 Create one to start chatting
               </p>
             </div>
@@ -110,7 +110,7 @@ export function ThreadList({
                     "group relative w-full px-3 py-2.5 text-left transition-all duration-150",
                     isActive
                       ? "bg-white/[0.06] text-white/80"
-                      : "text-white/50 hover:bg-white/[0.06] hover:text-white/70",
+                      : "text-white/60 hover:bg-white/[0.06] hover:text-white/70",
                   )}
                   data-active={isActive}
                   style={{ animationDelay: `${Math.min(index * 40, 320)}ms` }}
@@ -122,22 +122,22 @@ export function ThreadList({
                           className={cn(
                             "size-5 shrink-0 transition-colors",
                             isActive
-                              ? "text-white/60"
-                              : "text-white/45 group-hover:text-white/50",
+                              ? "text-white/70"
+                              : "text-white/55 group-hover:text-white/60",
                           )}
                           weight="regular"
                         />
                         <span
                           className={cn(
-                            "truncate text-[11px] font-normal leading-none",
-                            isActive ? "text-white/80" : "text-white/50",
+                            "truncate text-xs font-normal leading-none",
+                            isActive ? "text-white/80" : "text-white/60",
                           )}
                         >
                           {thread.title}
                         </span>
                       </div>
                       <div className="mt-1 flex items-center gap-2 pl-6">
-                        <span className="text-[11px] text-white/45">
+                        <span className="text-xs text-white/55">
                           {formatActivity(thread.lastActivityAt)}
                         </span>
                       </div>

@@ -71,7 +71,7 @@ export function InlineModelPicker({
         onClick={() => setOpen((v) => !v)}
         className={cn(
           "inline-flex h-6 items-center gap-1 rounded-sm border border-white/[0.06] bg-white/[0.01] px-2",
-          "text-[11px] font-medium tracking-wide text-white/60",
+          "text-xs font-medium tracking-wide text-white/70",
           "transition-colors duration-[var(--duration-fast)]",
           "hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/90",
           "disabled:opacity-40 disabled:cursor-not-allowed",
@@ -81,8 +81,8 @@ export function InlineModelPicker({
         <span className="max-w-[160px] truncate">{label}</span>
         <CaretDown
           className={cn(
-            "size-2.5 transition-transform text-white/50",
-            open && "rotate-180 text-white/60",
+            "size-3 transition-transform text-white/60",
+            open && "rotate-180 text-white/70",
           )}
         />
       </button>
@@ -97,7 +97,7 @@ export function InlineModelPicker({
         >
           {providerSnapshots.map((provider) => (
             <div key={provider.id} className="mb-1 last:mb-0">
-              <div className="px-2 py-1 text-[11px] font-medium tracking-wide text-white/50">
+              <div className="px-2 py-1 text-xs font-medium tracking-wide text-white/60">
                 {provider.name}
               </div>
               {provider.models.map((model) => {
@@ -122,7 +122,7 @@ export function InlineModelPicker({
                       }
                     }}
                     className={cn(
-                      "block w-full px-2 py-1.5 text-left text-[11px]",
+                      "block w-full px-2 py-1.5 text-left text-xs",
                       "transition-colors",
                       isSelected
                         ? "bg-white/[0.08] text-white"
@@ -165,7 +165,7 @@ export function ThreadHeader({
         className,
       )}
     >
-      <div className="min-w-0 truncate text-[12px] font-medium tracking-tight text-white/60">
+      <div className="min-w-0 truncate text-sm font-medium tracking-tight text-white/70">
         {title}
       </div>
       {modelPicker ? <InlineModelPicker {...modelPicker} /> : null}

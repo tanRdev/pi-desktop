@@ -114,7 +114,7 @@ function resolveCssVar(varName: string, fallback: string): string {
  * unset (e.g. jsdom in tests).
  */
 function buildXtermTheme() {
-  const bg = resolveCssVar("--color-bg-primary", "#09090B");
+  const bg = resolveCssVar("--color-bg-primary", "#1C1C1F");
   const fg = resolveCssVar("--color-text-primary", "#d4d4d4");
   return {
     background: bg,
@@ -469,8 +469,8 @@ export const Terminal = React.forwardRef<TerminalHandle, TerminalProps>(
               className,
             )}
           >
-            <div className="text-sm text-white/50">No workspace selected</div>
-            <div className="mt-1 text-xs text-white/45">
+            <div className="text-sm text-white/60">No workspace selected</div>
+            <div className="mt-1 text-xs text-white/55">
               Select a workspace to open a terminal session.
             </div>
           </div>
@@ -488,13 +488,13 @@ export const Terminal = React.forwardRef<TerminalHandle, TerminalProps>(
                 "motion-reduce:animate-none",
               )}
             >
-              <div className="text-sm text-white/40">Terminal Error</div>
-              <div className="text-xs text-white/40">{error}</div>
-              <div className="text-xs text-white/50">
+              <div className="text-sm text-white/55">Terminal Error</div>
+              <div className="text-xs text-white/55">{error}</div>
+              <div className="text-xs text-white/60">
                 Run{" "}
                 <code
                   className={cn(
-                    "bg-white/[0.08] px-1.5 py-0.5 text-white/60",
+                    "bg-white/[0.08] px-1.5 py-0.5 text-white/70",
                     "transition-all duration-150",
                     "hover:bg-white/[0.12]",
                   )}

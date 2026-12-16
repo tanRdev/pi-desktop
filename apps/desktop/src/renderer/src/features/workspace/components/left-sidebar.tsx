@@ -1,8 +1,8 @@
 import type { RepositorySnapshot } from "@pi-desktop/shared";
 import { cn } from "@pi-desktop/ui";
 import * as React from "react";
-import { getTrafficLightInset } from "@/lib/title-bar-layout";
 import {
+  LeftSidebarActions,
   LeftSidebarAddWorkspaceButton,
   LeftSidebarTabs,
 } from "./left-sidebar-chrome";
@@ -178,7 +178,7 @@ export function LeftSidebarImpl({
       className={cn(
         "relative z-20 h-full shrink-0 overflow-visible select-none",
         !isCollapsed &&
-          "flex flex-col bg-[var(--color-bg-primary)] border-r border-white/[0.06]",
+          "flex flex-col bg-[var(--shell-sidebar-bg)] border-r border-white/[0.06]",
       )}
       style={{ width }}
     >
@@ -190,27 +190,24 @@ export function LeftSidebarImpl({
         />
       ) : (
         <>
-          {/* Top header row — branding aligned to the traffic-light lane */}
+          {/* Clears the macOS window buttons and lets the window be dragged. */}
           <div
-            className="shrink-0 h-11"
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                platform === "darwin"
-                  ? `${getTrafficLightInset(platform) + 64}px 1fr`
-                  : "1fr",
-            }}
-          >
-            <div
-              className="flex h-full items-center justify-center"
-              style={{ gridColumn: platform === "darwin" ? "2" : "1" }}
-            ></div>
-          </div>
+            data-drag-region="true"
+            className={cn("shrink-0", platform === "darwin" ? "h-11" : "h-2")}
+          />
+
+          <LeftSidebarActions
+            onNewThread={
+              onCreateThread && activeWorktreeId
+                ? () => onCreateThread(activeWorktreeId)
+                : undefined
+            }
+          />
 
           <LeftSidebarTabs activeTab={activeTab} onSelectTab={setActiveTab} />
 
           {/* Tab body */}
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
             {activeTab === "workspaces" ? (
               <LeftSidebarWorkspacesPanel
                 repositories={repositories}

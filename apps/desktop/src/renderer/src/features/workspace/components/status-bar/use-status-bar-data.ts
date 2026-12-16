@@ -1,17 +1,24 @@
-import type { GitRepositoryStatus, ShellGitSnapshot } from "@pi-desktop/shared";
+import type {
+  GitRepositoryStatus,
+  ShellAgentMode,
+  ShellGitSnapshot,
+} from "@pi-desktop/shared";
 
 export interface StatusBarSignals {
   branchName: string | null;
   stagedCount: number;
   unstagedCount: number;
-  activeModel: string;
+  /** Friendly model name, or null when no model is in use. */
+  activeModel: string | null;
+  isMockAgent: boolean;
   notificationsCount: number;
 }
 
 export interface UseStatusBarDataInput {
   gitStatus?: GitRepositoryStatus | null;
   shellGit?: ShellGitSnapshot | null;
-  currentModelValue?: string | null;
+  currentModelName?: string | null;
+  agentMode?: ShellAgentMode;
   notificationsCount?: number | null;
 }
 
@@ -25,7 +32,8 @@ export interface UseStatusBarDataInput {
 export function useStatusBarData({
   gitStatus,
   shellGit,
-  currentModelValue,
+  currentModelName,
+  agentMode,
   notificationsCount,
 }: UseStatusBarDataInput): StatusBarSignals {
   const branchName =
@@ -36,14 +44,15 @@ export function useStatusBarData({
   const unstagedCount =
     gitStatus?.unstagedChanges.length ?? shellGit?.modifiedCount ?? 0;
 
-  const trimmedModel = currentModelValue?.trim();
-  const activeModel = trimmedModel ? trimmedModel : "auto";
+  const isMockAgent = agentMode === "mock";
+  const activeModel = isMockAgent ? null : currentModelName?.trim() || null;
 
   return {
     branchName,
     stagedCount,
     unstagedCount,
     activeModel,
+    isMockAgent,
     notificationsCount: Math.max(0, notificationsCount ?? 0),
   };
 }

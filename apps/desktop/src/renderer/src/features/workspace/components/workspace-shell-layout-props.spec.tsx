@@ -97,6 +97,7 @@ describe("buildWorkspaceShellLayoutProps", () => {
       threadLastViewedAt: { "thread-1": 123 },
       leftSidebarWidth: 240,
       onLeftSidebarResize,
+      onToggleSidebar: vi.fn(),
       onSelectRepository,
       onRemoveRepository,
       onCopyRepositoryPath,
@@ -122,7 +123,7 @@ describe("buildWorkspaceShellLayoutProps", () => {
       autocompleteSuggestions: [],
       autocompleteSelectedIndex: -1,
       displayAgentStatus: "Ready",
-      runtimeModeLabel: "Build",
+      agentMode: "cli",
       providerSnapshots: [],
       currentModelValue: "google::gemini-2.5-pro",
       contextUsage: {
@@ -180,6 +181,8 @@ describe("buildWorkspaceShellLayoutProps", () => {
     expect(layoutProps.mainPaneProps).toMatchObject({
       activeThreadTitle: "Signal",
       hasActiveThread: true,
+      hasRepository: true,
+      isSidebarCollapsed: false,
       hasChangesToCommit: true,
       hasCommitsToPush: true,
       targetMessageId: "message-9",
@@ -191,7 +194,8 @@ describe("buildWorkspaceShellLayoutProps", () => {
     expect(layoutProps.statusBarProps).toEqual({
       gitStatus: activeGitRepositoryStatus,
       shellGit,
-      currentModelValue: "google::gemini-2.5-pro",
+      agentMode: "cli",
+      currentModelName: null,
     });
   });
 });

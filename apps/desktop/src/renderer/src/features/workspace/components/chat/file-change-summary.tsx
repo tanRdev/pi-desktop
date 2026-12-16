@@ -25,14 +25,14 @@ export function FileChangeSummary({ filePaths }: FileChangeSummaryProps) {
         disabled={!hasPaths}
         className={cn(
           "inline-flex items-center gap-2 rounded-sm border border-white/[0.06] bg-white/[0.01] px-2.5 py-1",
-          "text-[11px] font-medium tracking-wide text-white/50",
+          "text-xs font-medium tracking-wide text-white/60",
           "transition-colors duration-[var(--duration-fast)]",
           hasPaths &&
             "hover:bg-white/[0.06] hover:text-white/70 cursor-pointer",
           !hasPaths && "cursor-default",
         )}
       >
-        <GitDiff className="size-3.5" />
+        <GitDiff className="size-4" />
         <span>
           {count} {count === 1 ? "file changed" : "files changed"}
         </span>
@@ -40,10 +40,7 @@ export function FileChangeSummary({ filePaths }: FileChangeSummaryProps) {
       {expanded && hasPaths && (
         <ul className="mt-1.5 flex flex-col gap-0.5">
           {uniquePaths.map((path) => (
-            <li
-              key={path}
-              className="font-mono text-[11px] text-white/50 truncate"
-            >
+            <li key={path} className="font-mono text-xs text-white/60 truncate">
               {path}
             </li>
           ))}

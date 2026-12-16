@@ -68,7 +68,7 @@ export function detectLanguageHint(filePath: string): string {
 
 function HunkHeader({ hunk }: { hunk: GitDiffHunk }) {
   return (
-    <div className="flex items-center gap-2 px-2 py-1 bg-[var(--color-accent)]/[0.04] text-[11px] text-blue-400 font-mono select-none border-y border-white/[0.06]">
+    <div className="flex items-center gap-2 px-2 py-1 bg-[var(--color-accent)]/[0.04] text-xs text-blue-400 font-mono select-none border-y border-white/[0.06]">
       <span>
         @@ -{hunk.oldStart},{hunk.oldCount} +{hunk.newStart},{hunk.newCount} @@
       </span>
@@ -137,14 +137,14 @@ export function GitDiffViewer({
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2 shrink-0">
         <div
           className={cn(
-            "text-[11px] font-bold font-mono px-1.5 py-0.5",
+            "text-xs font-bold font-mono px-1.5 py-0.5",
             diff.status === "added" || diff.status === "untracked"
               ? "text-[var(--color-accent)] bg-[var(--color-accent)]/10"
               : diff.status === "deleted"
                 ? "text-rose-400 bg-rose-500/10"
                 : diff.status === "modified" || diff.status === "renamed"
                   ? "text-amber-400 bg-amber-500/10"
-                  : "text-white/40 bg-white/5",
+                  : "text-white/55 bg-white/5",
           )}
         >
           {diff.status === "added" || diff.status === "untracked"
@@ -157,11 +157,11 @@ export function GitDiffViewer({
                   ? "R"
                   : "·"}
         </div>
-        <span className="truncate text-[11px] text-white/70 flex-1 min-w-0 font-mono">
+        <span className="truncate text-xs text-white/70 flex-1 min-w-0 font-mono">
           {diff.filePath}
         </span>
         <span
-          className="shrink-0 font-mono text-[9.5px] tracking-wide text-white/50"
+          className="shrink-0 font-mono text-xs tracking-wide text-white/60"
           title={`Language: ${language}`}
         >
           {language}
@@ -172,21 +172,21 @@ export function GitDiffViewer({
           disabled={diff.binary || diff.hunks.length === 0}
           aria-label="Copy diff"
           title="Copy diff"
-          className="flex size-5 shrink-0 items-center justify-center text-white/50 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/70 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex size-5 shrink-0 items-center justify-center text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/70 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {copied ? (
-            <Check className="size-3 text-[var(--color-accent)]" />
+            <Check className="size-3.5 text-[var(--color-accent)]" />
           ) : (
-            <Copy className="size-3" />
+            <Copy className="size-3.5" />
           )}
         </button>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close diff"
-          className="flex size-5 shrink-0 items-center justify-center text-white/50 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/70"
+          className="flex size-5 shrink-0 items-center justify-center text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/70"
         >
-          <X className="size-3" />
+          <X className="size-3.5" />
         </button>
       </div>
 
@@ -198,11 +198,11 @@ export function GitDiffViewer({
         data-language={language}
       >
         {diff.binary ? (
-          <div className="flex items-center justify-center h-32 text-[11px] text-white/50">
+          <div className="flex items-center justify-center h-32 text-xs text-white/60">
             {diff.tooLarge ? "File too large to preview" : "Binary file"}
           </div>
         ) : diff.hunks.length === 0 ? (
-          <div className="flex items-center justify-center h-32 text-[11px] text-white/50">
+          <div className="flex items-center justify-center h-32 text-xs text-white/60">
             No changes
           </div>
         ) : (
@@ -233,7 +233,7 @@ export function GitDiffViewer({
 
       {selectable && selectedLines.length > 0 ? (
         <div className="flex items-center gap-2 border-t border-white/[0.06] px-3 py-2 shrink-0">
-          <span className="text-[11px] text-white/50">
+          <span className="text-xs text-white/60">
             {selectedLines.length}{" "}
             {selectedLines.length === 1 ? "line" : "lines"} selected
           </span>
@@ -241,14 +241,14 @@ export function GitDiffViewer({
           <button
             type="button"
             onClick={() => setSelection({ filePath: diff.filePath, lines: [] })}
-            className="text-[11px] text-white/50 transition-colors hover:text-white/80"
+            className="text-xs text-white/60 transition-colors hover:text-white/80"
           >
             Clear selection
           </button>
           <button
             type="button"
             onClick={handleAskAboutSelection}
-            className="rounded-sm border border-white/[0.12] bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.1]"
+            className="rounded-sm border border-white/[0.12] bg-white/[0.06] px-2 py-1 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.1]"
           >
             Ask about selection
           </button>

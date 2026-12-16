@@ -5,6 +5,7 @@ import type {
   MentionSuggestion,
   ProviderSnapshot,
   RepositorySnapshot,
+  ShellAgentMode,
   ShellGitSnapshot,
   SlashSuggestion,
 } from "@pi-desktop/shared";
@@ -15,6 +16,7 @@ import type {
 } from "@/features/workspace/workspace-pane-state";
 import type { LeftSidebarProps } from "./left-sidebar";
 import type { FollowUpDockProps } from "./prompt-dock";
+import { getModelName } from "./prompt-dock/model-name";
 import type { StatusBarProps } from "./status-bar";
 import type { WorkspaceShellLayoutProps } from "./workspace-shell-layout";
 import type { WorkspaceShellMainPaneProps } from "./workspace-shell-main-pane";
@@ -32,6 +34,7 @@ interface BuildWorkspaceShellLayoutPropsParams {
   threadLastViewedAt: Record<string, number>;
   leftSidebarWidth: number;
   onLeftSidebarResize: (width: number) => void;
+  onToggleSidebar: () => void;
   onSelectRepository: (repositoryId: string) => void | Promise<void>;
   onRemoveRepository: (repositoryId: string) => void | Promise<void>;
   onCopyRepositoryPath: (repositoryId: string) => void | Promise<void>;
@@ -57,7 +60,8 @@ interface BuildWorkspaceShellLayoutPropsParams {
   autocompleteSuggestions: (SlashSuggestion | MentionSuggestion)[];
   autocompleteSelectedIndex: number;
   displayAgentStatus: string;
-  runtimeModeLabel: string;
+  agentMode: ShellAgentMode;
+  isSignedOut?: boolean;
   providerSnapshots: ProviderSnapshot[];
   currentModelValue: string;
   contextUsage: AgentSnapshot["contextUsage"];
@@ -91,7 +95,7 @@ interface BuildWorkspaceShellLayoutPropsParams {
     event: React.ChangeEvent<HTMLSelectElement>,
   ) => void | Promise<void>;
   onPromptModeChange: (mode: WorkspaceShellMainPaneProps["promptMode"]) => void;
-  onConnectProvider?: () => void;
+  onConnectProvider?: (providerId?: string) => void;
   favoriteModels?: string[];
   onToggleFavorite?: (modelValue: string) => void;
   onAgentGitAction?: (prompt: string) => void;
@@ -114,6 +118,7 @@ export function buildWorkspaceShellLayoutProps({
   threadLastViewedAt,
   leftSidebarWidth,
   onLeftSidebarResize,
+  onToggleSidebar,
   onSelectRepository,
   onRemoveRepository,
   onCopyRepositoryPath,
@@ -139,7 +144,8 @@ export function buildWorkspaceShellLayoutProps({
   autocompleteSuggestions,
   autocompleteSelectedIndex,
   displayAgentStatus,
-  runtimeModeLabel,
+  agentMode,
+  isSignedOut,
   providerSnapshots,
   currentModelValue,
   contextUsage,
@@ -213,6 +219,8 @@ export function buildWorkspaceShellLayoutProps({
     activeThreadId,
     activeThreadTitle,
     hasActiveThread,
+    hasRepository: repositories.length > 0,
+    isSidebarCollapsed: leftSidebarWidth <= 0,
     hasChangesToCommit,
     hasCommitsToPush,
     isPromptExecuting,
@@ -223,7 +231,8 @@ export function buildWorkspaceShellLayoutProps({
     autocompleteSuggestions,
     autocompleteSelectedIndex,
     displayAgentStatus,
-    runtimeModeLabel,
+    agentMode,
+    isSignedOut,
     providerSnapshots,
     currentModelValue,
     contextUsage,
@@ -237,6 +246,10 @@ export function buildWorkspaceShellLayoutProps({
     selectedFileWindow,
     targetMessageId,
     onTargetMessageNavigated,
+    onAddRepository,
+    onCreateWorktree: onCreateSession,
+    onCreateThread,
+    onToggleSidebar,
     onToggleTerminal,
     onSelectContextSurface,
     onCloseFileWindow,
@@ -272,7 +285,10 @@ export function buildWorkspaceShellLayoutProps({
   const statusBarProps: StatusBarProps = {
     gitStatus: activeGitRepositoryStatus,
     shellGit,
-    currentModelValue,
+    agentMode,
+    currentModelName: hasActiveThread
+      ? getModelName(providerSnapshots, currentModelValue)
+      : null,
   };
 
   return {

@@ -45,7 +45,7 @@ export function FollowUpQueue({
       className="mx-2 mb-1 rounded-md border border-white/[0.06] bg-white/[0.02] px-2 py-1.5"
     >
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-[10px] font-medium uppercase tracking-wider text-white/40">
+        <span className="text-xs font-medium uppercase tracking-wider text-white/55">
           Follow-ups{pendingCount > 0 ? ` (${pendingCount} pending)` : ""}
         </span>
         <Button
@@ -60,7 +60,7 @@ export function FollowUpQueue({
         </Button>
       </div>
       {queue.paused && pendingCount > 0 ? (
-        <p className="mb-1 text-[10px] leading-4 text-white/40">
+        <p className="mb-1 text-sm leading-4 text-white/55">
           Queue paused — follow-ups will not send until resumed.
         </p>
       ) : null}

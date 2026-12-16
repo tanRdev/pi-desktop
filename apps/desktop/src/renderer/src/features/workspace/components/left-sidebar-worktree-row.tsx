@@ -1,30 +1,19 @@
-import { ArrowsLeftRight } from "@phosphor-icons/react";
 import type { WorktreeSnapshot } from "@pi-desktop/shared";
 import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@pi-desktop/ui";
 import * as React from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  GitBranch,
-  GitMerge,
-  GitPullRequest,
-  Plus,
-} from "@/components/ui/phosphor-icons";
+import { GitBranch, Plus } from "@/components/ui/phosphor-icons";
 import { ThreadRow } from "./left-sidebar-thread-row";
-import { StatusIndicator, TreeConnector } from "./left-sidebar-tree-indicators";
-import {
-  type IndicatorState,
-  passiveIndicatorState,
-  type ThreadContextMenuHandler,
-  type WorktreeContextMenuHandler,
+import type {
+  IndicatorState,
+  ThreadContextMenuHandler,
+  WorktreeContextMenuHandler,
 } from "./left-sidebar-tree-types";
+import { getWorktreeGitState } from "./worktree-git-state";
 
 export interface WorktreeRowProps {
   session: WorktreeSnapshot;
   repositoryName: string;
   isActive: boolean;
-  indicatorState: IndicatorState;
   activeThreadId: string | null;
   isPromptExecuting?: boolean;
   threadLastViewedAt?: Record<string, number>;
@@ -39,7 +28,6 @@ function WorktreeRowImpl({
   session,
   repositoryName,
   isActive,
-  indicatorState,
   activeThreadId,
   isPromptExecuting,
   threadLastViewedAt,
@@ -53,33 +41,11 @@ function WorktreeRowImpl({
   const behind = session.git.behind ?? 0;
   const isDirty = session.git.hasChanges ?? false;
   const prStatus = session.git.prStatus ?? null;
-  const tooltipText = `${repositoryName} › ${session.label}`;
-
-  const gitStateIcon = (() => {
-    if (prStatus === "merged") {
-      return <GitMerge className="size-3.5 text-[var(--color-accent)]" />;
-    }
-    if (prStatus === "open") {
-      return <GitPullRequest className="size-3.5 text-sky-400" />;
-    }
-    if (ahead > 0 && behind > 0) {
-      return <ArrowsLeftRight className="size-3.5 text-white/40" />;
-    }
-    if (ahead > 0) {
-      return <ArrowUp className="size-3.5 text-[var(--color-accent)]" />;
-    }
-    if (behind > 0) {
-      return <ArrowDown className="size-3.5 text-white/40" />;
-    }
-    if (isDirty) {
-      return <GitBranch className="size-3.5 text-white/40" />;
-    }
-    return <Check className="size-3.5 text-white/50" />;
-  })();
+  const gitState = getWorktreeGitState({ ahead, behind, isDirty, prStatus });
 
   return (
     <div data-testid="session-row">
-      <div className="flex items-center">
+      <div className="group/tree flex items-center rounded-md pr-1 transition-colors duration-150 hover:bg-white/[0.05]">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -91,101 +57,103 @@ function WorktreeRowImpl({
                 onContextMenu?.(e, session.id, session.label);
               }}
               className={cn(
-                "group flex min-w-0 flex-1 items-center gap-2 pl-[22px] pr-2 py-2 text-left text-[13px]",
+                "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md pl-4 pr-2 text-left text-xs",
                 "transition-colors duration-150",
+                "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
                 isActive
-                  ? "text-white"
-                  : "text-white/50 hover:text-white/70 hover:bg-white/[0.06]",
+                  ? "text-white/90"
+                  : "text-white/60 hover:text-white/80",
               )}
             >
-              <StatusIndicator
-                state={
-                  isActive
-                    ? indicatorState
-                    : passiveIndicatorState(indicatorState)
-                }
+              <GitBranch
+                aria-hidden="true"
+                weight={isActive ? "bold" : "regular"}
+                className={cn(
+                  "size-3.5 shrink-0",
+                  isActive ? "text-sky-300" : "text-white/55",
+                )}
               />
 
               <span className="min-w-0 flex-1 truncate font-mono">
                 {session.label}
               </span>
 
-              {(ahead > 0 || behind > 0) && (
-                <span className="flex items-center gap-1 text-[11px] font-mono text-white/40">
-                  {ahead > 0 && (
+              {ahead > 0 || behind > 0 ? (
+                <span className="flex shrink-0 items-center gap-1 font-mono">
+                  {ahead > 0 ? (
                     <span className="text-[var(--color-accent)]">+{ahead}</span>
-                  )}
-                  {behind > 0 && (
-                    <span className="text-white/40">−{behind}</span>
-                  )}
+                  ) : null}
+                  {behind > 0 ? (
+                    <span className="text-sky-300">−{behind}</span>
+                  ) : null}
                 </span>
-              )}
+              ) : null}
 
-              <span
-                aria-hidden="true"
-                className="flex shrink-0 items-center justify-center"
-              >
-                {gitStateIcon}
-              </span>
+              {gitState.icon ? (
+                <span
+                  data-testid="worktree-git-state"
+                  className="flex shrink-0 items-center justify-center"
+                >
+                  {gitState.icon}
+                  <span className="sr-only">{gitState.label}</span>
+                </span>
+              ) : null}
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">{tooltipText}</TooltipContent>
+          <TooltipContent side="right">
+            <div>
+              {repositoryName} › {session.label}
+            </div>
+            <div className="text-white/60">{gitState.label}</div>
+          </TooltipContent>
         </Tooltip>
-        {isActive && onCreateThread && (
+        {onCreateThread ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 onClick={() => onCreateThread(session.id)}
-                aria-label="New thread"
-                className="flex size-6 shrink-0 items-center justify-center text-white/50 transition-colors duration-150 hover:text-white/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                aria-label={`New thread in ${session.label}`}
+                className="flex size-6 shrink-0 items-center justify-center rounded text-white/60 opacity-0 transition-[color,background-color,opacity] duration-150 hover:bg-white/[0.08] hover:text-white focus-visible:opacity-100 group-hover/tree:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
               >
-                <Plus aria-hidden="true" className="size-3.5" />
+                <Plus aria-hidden="true" className="size-4" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="top">New thread</TooltipContent>
+            <TooltipContent side="top">
+              New thread in {session.label}
+            </TooltipContent>
           </Tooltip>
-        )}
+        ) : null}
       </div>
 
       {session.threads.length > 0 && (
-        <div className="relative ml-5 pl-4">
-          <TreeConnector
-            count={session.threads.length}
-            rowHeight={28}
-            startY={14}
-            indent={16}
-          />
+        <div className="mt-0.5 space-y-px">
+          {session.threads.map((thread) => {
+            const isThreadActive = thread.id === activeThreadId;
+            const isThreadStreaming =
+              thread.runtime.status === "streaming" ||
+              (isThreadActive && Boolean(isPromptExecuting));
+            const threadIndicatorState: IndicatorState = isThreadStreaming
+              ? "streaming"
+              : !isThreadActive &&
+                  thread.lastActivityAt !== null &&
+                  thread.lastActivityAt > (threadLastViewedAt?.[thread.id] ?? 0)
+                ? "unread"
+                : "idle";
 
-          <div>
-            {session.threads.map((thread) => {
-              const isThreadActive = thread.id === activeThreadId;
-              const isThreadStreaming =
-                thread.runtime.status === "streaming" ||
-                (isThreadActive && Boolean(isPromptExecuting));
-              const threadIndicatorState: IndicatorState = isThreadStreaming
-                ? "streaming"
-                : !isThreadActive &&
-                    thread.lastActivityAt !== null &&
-                    thread.lastActivityAt >
-                      (threadLastViewedAt?.[thread.id] ?? 0)
-                  ? "unread"
-                  : "idle";
-
-              return (
-                <ThreadRow
-                  key={thread.id}
-                  thread={thread}
-                  repositoryName={repositoryName}
-                  worktreeName={session.label}
-                  isActive={isThreadActive}
-                  indicatorState={threadIndicatorState}
-                  onSelect={onSelectThread}
-                  onContextMenu={onThreadContextMenu}
-                />
-              );
-            })}
-          </div>
+            return (
+              <ThreadRow
+                key={thread.id}
+                thread={thread}
+                repositoryName={repositoryName}
+                worktreeName={session.label}
+                isActive={isThreadActive}
+                indicatorState={threadIndicatorState}
+                onSelect={onSelectThread}
+                onContextMenu={onThreadContextMenu}
+              />
+            );
+          })}
         </div>
       )}
     </div>

@@ -72,7 +72,7 @@ export function GitPanelCommitComposer({
         placeholder="Commit message..."
         rows={2}
         disabled={!repositoryPath || isLoading}
-        className="w-full resize-none rounded-md border border-white/[0.06] bg-transparent px-2.5 py-2 text-[11px] leading-relaxed text-white/90 placeholder:text-white/55 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full resize-none rounded-md border border-white/[0.06] bg-transparent px-2.5 py-2 text-sm leading-relaxed text-white/90 placeholder:text-white/65 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50"
       />
       <div className="flex items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-2">
@@ -82,10 +82,10 @@ export function GitPanelCommitComposer({
                 type="button"
                 aria-label="Insert commit template"
                 disabled={!repositoryPath || isLoading}
-                className="flex items-center gap-1 rounded-md border border-white/[0.06] bg-white/[0.02] px-2 py-1.5 text-[11px] text-white/40 transition-colors hover:border-white/[0.1] hover:bg-white/[0.04] hover:text-white/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-white/[0.06] disabled:hover:bg-white/[0.02] disabled:hover:text-white/40"
+                className="flex items-center gap-1 rounded-md border border-white/[0.06] bg-white/[0.02] px-2 py-1.5 text-sm text-white/55 transition-colors hover:border-white/[0.1] hover:bg-white/[0.04] hover:text-white/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-white/[0.06] disabled:hover:bg-white/[0.02] disabled:hover:text-white/55"
               >
                 <span>Template</span>
-                <CaretDown className="size-2.5" />
+                <CaretDown className="size-3" />
               </button>
             </PopoverTrigger>
             <PopoverContent
@@ -100,7 +100,7 @@ export function GitPanelCommitComposer({
                     variant="ghost"
                     size="sm"
                     onClick={() => handleApplyTemplate(template)}
-                    className="justify-start px-2 py-1.5 text-[11px] font-mono text-white/60 hover:bg-white/[0.05] hover:text-white"
+                    className="justify-start px-2 py-1.5 text-xs font-mono text-white/70 hover:bg-white/[0.05] hover:text-white"
                   >
                     {template.label}
                   </Button>
@@ -112,8 +112,8 @@ export function GitPanelCommitComposer({
             <label
               className={
                 amend
-                  ? "flex items-center gap-1.5 text-[11px] select-none cursor-pointer text-white/80"
-                  : "flex items-center gap-1.5 text-[11px] select-none cursor-pointer text-white/40"
+                  ? "flex items-center gap-1.5 text-sm select-none cursor-pointer text-white/80"
+                  : "flex items-center gap-1.5 text-sm select-none cursor-pointer text-white/55"
               }
             >
               <input
@@ -137,7 +137,7 @@ export function GitPanelCommitComposer({
               className="border-white/[0.06] bg-white/[0.02] text-white/70 hover:border-white/[0.1] hover:bg-white/[0.04] hover:text-white/90 focus-visible:ring-1 focus-visible:ring-white/20"
             >
               <span>{amend ? "Amend" : "Commit"}</span>
-              <CaretDown className="size-2.5 ml-1" />
+              <CaretDown className="size-3 ml-1" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -151,7 +151,7 @@ export function GitPanelCommitComposer({
                 size="sm"
                 disabled={!canCommit || !commitMessage.trim() || isLoading}
                 onClick={() => void onCommit()}
-                className="justify-start px-2 py-1.5 text-[11px] font-normal text-white/60 hover:bg-white/[0.05] hover:text-white"
+                className="justify-start px-2 py-1.5 text-sm font-normal text-white/70 hover:bg-white/[0.05] hover:text-white"
               >
                 {amend ? "Amend" : "Commit"}
               </Button>
@@ -162,7 +162,7 @@ export function GitPanelCommitComposer({
                   !canCommitAndPush || !commitMessage.trim() || isLoading
                 }
                 onClick={() => void onCommitAndPush()}
-                className="justify-start px-2 py-1.5 text-[11px] font-normal text-white/60 hover:bg-white/[0.05] hover:text-white"
+                className="justify-start px-2 py-1.5 text-sm font-normal text-white/70 hover:bg-white/[0.05] hover:text-white"
               >
                 {amend ? "Amend & Push" : "Commit & Push"}
               </Button>
@@ -172,7 +172,7 @@ export function GitPanelCommitComposer({
                 size="sm"
                 disabled={!canPush || isLoading}
                 onClick={() => void onPush()}
-                className="justify-start px-2 py-1.5 text-[11px] font-normal text-white/60 hover:bg-white/[0.05] hover:text-white"
+                className="justify-start px-2 py-1.5 text-sm font-normal text-white/70 hover:bg-white/[0.05] hover:text-white"
               >
                 Push
               </Button>
@@ -181,7 +181,7 @@ export function GitPanelCommitComposer({
                 size="sm"
                 disabled={!canPull || isLoading}
                 onClick={() => void onPull()}
-                className="justify-start px-2 py-1.5 text-[11px] font-normal text-white/60 hover:bg-white/[0.05] hover:text-white"
+                className="justify-start px-2 py-1.5 text-sm font-normal text-white/70 hover:bg-white/[0.05] hover:text-white"
               >
                 Pull
               </Button>
@@ -190,7 +190,7 @@ export function GitPanelCommitComposer({
                 size="sm"
                 disabled={!canFetch || isLoading}
                 onClick={() => void onFetch()}
-                className="justify-start px-2 py-1.5 text-[11px] font-normal text-white/60 hover:bg-white/[0.05] hover:text-white"
+                className="justify-start px-2 py-1.5 text-sm font-normal text-white/70 hover:bg-white/[0.05] hover:text-white"
               >
                 Fetch
               </Button>

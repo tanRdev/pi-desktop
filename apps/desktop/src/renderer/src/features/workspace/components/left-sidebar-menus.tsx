@@ -33,7 +33,7 @@ export function LeftSidebarRepositoryMenu({
       style={{ left: menu.x, top: menu.y }}
     >
       <div className="px-3 py-2 border-b border-white/[0.06]">
-        <span className="block truncate text-[12px] text-white/60">
+        <span className="block truncate text-sm text-white/70">
           {menu.repositoryName}
         </span>
       </div>
@@ -41,7 +41,7 @@ export function LeftSidebarRepositoryMenu({
         <button
           type="button"
           onClick={() => onCopyPath(repositoryId)}
-          className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-white/70 hover:bg-white/[0.06] transition-colors duration-150"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white/70 hover:bg-white/[0.06] transition-colors duration-150"
         >
           <Copy className="size-4" />
           Copy path
@@ -51,7 +51,7 @@ export function LeftSidebarRepositoryMenu({
         <button
           type="button"
           onClick={() => onOpenInFinder(repositoryId)}
-          className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-white/70 hover:bg-white/[0.06] transition-colors duration-150"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white/70 hover:bg-white/[0.06] transition-colors duration-150"
         >
           <svg
             aria-hidden="true"
@@ -76,7 +76,7 @@ export function LeftSidebarRepositoryMenu({
           <button
             type="button"
             onClick={() => onRemoveRepository(repositoryId)}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-rose-400 hover:bg-rose-500/10 transition-colors duration-150"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-rose-400 hover:bg-rose-500/10 transition-colors duration-150"
           >
             <Trash className="size-4" />
             Remove
@@ -112,12 +112,12 @@ function ItemMenuConfirmation({
   const confirmLabel = action === "archive" ? "Archive" : "Delete";
   const confirmClassName =
     action === "archive"
-      ? "flex-1 py-1 text-[11px] text-amber-400 hover:bg-amber-500/10 transition-colors duration-150"
-      : "flex-1 py-1 text-[11px] text-rose-400 hover:bg-rose-500/10 transition-colors duration-150";
+      ? "flex-1 py-1 text-sm text-amber-400 hover:bg-amber-500/10 transition-colors duration-150"
+      : "flex-1 py-1 text-sm text-rose-400 hover:bg-rose-500/10 transition-colors duration-150";
 
   return (
     <div className="px-3 py-2 space-y-1.5">
-      <p className="text-[11px] text-white/50">{copy}</p>
+      <p className="text-sm text-white/60">{copy}</p>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -129,7 +129,7 @@ function ItemMenuConfirmation({
         <button
           type="button"
           onClick={onClearConfirmation}
-          className="flex-1 py-1 text-[11px] text-white/40 hover:bg-white/[0.06] transition-colors duration-150"
+          className="flex-1 py-1 text-sm text-white/55 hover:bg-white/[0.06] transition-colors duration-150"
         >
           Cancel
         </button>
@@ -155,7 +155,7 @@ export function LeftSidebarItemMenu({
       style={{ left: menu.x, top: menu.y }}
     >
       <div className="px-3 py-2 border-b border-white/[0.06]">
-        <span className="block truncate text-[12px] text-white/60">
+        <span className="block truncate text-sm text-white/70">
           {menu.label}
         </span>
       </div>
@@ -179,7 +179,7 @@ export function LeftSidebarItemMenu({
           <button
             type="button"
             onClick={() => onConfirmAction("archive")}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-white/70 hover:bg-white/[0.06] transition-colors duration-150"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white/70 hover:bg-white/[0.06] transition-colors duration-150"
           >
             <Archive className="size-4" />
             Archive
@@ -188,7 +188,7 @@ export function LeftSidebarItemMenu({
           <button
             type="button"
             onClick={() => onConfirmAction("delete")}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-rose-400 hover:bg-rose-500/10 transition-colors duration-150"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-rose-400 hover:bg-rose-500/10 transition-colors duration-150"
           >
             <Trash className="size-4" />
             Delete

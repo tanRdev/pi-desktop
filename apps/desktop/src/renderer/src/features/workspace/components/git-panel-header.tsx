@@ -46,11 +46,11 @@ export function GitPanelHeader({
                   <button
                     type="button"
                     aria-label="Switch branch"
-                    className="flex items-center gap-1.5 truncate text-[11px] font-normal text-white/50 hover:text-white/80 transition-colors"
+                    className="flex items-center gap-1.5 truncate text-sm font-normal text-white/60 hover:text-white/80 transition-colors"
                   >
-                    <GitBranch className="size-3 shrink-0" />
+                    <GitBranch className="size-3.5 shrink-0" />
                     <span className="truncate">{viewModel.branchLabel}</span>
-                    <CaretDown className="size-2.5 shrink-0" />
+                    <CaretDown className="size-3 shrink-0" />
                   </button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -70,17 +70,17 @@ export function GitPanelHeader({
                           !onSwitchBranch
                         }
                         onClick={() => void onSwitchBranch?.(branch.name)}
-                        className="justify-start px-2 py-1.5 text-[11px] font-normal text-white/60 hover:bg-white/[0.05] hover:text-white"
+                        className="justify-start px-2 py-1.5 text-sm font-normal text-white/70 hover:bg-white/[0.05] hover:text-white"
                       >
                         <span className="flex items-center gap-1.5 truncate">
                           {branch.isCurrent ? (
-                            <Check className="size-2.5 text-[var(--color-accent)]" />
+                            <Check className="size-3 text-[var(--color-accent)]" />
                           ) : (
-                            <span className="size-2.5" />
+                            <span className="size-3" />
                           )}
                           <span className="truncate">{branch.name}</span>
                           {branch.isRemote ? (
-                            <span className="text-white/50">(remote)</span>
+                            <span className="text-white/60">(remote)</span>
                           ) : null}
                         </span>
                       </Button>
@@ -89,7 +89,7 @@ export function GitPanelHeader({
                 </PopoverContent>
               </Popover>
             ) : (
-              <span className="truncate text-[11px] font-normal text-white/50">
+              <span className="truncate text-sm font-normal text-white/60">
                 {viewModel.branchLabel}
               </span>
             )}
@@ -101,7 +101,7 @@ export function GitPanelHeader({
               disabled={!canRefresh || isRefreshing}
               aria-label="Refresh local Git status"
               title="Refresh local Git status"
-              className="flex size-8 items-center justify-center text-white/40 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex size-8 items-center justify-center text-white/55 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ArrowClockwise
                 className={cn("size-4", isRefreshing && "animate-spin")}
@@ -109,9 +109,9 @@ export function GitPanelHeader({
             </button>
           </div>
         </div>
-        <div className="flex items-center gap-2 text-[11px] tabular-nums tracking-wide text-white/40">
+        <div className="flex items-center gap-2 text-xs tabular-nums tracking-wide text-white/55">
           <span className="truncate font-normal">{viewModel.summary}</span>
-          <span className="text-white/45 select-none">·</span>
+          <span className="text-white/55 select-none">·</span>
           <span className="truncate">{viewModel.syncLabel}</span>
         </div>
       </div>

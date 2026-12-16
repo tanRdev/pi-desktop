@@ -264,9 +264,14 @@ export function createAppShellStore(api: PiDesktopApi) {
       shellState.shell.catalog.selection.threadId !== null;
     const isSelectedThreadLoading =
       hasSelectedThread && shellState.agent.status === "starting";
+    // Pi restarts when an account is added, and may then offer other models.
+    const hasFinishedStarting =
+      previousShellState.agent.status === "starting" &&
+      shellState.agent.status !== "starting";
     const shouldRefreshRuntimeMetadata =
       store.getState().isShellReady &&
-      ((runtimeSelectionChanged && !isSelectedThreadLoading) ||
+      (hasFinishedStarting ||
+        (runtimeSelectionChanged && !isSelectedThreadLoading) ||
         (pendingRuntimeMetadataRefresh && !isSelectedThreadLoading));
 
     if (

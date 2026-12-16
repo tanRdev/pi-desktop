@@ -26,37 +26,7 @@ export function AppShortcuts(): null {
       group: "View",
     },
     () => {
-      window.dispatchEvent(
-        new CustomEvent("pi:command", {
-          detail: { commandId: "reload-window" },
-        }),
-      );
-    },
-  );
-
-  useKeyboardShortcut(
-    {
-      id: "app.undo",
-      keys: "Mod+Z",
-      description: "Undo",
-      group: "Edit",
-      allowInInput: true,
-    },
-    () => {
-      window.dispatchEvent(new CustomEvent("pi:undo"));
-    },
-  );
-
-  useKeyboardShortcut(
-    {
-      id: "app.redo",
-      keys: ["Mod+Shift+Z", "Mod+Y"],
-      description: "Redo",
-      group: "Edit",
-      allowInInput: true,
-    },
-    () => {
-      window.dispatchEvent(new CustomEvent("pi:redo"));
+      window.location.reload();
     },
   );
 

@@ -36,8 +36,17 @@ function formatIso(timestamp: number): string {
   }
 }
 
+function formatFull(timestamp: number): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return String(timestamp);
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 /**
- * Message timestamp — relative label with full ISO in tooltip.
+ * Message timestamp — relative label with the full local time in a tooltip.
  * Uses a lightweight interval so "2m ago" updates without re-rendering
  * the entire message.
  */
@@ -63,14 +72,14 @@ export function MessageTimestamp({
           dateTime={iso}
           data-testid="message-timestamp"
           className={cn(
-            "font-mono text-[11px] text-white/50 select-none",
+            "font-mono text-xs text-white/60 select-none",
             className,
           )}
         >
           {relative}
         </time>
       </TooltipTrigger>
-      <TooltipContent side="top">{iso}</TooltipContent>
+      <TooltipContent side="top">{formatFull(timestamp)}</TooltipContent>
     </Tooltip>
   );
 }

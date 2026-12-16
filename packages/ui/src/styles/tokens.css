@@ -1,12 +1,12 @@
 @layer base {
   :root {
-    /* Typography Scale — accessible */
-    --text-xs: 11px;
-    --text-sm: 12px;
-    --text-base: 13px;
-    --text-md: 14px;
-    --text-lg: 16px;
-    --text-xl: 18px;
+    /* The only text sizes in the app. Use text-xs … text-xl, never text-[Npx]. */
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-md: 15px;
+    --text-lg: 17px;
+    --text-xl: 20px;
   }
 }
 
@@ -38,6 +38,10 @@
   --font-size-md: var(--text-md);
   --font-size-lg: var(--text-lg);
   --font-size-xl: var(--text-xl);
+
+  /* Not a Tailwind default, so register it as a utility (text-md). */
+  --text-md: 15px;
+  --text-md--line-height: 1.5;
 
   /* shadcn color variable bridge */
   --color-background: var(--background);

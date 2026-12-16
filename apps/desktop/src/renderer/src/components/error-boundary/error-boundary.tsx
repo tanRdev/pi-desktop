@@ -102,13 +102,13 @@ export class ErrorBoundary extends Component<
             <Warning className="size-5" weight="fill" />
             <h1 className="text-sm font-semibold">{title}</h1>
           </div>
-          <p className="text-[11px] text-white/60">
+          <p className="text-sm text-white/70">
             The renderer hit an unexpected error. You can try to recover the
             view, or reload the window to start fresh.
           </p>
           <pre
             data-testid="error-boundary-message"
-            className="overflow-auto rounded-md border border-white/[0.08] bg-[var(--color-bg-secondary)] p-3 font-mono text-[11px] text-white/80"
+            className="overflow-auto rounded-md border border-white/[0.08] bg-[var(--color-bg-secondary)] p-3 font-mono text-xs text-white/80"
           >
             {redactedMessage}
           </pre>
@@ -120,19 +120,19 @@ export class ErrorBoundary extends Component<
                 onClick={this.toggleStack}
                 aria-expanded={showStack}
                 data-testid="error-boundary-toggle-stack"
-                className="flex items-center gap-1 self-start text-[11px] text-white/50 hover:text-white/80"
+                className="flex items-center gap-1 self-start text-sm text-white/60 hover:text-white/80"
               >
                 {showStack ? (
-                  <CaretDown className="size-3" />
+                  <CaretDown className="size-3.5" />
                 ) : (
-                  <CaretRight className="size-3" />
+                  <CaretRight className="size-3.5" />
                 )}
                 {showStack ? "Hide stack trace" : "Show stack trace"}
               </button>
               {showStack ? (
                 <pre
                   data-testid="error-boundary-stack"
-                  className="max-h-64 overflow-auto rounded-md border border-white/[0.06] bg-[var(--color-bg-secondary)] p-3 font-mono text-[11px] text-white/60"
+                  className="max-h-64 overflow-auto rounded-md border border-white/[0.06] bg-[var(--color-bg-secondary)] p-3 font-mono text-xs text-white/70"
                 >
                   {stack}
                 </pre>
@@ -145,16 +145,16 @@ export class ErrorBoundary extends Component<
               type="button"
               onClick={this.reset}
               data-testid="error-boundary-reset"
-              className="flex items-center gap-1.5 rounded-md border border-white/[0.08] px-3 py-1.5 text-[11px] text-white/80 hover:bg-white/[0.06]"
+              className="flex items-center gap-1.5 rounded-md border border-white/[0.08] px-3 py-1.5 text-sm text-white/80 hover:bg-white/[0.06]"
             >
-              <ArrowClockwise className="size-3.5" />
+              <ArrowClockwise className="size-4" />
               Try again
             </button>
             <button
               type="button"
               onClick={this.reload}
               data-testid="error-boundary-reload"
-              className="rounded-md bg-primary px-3 py-1.5 text-[11px] text-primary-foreground hover:opacity-90"
+              className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90"
             >
               Reload window
             </button>

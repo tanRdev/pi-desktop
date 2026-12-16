@@ -8,12 +8,9 @@ afterEach(() => {
 
 describe("dev-commands", () => {
   const expectedIds = [
-    "toggle-devtools",
-    "reload-renderer",
+    "reload-window",
     "copy-user-agent",
     "copy-app-version",
-    "show-logs",
-    "toggle-perf-overlay",
     "trigger-crash",
   ] as const;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeChatError } from "./chat-error";
+import { describeChatError, getChatErrorDetail } from "./chat-error";
 
 describe("describeChatError", () => {
   it("classifies auth failures without using the raw string as the title", () => {
@@ -26,5 +26,22 @@ describe("describeChatError", () => {
     expect(result.kind).toBe("runtime");
     expect(result.title).toBe("Pi CLI not found");
     expect(result.guidance.toLowerCase()).toMatch(/install|pi_cli_path/);
+  });
+});
+
+describe("getChatErrorDetail", () => {
+  it("unwraps the provider's sentence from nested JSON", () => {
+    const inner = JSON.stringify({
+      error: { code: 403, message: "Your API key is blocked." },
+    });
+    const outer = JSON.stringify({ error: { message: inner, code: 403 } });
+
+    expect(getChatErrorDetail(outer)).toBe("Your API key is blocked.");
+    expect(getChatErrorDetail(`403 ${inner}`)).toBe("Your API key is blocked.");
+  });
+
+  it("keeps plain text and shortens very long errors", () => {
+    expect(getChatErrorDetail("fetch failed")).toBe("fetch failed");
+    expect(getChatErrorDetail("x".repeat(900))).toHaveLength(301);
   });
 });

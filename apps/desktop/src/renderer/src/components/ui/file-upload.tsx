@@ -43,13 +43,13 @@ export function FileUpload({
               ) : (
                 <Paperclip className={`${ICON_SIZE_SM} text-white/70`} />
               )}
-              <span className="max-w-[12rem] truncate font-mono text-[11px] tracking-tight text-white/70">
+              <span className="max-w-[12rem] truncate font-mono text-xs tracking-tight text-white/70">
                 {file.name}
               </span>
               <button
                 type="button"
                 onClick={() => onRemoveFile(file.id)}
-                className="text-white/50 transition-colors hover:text-white/60"
+                className="text-white/60 transition-colors hover:text-white/70"
                 aria-label={`Remove ${file.name}`}
               >
                 <X className={ICON_SIZE_SM} />

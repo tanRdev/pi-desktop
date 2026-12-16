@@ -43,7 +43,7 @@ const GitChangeRow = React.memo(function GitChangeRow({
       data-path={path}
       data-focused={isFocused ? "true" : "false"}
       className={cn(
-        "group flex w-full items-center gap-1.5 px-2 py-1 text-left text-[11px] transition-colors text-white/40 hover:bg-white/[0.06] hover:text-white/70 border-b border-white/[0.06]",
+        "group flex w-full items-center gap-1.5 px-2 py-1 text-left text-sm transition-colors text-white/55 hover:bg-white/[0.06] hover:text-white/70 border-b border-white/[0.06]",
         isFocused && "bg-white/[0.06] text-white/80",
       )}
     >
@@ -80,7 +80,7 @@ const GitChangeRow = React.memo(function GitChangeRow({
             title="Copy path"
             aria-label={`Copy path ${path}`}
             className={cn(
-              "flex size-4 items-center justify-center text-white/50 transition-colors duration-150",
+              "flex size-4 items-center justify-center text-white/60 transition-colors duration-150",
               "hover:bg-white/10 hover:text-white/80",
             )}
           >
@@ -93,7 +93,7 @@ const GitChangeRow = React.memo(function GitChangeRow({
               title="Revert file"
               aria-label={`Revert ${path}`}
               className={cn(
-                "flex size-4 items-center justify-center text-white/50 transition-colors duration-150",
+                "flex size-4 items-center justify-center text-white/60 transition-colors duration-150",
                 "hover:bg-amber-500/20 hover:text-amber-300",
               )}
             >
@@ -106,7 +106,7 @@ const GitChangeRow = React.memo(function GitChangeRow({
             title="Discard changes"
             aria-label={`Discard ${path}`}
             className={cn(
-              "flex size-4 items-center justify-center text-white/50 transition-colors duration-150",
+              "flex size-4 items-center justify-center text-white/60 transition-colors duration-150",
               "hover:bg-red-500/20 hover:text-red-400",
             )}
           >
@@ -115,7 +115,7 @@ const GitChangeRow = React.memo(function GitChangeRow({
         </div>
         <div
           className={cn(
-            "w-3 text-center text-[11px] font-bold select-none font-mono",
+            "w-3 text-center text-xs font-bold select-none font-mono",
             status === "added" || status === "untracked"
               ? "text-[var(--color-accent)]"
               : status === "deleted"
@@ -124,7 +124,7 @@ const GitChangeRow = React.memo(function GitChangeRow({
                   ? "text-amber-400"
                   : status === "renamed"
                     ? "text-sky-400"
-                    : "text-white/50",
+                    : "text-white/60",
           )}
         >
           {status === "added" || status === "untracked"
@@ -262,13 +262,13 @@ export function CombinedChangeList({
     <section className="space-y-2">
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <h3 className="text-[11px] text-white/50">Changes</h3>
-          <div className="flex items-center gap-1.5 text-[11px]">
+          <h3 className="text-sm text-white/60">Changes</h3>
+          <div className="flex items-center gap-1.5 text-sm">
             <button
               type="button"
               onClick={handleStageAll}
               disabled={unstagedPaths.length === 0}
-              className="text-white/40 transition-colors duration-150 hover:text-white/80 disabled:cursor-not-allowed disabled:text-white/45"
+              className="text-white/55 transition-colors duration-150 hover:text-white/80 disabled:cursor-not-allowed disabled:text-white/55"
             >
               Select all
             </button>
@@ -276,25 +276,25 @@ export function CombinedChangeList({
               type="button"
               onClick={handleUnstageAll}
               disabled={stagedPaths.length === 0}
-              className="text-white/40 transition-colors duration-150 hover:text-white/80 disabled:cursor-not-allowed disabled:text-white/45"
+              className="text-white/55 transition-colors duration-150 hover:text-white/80 disabled:cursor-not-allowed disabled:text-white/55"
             >
               Deselect all
             </button>
           </div>
         </div>
-        <div className="flex items-center gap-1 font-mono text-[11px] font-bold">
+        <div className="flex items-center gap-1 font-mono text-xs font-bold">
           {added > 0 ? (
-            <span className="flex items-center justify-center bg-[var(--color-accent)]/10 px-1 py-px text-[var(--color-accent)] text-[11px]">
+            <span className="flex items-center justify-center bg-[var(--color-accent)]/10 px-1 py-px text-[var(--color-accent)] text-sm">
               +{added}
             </span>
           ) : null}
           {modified > 0 ? (
-            <span className="flex items-center justify-center bg-amber-500/10 px-1 py-px text-amber-400 text-[11px]">
+            <span className="flex items-center justify-center bg-amber-500/10 px-1 py-px text-amber-400 text-sm">
               ~{modified}
             </span>
           ) : null}
           {deleted > 0 ? (
-            <span className="flex items-center justify-center bg-rose-500/10 px-1 py-px text-rose-400 text-[11px]">
+            <span className="flex items-center justify-center bg-rose-500/10 px-1 py-px text-rose-400 text-sm">
               -{deleted}
             </span>
           ) : null}
@@ -302,7 +302,7 @@ export function CombinedChangeList({
           modified === 0 &&
           deleted === 0 &&
           allPaths.length > 0 ? (
-            <span className="flex items-center justify-center bg-white/5 px-1 py-px text-white/40 text-[11px]">
+            <span className="flex items-center justify-center bg-white/5 px-1 py-px text-white/55 text-sm">
               {allPaths.length}
             </span>
           ) : null}

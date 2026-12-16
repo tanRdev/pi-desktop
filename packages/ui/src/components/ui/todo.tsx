@@ -27,7 +27,7 @@ export function Todo({ items, className }: TodoProps) {
           className={cn(
             "flex items-start gap-2 rounded-md border border-white/[0.08] px-2.5 py-2 transition-colors",
             item.completed
-              ? "bg-transparent text-white/30"
+              ? "bg-transparent text-white/45"
               : "bg-white/[0.02] text-white/70",
           )}
         >
@@ -40,8 +40,8 @@ export function Todo({ items, className }: TodoProps) {
           </div>
           <span
             className={cn(
-              "text-[11px] leading-tight",
-              item.completed && "line-through text-white/30",
+              "text-xs leading-tight",
+              item.completed && "line-through text-white/45",
             )}
           >
             {item.text}

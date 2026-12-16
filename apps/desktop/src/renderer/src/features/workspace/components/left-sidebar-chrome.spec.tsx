@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
+  LeftSidebarActions,
   LeftSidebarAddWorkspaceButton,
   LeftSidebarTabs,
 } from "./left-sidebar-chrome";
@@ -39,8 +40,27 @@ describe("LeftSidebarTabs", () => {
   });
 });
 
+describe("LeftSidebarActions", () => {
+  it("starts a thread and opens thread search", async () => {
+    const user = userEvent.setup();
+    const onNewThread = vi.fn();
+    const onSearch = vi.fn();
+    window.addEventListener("pi:thread-search:open", onSearch, { once: true });
+
+    const view = render(<LeftSidebarActions onNewThread={onNewThread} />);
+    await user.click(screen.getByRole("button", { name: "New thread" }));
+    await user.click(screen.getByRole("button", { name: "Search threads" }));
+
+    expect(onNewThread).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledTimes(1);
+
+    view.rerender(<LeftSidebarActions />);
+    expect(screen.getByRole("button", { name: "New thread" })).toBeDisabled();
+  });
+});
+
 describe("LeftSidebarAddWorkspaceButton", () => {
-  it("keeps the add workspace CTA styling and forwards clicks", async () => {
+  it("forwards clicks", async () => {
     const user = userEvent.setup();
     const onAddWorkspace = vi.fn();
 
@@ -50,11 +70,7 @@ describe("LeftSidebarAddWorkspaceButton", () => {
       </TooltipProvider>,
     );
 
-    const button = screen.getByRole("button", { name: "Add workspace" });
-
-    expect(button).toHaveClass("text-[12px]");
-    expect(button).toHaveClass("tracking-wide");
-    expect(button).toHaveClass("font-medium");
+    const button = screen.getByRole("button", { name: "Add repository" });
 
     await user.click(button);
 

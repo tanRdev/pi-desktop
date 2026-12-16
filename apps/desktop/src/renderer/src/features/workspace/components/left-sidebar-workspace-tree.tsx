@@ -12,7 +12,6 @@ export { ThreadRow, type ThreadRowProps } from "./left-sidebar-thread-row";
 export {
   SidebarEdgeToggle,
   StatusIndicator,
-  TreeConnector,
 } from "./left-sidebar-tree-indicators";
 export {
   getRepositoryName,

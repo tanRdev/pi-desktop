@@ -1,6 +1,3 @@
-import { cn } from "@pi-desktop/ui";
-import * as React from "react";
-
 function formatDuration(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   if (totalSeconds < 60) {
@@ -14,41 +11,33 @@ function formatDuration(ms: number): string {
 export interface ResponseDividerProps {
   /** Unix ms when the user sent the message. */
   userTimestamp: number;
-  /** Unix ms when assistant finished, or null when still streaming. */
-  assistantCompletedAt: number | null;
-  /** Whether the response is still in-progress. */
-  isWorking: boolean;
+  /** Unix ms when the assistant finished. */
+  assistantCompletedAt: number;
 }
 
+/** Below this, "Worked for 0s" says nothing useful. */
+const MIN_VISIBLE_DURATION_MS = 1000;
+
+/**
+ * Closing line under the latest response: how long Pi worked on it. Hidden
+ * while Pi is still working, because the pinned "Pi is responding" indicator
+ * already says so.
+ */
 export function ResponseDivider({
   userTimestamp,
   assistantCompletedAt,
-  isWorking,
 }: ResponseDividerProps) {
-  const [now, setNow] = React.useState(() => Date.now());
-
-  React.useEffect(() => {
-    if (!isWorking) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [isWorking]);
-
-  const label = isWorking
-    ? "Response · Working…"
-    : assistantCompletedAt !== null
-      ? `Response · Worked for ${formatDuration(assistantCompletedAt - userTimestamp)}`
-      : `Response · Worked for ${formatDuration(now - userTimestamp)}`;
+  const durationMs = assistantCompletedAt - userTimestamp;
+  if (durationMs < MIN_VISIBLE_DURATION_MS) return null;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-6 pt-1 pb-3 select-none">
+    <div
+      data-testid="response-divider"
+      className="mx-auto flex w-full max-w-3xl items-center gap-3 px-6 pt-1 pb-3 select-none"
+    >
       <div className="h-px flex-1 bg-white/[0.06]" />
-      <div
-        className={cn(
-          "text-[11px] font-medium tracking-wide text-white/50",
-          isWorking && "text-white/50",
-        )}
-      >
-        {label}
+      <div className="text-xs font-medium tracking-wide text-white/60">
+        Worked for {formatDuration(durationMs)}
       </div>
       <div className="h-px flex-1 bg-white/[0.06]" />
     </div>

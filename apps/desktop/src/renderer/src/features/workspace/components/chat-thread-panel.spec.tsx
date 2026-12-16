@@ -173,8 +173,8 @@ describe("ChatThreadPanel", () => {
       "items-center",
       "justify-center",
     );
-    expect(emptyState).toHaveTextContent("Start a Thread with Pi");
-    expect(emptyState).toHaveTextContent(/Ask about this Repository/);
+    expect(emptyState).toHaveTextContent("Start a thread with Pi");
+    expect(emptyState).toHaveTextContent(/Ask about this repository/);
     expect(screen.queryByTestId("chat-scroll-anchor")).not.toBeInTheDocument();
   });
 
@@ -204,7 +204,8 @@ describe("ChatThreadPanel", () => {
     expect(screen.getByTestId("chat-error-banner")).toHaveTextContent(
       "Sign-in required",
     );
-    expect(screen.getByTestId("chat-error-banner")).not.toHaveTextContent(
+    // The provider's reason helps tell a blocked key from an expired login.
+    expect(screen.getByTestId("chat-error-detail")).toHaveTextContent(
       "Unauthorized 401",
     );
 
@@ -280,7 +281,7 @@ describe("ChatThreadPanel", () => {
     const messageRow = messageContent.closest(".group");
     const messageBody = messageContent.parentElement?.parentElement;
 
-    expect(transcript).toHaveClass("pb-32");
+    expect(transcript).toHaveClass("pb-6");
     expect(transcript).toHaveClass("min-h-full");
     expect(transcript).not.toHaveClass("pb-48");
     expect(messageRow).toHaveClass("py-2");

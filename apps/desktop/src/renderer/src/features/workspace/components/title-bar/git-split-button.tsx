@@ -123,7 +123,7 @@ export function GitSplitButton({
         title={mainTitle}
         onClick={() => send(currentAction?.prompt ?? "")}
         className={cn(
-          "flex min-w-0 items-center gap-1.5 overflow-hidden px-2 text-[11px] font-medium tracking-wide transition-colors duration-150",
+          "flex min-w-0 items-center gap-1.5 overflow-hidden px-2 text-xs font-medium tracking-wide transition-colors duration-150",
           showGlow
             ? "text-green-400 hover:bg-green-500/10 hover:text-green-300"
             : "text-white/70 hover:bg-white/[0.06] hover:text-white/90",
@@ -134,7 +134,7 @@ export function GitSplitButton({
           "focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20",
         )}
       >
-        <CurrentIcon className="size-3.5 shrink-0" />
+        <CurrentIcon className="size-4 shrink-0" />
         <span className="min-w-0 truncate whitespace-nowrap">
           {currentAction?.label ?? ""}
         </span>
@@ -154,7 +154,7 @@ export function GitSplitButton({
               "focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20",
             )}
           >
-            <CaretDown className="size-3.5" />
+            <CaretDown className="size-4" />
           </button>
         </PopoverTrigger>
         <PopoverContent
@@ -178,7 +178,7 @@ export function GitSplitButton({
                     setMenuOpen(false);
                   }}
                   className={cn(
-                    "flex items-center gap-2 px-2 py-1.5 text-left text-[11px] font-medium tracking-wide transition-colors duration-150",
+                    "flex items-center gap-2 px-2 py-1.5 text-left text-xs font-medium tracking-wide transition-colors duration-150",
                     action.id === selectedAction
                       ? "text-white/90 bg-white/[0.06]"
                       : "text-white/70 hover:bg-white/[0.06] hover:text-white/90",
@@ -186,7 +186,7 @@ export function GitSplitButton({
                     "focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20",
                   )}
                 >
-                  <Icon className="size-3.5" />
+                  <Icon className="size-4" />
                   <span>{action.label}</span>
                 </button>
               );

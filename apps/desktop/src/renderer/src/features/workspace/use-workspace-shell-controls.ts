@@ -2,6 +2,7 @@ import type {
   AppPreferences,
   ProviderSnapshot,
   SettingsSnapshot,
+  ShellAgentMode,
 } from "@pi-desktop/shared";
 import * as React from "react";
 import {
@@ -16,7 +17,7 @@ function getErrorDescription(error: unknown, fallback: string): string {
 
 export interface UseWorkspaceShellControlsOptions {
   agentStatus: string;
-  runtimeMode: string;
+  agentMode: ShellAgentMode;
   providerSnapshots: ProviderSnapshot[];
   settingsSnapshot: SettingsSnapshot;
   appPreferences: AppPreferences;
@@ -34,9 +35,9 @@ export interface UseWorkspaceShellControlsOptions {
 
 export interface WorkspaceShellControlsController {
   displayAgentStatus: string;
-  runtimeModeLabel: string;
+  agentMode: ShellAgentMode;
   currentModelValue: string;
-  visibleProviderSnapshots: ProviderSnapshot[];
+  isSignedOut: boolean;
   favoriteModels: string[];
   leftSidebarWidth: number;
   handleModelSelection: (
@@ -45,12 +46,49 @@ export interface WorkspaceShellControlsController {
   handleToggleFavorite: (modelValue: string) => void;
   handleModelMenuOpenChange: (open: boolean) => void;
   handleLeftSidebarResize: (width: number) => void;
-  handleConnectProvider: () => void;
+  handleConnectProvider: (providerId?: string) => void;
+}
+
+/** Models arrive just after Pi reports ready; wait before calling it empty. */
+const SIGNED_OUT_DELAY_MS = 600;
+
+/**
+ * Whether Pi is running but has no account or API key to answer with. Pi only
+ * lists models it can use, so an empty list means nobody is signed in.
+ */
+function useIsSignedOut({
+  agentMode,
+  agentStatus,
+  hasModels,
+}: {
+  agentMode: ShellAgentMode;
+  agentStatus: string;
+  hasModels: boolean;
+}): boolean {
+  const looksSignedOut =
+    (agentMode === "cli" || agentMode === "sdk") &&
+    agentStatus === "ready" &&
+    !hasModels;
+  const [isSignedOut, setIsSignedOut] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!looksSignedOut) {
+      setIsSignedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setIsSignedOut(true),
+      SIGNED_OUT_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [looksSignedOut]);
+
+  return isSignedOut;
 }
 
 export function useWorkspaceShellControls({
   agentStatus,
-  runtimeMode,
+  agentMode,
   providerSnapshots,
   settingsSnapshot,
   appPreferences,
@@ -64,22 +102,16 @@ export function useWorkspaceShellControls({
     [appPreferences.favoriteModels],
   );
   const leftSidebarWidth = appPreferences.leftSidebarWidth ?? 260;
-  const runtimeModeLabel = `${runtimeMode} mode`;
   const displayAgentStatus = agentStatus;
   const currentModelValue = React.useMemo(
     () => resolveCurrentModelValue(providerSnapshots, settingsSnapshot),
     [providerSnapshots, settingsSnapshot],
   );
-  const visibleProviderSnapshots = React.useMemo(
-    () =>
-      filterVisibleProviderSnapshots({
-        providerSnapshots,
-        settingsSnapshot,
-        favoriteModels,
-        currentModelValue,
-      }),
-    [providerSnapshots, settingsSnapshot, favoriteModels, currentModelValue],
-  );
+  const isSignedOut = useIsSignedOut({
+    agentMode,
+    agentStatus,
+    hasModels: providerSnapshots.some((provider) => provider.models.length > 0),
+  });
 
   const handleModelSelection = React.useCallback(
     async (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -144,15 +176,20 @@ export function useWorkspaceShellControls({
     [updateAppPreferences],
   );
 
-  const handleConnectProvider = React.useCallback(() => {
-    void openOAuthDialog("providers", null);
-  }, [openOAuthDialog]);
+  const handleConnectProvider = React.useCallback(
+    (providerId?: string) => {
+      void (providerId
+        ? openOAuthDialog("login", providerId)
+        : openOAuthDialog("providers", null));
+    },
+    [openOAuthDialog],
+  );
 
   return {
     displayAgentStatus,
-    runtimeModeLabel,
+    agentMode,
     currentModelValue,
-    visibleProviderSnapshots,
+    isSignedOut,
     favoriteModels,
     leftSidebarWidth,
     handleModelSelection,
@@ -161,41 +198,4 @@ export function useWorkspaceShellControls({
     handleLeftSidebarResize,
     handleConnectProvider,
   };
-}
-
-function filterVisibleProviderSnapshots({
-  providerSnapshots,
-  settingsSnapshot,
-  favoriteModels,
-  currentModelValue,
-}: {
-  providerSnapshots: ProviderSnapshot[];
-  settingsSnapshot: SettingsSnapshot;
-  favoriteModels: string[];
-  currentModelValue: string;
-}): ProviderSnapshot[] {
-  const visibleValues = new Set<string>();
-
-  if (currentModelValue) {
-    visibleValues.add(currentModelValue);
-  }
-
-  if (settingsSnapshot.defaultProvider && settingsSnapshot.defaultModel) {
-    visibleValues.add(
-      `${settingsSnapshot.defaultProvider}::${settingsSnapshot.defaultModel}`,
-    );
-  }
-
-  for (const favorite of favoriteModels) {
-    visibleValues.add(favorite);
-  }
-
-  return providerSnapshots
-    .map((provider) => ({
-      ...provider,
-      models: provider.models.filter((model) =>
-        visibleValues.has(`${provider.id}::${model.id}`),
-      ),
-    }))
-    .filter((provider) => provider.models.length > 0);
 }

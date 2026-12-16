@@ -5,6 +5,7 @@ import type {
 import { getActiveRepository } from "@pi-desktop/shared";
 import * as React from "react";
 import { useStore } from "zustand";
+import { getSignInName } from "@/features/sign-in/sign-in-providers";
 import { toast } from "@/lib/toast";
 import type { UiInteractionStore } from "@/stores/ui-interaction-store";
 import { createThreadTitle as createDefaultThreadTitle } from "../../../thread-title-defaults";
@@ -60,7 +61,10 @@ export interface ConfirmRemoveRepositoryInput {
 export interface AppDialogsController {
   oauthDialogState: OAuthDialogState;
   setOAuthDialogOpen: (open: boolean) => void;
-  submitOAuthDialog: (providerId: string) => Promise<void>;
+  submitOAuthDialog: (
+    providerId: string,
+    action?: "login" | "logout",
+  ) => Promise<void>;
   openOAuthDialog: (
     mode: OAuthDialogState["mode"],
     providerId: string | null,
@@ -68,7 +72,8 @@ export interface AppDialogsController {
   oauthPromptDialogState: OAuthPromptDialogState;
   setOAuthPromptDialogOpen: (open: boolean) => void;
   setOAuthPromptInputValue: (value: string) => void;
-  submitOAuthPromptDialog: () => Promise<void>;
+  /** Sends the typed text, or `value` when an option was picked. */
+  submitOAuthPromptDialog: (value?: string) => Promise<void>;
   cancelOAuthPromptDialog: () => Promise<void>;
   openOAuthPromptExternal: () => Promise<void>;
   copyOAuthPromptUserCode: () => Promise<void>;
@@ -187,16 +192,16 @@ export function useAppDialogs({
       try {
         if (mode === "logout") {
           await window.piDesktop.agent.logoutOAuth(providerId);
-          toast.success("Logged out", { description: providerId });
+          toast.success(`Signed out of ${getSignInName(providerId)}`);
         } else {
           await window.piDesktop.agent.loginWithOAuth(providerId);
-          toast.success("Login complete", { description: providerId });
+          toast.success(`Signed in with ${getSignInName(providerId)}`);
         }
 
         await reload();
         setOAuthDialogOpen(false);
       } catch (error) {
-        toast.error(mode === "logout" ? "Logout failed" : "Login failed", {
+        toast.error(mode === "logout" ? "Sign-out failed" : "Sign-in failed", {
           description: getErrorDescription(
             error,
             mode === "logout"
@@ -206,14 +211,17 @@ export function useAppDialogs({
         });
       } finally {
         setIsOAuthBusy(false);
+        // Approving in the browser finishes the sign-in on its own, so a
+        // dialog still asking for a code has nothing left to ask.
+        setOAuthPromptRequest(null);
       }
     },
     [reload, setOAuthDialogOpen],
   );
 
   const submitOAuthDialog = React.useCallback(
-    async (providerId: string) => {
-      await performOAuthAction(oauthDialogMode, providerId);
+    async (providerId: string, action?: "login" | "logout") => {
+      await performOAuthAction(action ?? oauthDialogMode, providerId);
     },
     [oauthDialogMode, performOAuthAction],
   );
@@ -287,9 +295,12 @@ export function useAppDialogs({
     [oauthPromptRequest, respondToOAuthPrompt],
   );
 
-  const submitOAuthPromptDialog = React.useCallback(async () => {
-    await respondToOAuthPrompt(oauthPromptInputValue);
-  }, [oauthPromptInputValue, respondToOAuthPrompt]);
+  const submitOAuthPromptDialog = React.useCallback(
+    async (value?: string) => {
+      await respondToOAuthPrompt(value ?? oauthPromptInputValue);
+    },
+    [oauthPromptInputValue, respondToOAuthPrompt],
+  );
 
   const cancelOAuthPromptDialog = React.useCallback(async () => {
     await respondToOAuthPrompt(null);

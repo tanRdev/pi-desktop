@@ -15,8 +15,8 @@ export function Loader({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 font-medium tracking-wide text-white/50",
-        size === "sm" ? "text-[11px]" : "text-[11px]",
+        "inline-flex items-center gap-2 font-medium tracking-wide text-white/60",
+        size === "sm" ? "text-xs" : "text-xs",
         className,
       )}
       {...props}

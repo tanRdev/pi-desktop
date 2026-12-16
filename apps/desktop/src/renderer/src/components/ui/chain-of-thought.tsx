@@ -16,7 +16,7 @@ export const ChainOfThoughtItem = ({
 }: ChainOfThoughtItemProps) => (
   <div
     className={cn(
-      "text-white/50 text-sm",
+      "text-white/60 text-sm",
       "transition-all duration-150 ease-out",
       className,
     )}
@@ -42,7 +42,7 @@ export const ChainOfThoughtTrigger = ({
 }: ChainOfThoughtTriggerProps) => (
   <CollapsibleTrigger
     className={cn(
-      "group text-white/50 hover:text-white/80 flex cursor-pointer items-center justify-start gap-1 text-left text-sm",
+      "group text-white/60 hover:text-white/80 flex cursor-pointer items-center justify-start gap-1 text-left text-sm",
       "transition-all duration-150 ease-out",
       "hover:translate-x-0.5",
       "active:scale-95",

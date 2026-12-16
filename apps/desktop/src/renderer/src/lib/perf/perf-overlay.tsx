@@ -165,7 +165,7 @@ export function PerfOverlay({
 
   const fpsTone =
     fps === 0
-      ? "text-white/40"
+      ? "text-white/55"
       : fps >= 55
         ? "text-emerald-400"
         : fps >= 30
@@ -180,13 +180,13 @@ export function PerfOverlay({
       className={cn(
         "pointer-events-auto fixed bottom-3 right-3 z-[1000] w-[320px] rounded-lg",
         "bg-[var(--color-bg-secondary)]/95 border border-white/[0.08]",
-        "text-[11px] text-white/80 font-mono shadow-xl backdrop-blur",
+        "text-xs text-white/80 font-mono shadow-xl backdrop-blur",
       )}
     >
       <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
         <div className="flex items-center gap-2">
-          <Pulse className="size-3.5 text-emerald-400" />
-          <span className="text-white/90 font-medium tracking-wide text-[11px]">
+          <Pulse className="size-4 text-emerald-400" />
+          <span className="text-white/90 font-medium tracking-wide text-xs">
             Perf
           </span>
         </div>
@@ -195,15 +195,15 @@ export function PerfOverlay({
           type="button"
           aria-label="Close performance overlay"
           onClick={() => onOpenChange(false)}
-          className="text-white/40 hover:text-white/80 transition-colors"
+          className="text-white/55 hover:text-white/80 transition-colors"
         >
-          <X className="size-3.5" />
+          <X className="size-4" />
         </button>
       </div>
 
       <div className="grid grid-cols-3 gap-2 px-3 py-2 border-b border-white/[0.06]">
         <div className="flex flex-col">
-          <span className="text-white/40 text-[11px] font-medium tracking-wide">
+          <span className="text-white/55 text-xs font-medium tracking-wide">
             FPS
           </span>
           <span className={cn("tabular-nums", fpsTone)} data-testid="perf-fps">
@@ -211,7 +211,7 @@ export function PerfOverlay({
           </span>
         </div>
         <div className="flex flex-col">
-          <span className="text-white/40 text-[11px] font-medium tracking-wide">
+          <span className="text-white/55 text-xs font-medium tracking-wide">
             Heap
           </span>
           <span className="tabular-nums text-white/80" data-testid="perf-heap">
@@ -219,7 +219,7 @@ export function PerfOverlay({
           </span>
         </div>
         <div className="flex flex-col">
-          <span className="text-white/40 text-[11px] font-medium tracking-wide">
+          <span className="text-white/55 text-xs font-medium tracking-wide">
             Samples
           </span>
           <span
@@ -233,11 +233,11 @@ export function PerfOverlay({
 
       <div className="max-h-[260px] overflow-auto px-3 py-2">
         {aggregated.length === 0 ? (
-          <p className="text-white/50 text-[11px] py-2">No timings recorded.</p>
+          <p className="text-white/60 text-xs py-2">No timings recorded.</p>
         ) : (
           <table className="w-full text-left">
             <thead>
-              <tr className="text-white/40 text-[11px] font-medium tracking-wide">
+              <tr className="text-white/55 text-xs font-medium tracking-wide">
                 <th className="font-normal pb-1">name</th>
                 <th className="font-normal pb-1 text-right">n</th>
                 <th className="font-normal pb-1 text-right">avg</th>
@@ -253,13 +253,13 @@ export function PerfOverlay({
                   >
                     {row.name}
                   </td>
-                  <td className="py-0.5 text-right tabular-nums text-white/60">
+                  <td className="py-0.5 text-right tabular-nums text-white/70">
                     {row.count}
                   </td>
                   <td className="py-0.5 text-right tabular-nums">
                     {formatMs(row.avgMs)}
                   </td>
-                  <td className="py-0.5 text-right tabular-nums text-white/60">
+                  <td className="py-0.5 text-right tabular-nums text-white/70">
                     {formatMs(row.maxMs)}
                   </td>
                 </tr>
@@ -270,11 +270,11 @@ export function PerfOverlay({
       </div>
 
       <div className="flex items-center justify-between px-3 py-1.5 border-t border-white/[0.06]">
-        <span className="text-white/50 text-[11px]">Mod+Alt+P to toggle</span>
+        <span className="text-white/60 text-xs">Mod+Alt+P to toggle</span>
         <button
           type="button"
           onClick={() => store.clear()}
-          className="text-white/40 hover:text-white/80 transition-colors text-[11px]"
+          className="text-white/55 hover:text-white/80 transition-colors text-xs"
         >
           clear
         </button>

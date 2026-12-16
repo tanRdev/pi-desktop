@@ -2,6 +2,7 @@
 
 import {
   Brain,
+  CircleNotch,
   Cpu,
   Database,
   FileCode,
@@ -97,7 +98,7 @@ const activityConfig: Record<
   },
   generic: {
     icon: Lightning,
-    color: "text-white/50",
+    color: "text-white/60",
     bgColor: "bg-white/[0.06]",
     label: "Action",
   },
@@ -164,11 +165,11 @@ export function ActivityIndicator({
           config.bgColor,
         )}
       >
-        <Icon className={cn("size-3.5", config.color)} weight="fill" />
+        <Icon className={cn("size-4", config.color)} weight="fill" />
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-[11px] font-normal text-white/70">
+        <span className="truncate text-xs font-normal text-white/70">
           {label}
         </span>
 
@@ -176,7 +177,7 @@ export function ActivityIndicator({
           <span
             className={cn(
               "flex h-4 min-w-[16px] items-center justify-center px-1",
-              "text-[11px] font-normal tabular-nums",
+              "text-xs font-normal tabular-nums",
               config.bgColor,
               config.color,
             )}
@@ -188,13 +189,11 @@ export function ActivityIndicator({
 
       <div className="flex items-center gap-2">
         {details && (
-          <span className="truncate text-[11px] text-white/40">{details}</span>
+          <span className="truncate text-xs text-white/55">{details}</span>
         )}
 
         {duration && (
-          <span className="text-[11px] tabular-nums text-white/50">
-            {duration}
-          </span>
+          <span className="text-xs tabular-nums text-white/60">{duration}</span>
         )}
 
         <div
@@ -225,7 +224,7 @@ export function ActivityGroup({
     <div className={cn("space-y-2", className)} {...props}>
       {title && (
         <div className="flex items-center gap-2 px-1">
-          <span className="text-[11px] font-medium tracking-wide text-white/50">
+          <span className="text-xs font-medium tracking-wide text-white/60">
             {title}
           </span>
           <div className="h-px flex-1 bg-white/[0.06]" />
@@ -254,54 +253,27 @@ export function StreamingIndicator({
   className,
   ...props
 }: StreamingIndicatorProps) {
-  return (
-    <div className={cn("flex w-full flex-col gap-2", className)} {...props}>
-      {/* Activities */}
-      {activities && activities.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {activities.map((activity) => (
-            <ActivityIndicator
-              key={activity.id}
-              type={activity.type}
-              label={activity.label}
-              status="running"
-              details={activity.details}
-            />
-          ))}
-        </div>
-      )}
+  const running = activities?.map((activity) => activity.label).join(", ");
 
-      {/* Responding indicator */}
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-md border border-white/[0.06]",
-          "bg-white/[0.02] px-4 py-3",
-        )}
-      >
-        <div className="relative">
-          <div className="size-2 bg-[var(--color-accent)]/60" />
-          <div className="absolute inset-0 size-2 animate-ping bg-[var(--color-accent)]/30" />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[11px] font-normal text-white/70">
-            {message}
-          </span>
-          <div className="flex items-center gap-1">
-            <span className="text-[11px] text-white/40">Generating</span>
-            <span className="flex gap-0.5">
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="size-1 bg-white/30"
-                  style={{
-                    animation: `shimmer-bounce 1.4s ease-in-out ${i * 0.15}s infinite`,
-                  }}
-                />
-              ))}
-            </span>
-          </div>
-        </div>
-      </div>
+  return (
+    <div
+      className={cn(
+        "flex w-full items-center gap-2.5 px-6 py-1 text-sm text-white/75",
+        className,
+      )}
+      {...props}
+    >
+      <CircleNotch
+        aria-hidden="true"
+        weight="bold"
+        className="size-4 shrink-0 animate-spin text-[var(--color-accent)] motion-reduce:animate-none"
+      />
+      <span>{message}</span>
+      {running ? (
+        <span className="min-w-0 truncate font-mono text-xs text-white/60">
+          {running}
+        </span>
+      ) : null}
     </div>
   );
 }

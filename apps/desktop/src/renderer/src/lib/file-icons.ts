@@ -50,7 +50,7 @@ export interface FileIcon {
   colorClassName: string;
 }
 
-const DEFAULT_COLOR = "text-white/50";
+const DEFAULT_COLOR = "text-white/60";
 
 const ICON_DEFAULT: FileIcon = { Icon: File, colorClassName: DEFAULT_COLOR };
 
@@ -61,8 +61,8 @@ const ICON_DEFAULT: FileIcon = { Icon: File, colorClassName: DEFAULT_COLOR };
 const FILENAME_OVERRIDES: Record<string, FileIcon> = {
   dockerfile: { Icon: Gear, colorClassName: "text-sky-400/60" },
   makefile: { Icon: Gear, colorClassName: "text-orange-400/60" },
-  license: { Icon: Scales, colorClassName: "text-white/60" },
-  "license.md": { Icon: Scales, colorClassName: "text-white/60" },
+  license: { Icon: Scales, colorClassName: "text-white/70" },
+  "license.md": { Icon: Scales, colorClassName: "text-white/70" },
   readme: { Icon: BookOpen, colorClassName: "text-white/70" },
   "readme.md": { Icon: BookOpen, colorClassName: "text-white/70" },
   ".env": { Icon: Lock, colorClassName: "text-yellow-400/60" },
@@ -72,7 +72,7 @@ const FILENAME_OVERRIDES: Record<string, FileIcon> = {
   ".env.test": { Icon: Lock, colorClassName: "text-yellow-400/60" },
   ".gitignore": { Icon: GitBranch, colorClassName: "text-orange-400/60" },
   ".gitattributes": { Icon: GitBranch, colorClassName: "text-orange-400/60" },
-  ".editorconfig": { Icon: Gear, colorClassName: "text-white/50" },
+  ".editorconfig": { Icon: Gear, colorClassName: "text-white/60" },
   ".prettierrc": { Icon: Gear, colorClassName: "text-pink-400/60" },
   ".prettierrc.json": { Icon: Gear, colorClassName: "text-pink-400/60" },
   ".prettierrc.js": { Icon: Gear, colorClassName: "text-pink-400/60" },
@@ -119,8 +119,8 @@ const EXTENSION_MAP: Record<string, FileIcon> = {
   ".mjs": { Icon: FileJs, colorClassName: "text-yellow-400/70" },
   ".cjs": { Icon: FileJs, colorClassName: "text-yellow-400/70" },
 
-  ".md": { Icon: FileMd, colorClassName: "text-white/60" },
-  ".mdx": { Icon: FileMd, colorClassName: "text-white/60" },
+  ".md": { Icon: FileMd, colorClassName: "text-white/70" },
+  ".mdx": { Icon: FileMd, colorClassName: "text-white/70" },
 
   ".html": { Icon: FileHtml, colorClassName: "text-orange-400/70" },
   ".htm": { Icon: FileHtml, colorClassName: "text-orange-400/70" },
@@ -137,10 +137,10 @@ const EXTENSION_MAP: Record<string, FileIcon> = {
 
   ".lock": { Icon: FileLock, colorClassName: "text-amber-400/60" },
 
-  ".zip": { Icon: FileZip, colorClassName: "text-white/50" },
-  ".tar": { Icon: FileZip, colorClassName: "text-white/50" },
-  ".gz": { Icon: FileZip, colorClassName: "text-white/50" },
-  ".tgz": { Icon: FileZip, colorClassName: "text-white/50" },
+  ".zip": { Icon: FileZip, colorClassName: "text-white/60" },
+  ".tar": { Icon: FileZip, colorClassName: "text-white/60" },
+  ".gz": { Icon: FileZip, colorClassName: "text-white/60" },
+  ".tgz": { Icon: FileZip, colorClassName: "text-white/60" },
 
   ".pdf": { Icon: FilePdf, colorClassName: "text-red-400/70" },
 
@@ -161,7 +161,7 @@ const EXTENSION_MAP: Record<string, FileIcon> = {
   ".yaml": { Icon: FileCode, colorClassName: "text-pink-400/60" },
 
   ".toml": { Icon: FileCode, colorClassName: "text-orange-300/60" },
-  ".ini": { Icon: FileCode, colorClassName: "text-white/50" },
+  ".ini": { Icon: FileCode, colorClassName: "text-white/60" },
 
   // Generic code languages without dedicated Phosphor glyphs.
   ".go": { Icon: FileCode, colorClassName: "text-cyan-400/60" },

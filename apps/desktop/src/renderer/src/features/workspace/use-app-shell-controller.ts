@@ -112,7 +112,7 @@ export function useAppShellController(): AppShellController {
   } = appDialogs;
   const workspaceShellControls = useWorkspaceShellControls({
     agentStatus: agent.status,
-    runtimeMode: shell.runtime?.agentMode ?? "unknown",
+    agentMode: shell.runtime?.agentMode ?? "unknown",
     providerSnapshots,
     settingsSnapshot,
     appPreferences,
@@ -123,7 +123,7 @@ export function useAppShellController(): AppShellController {
   });
   const {
     displayAgentStatus,
-    runtimeModeLabel,
+    agentMode,
     currentModelValue,
     favoriteModels,
     leftSidebarWidth,
@@ -311,8 +311,9 @@ export function useAppShellController(): AppShellController {
       autocompleteSuggestions,
       autocompleteSelectedIndex,
       displayAgentStatus,
-      runtimeModeLabel,
-      providerSnapshots: workspaceShellControls.visibleProviderSnapshots,
+      agentMode,
+      providerSnapshots,
+      isSignedOut: workspaceShellControls.isSignedOut,
       currentModelValue,
       contextUsage,
       isSwitchingModel,
@@ -397,8 +398,9 @@ export function useAppShellController(): AppShellController {
       autocompleteSuggestions,
       autocompleteSelectedIndex,
       displayAgentStatus,
-      runtimeModeLabel,
-      workspaceShellControls.visibleProviderSnapshots,
+      agentMode,
+      providerSnapshots,
+      workspaceShellControls.isSignedOut,
       currentModelValue,
       contextUsage,
       isSwitchingModel,

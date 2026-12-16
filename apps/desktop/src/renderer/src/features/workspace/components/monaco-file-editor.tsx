@@ -47,8 +47,8 @@ function initializeMonacoOnce() {
     inherit: true,
     rules: [],
     colors: {
-      "editor.background": "#0b0d10",
-      "editorLineNumber.foreground": "#46505c",
+      "editor.background": "#1C1C1F",
+      "editorLineNumber.foreground": "#6B6B75",
       "editorLineNumber.activeForeground": "#c7d0da",
       "editorCursor.foreground": "#f5f7fa",
       "editor.selectionBackground": "#ffffff14",

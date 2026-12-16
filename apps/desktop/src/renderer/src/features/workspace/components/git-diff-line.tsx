@@ -49,9 +49,9 @@ export function DiffLine({
 }: DiffLineProps) {
   if (line.type === "hunk_header") {
     return (
-      <div className="flex font-mono text-[11px] leading-[18px] text-blue-400 select-none">
-        <span className="w-9 shrink-0 select-none text-right text-white/50 pr-2 border-r border-white/[0.06]" />
-        <span className="w-9 shrink-0 select-none text-right text-white/50 pr-2 border-r border-white/[0.06]" />
+      <div className="flex font-mono text-xs leading-[18px] text-blue-400 select-none">
+        <span className="w-9 shrink-0 select-none text-right text-white/60 pr-2 border-r border-white/[0.06]" />
+        <span className="w-9 shrink-0 select-none text-right text-white/60 pr-2 border-r border-white/[0.06]" />
         <span className="w-4 shrink-0 select-none text-center" />
         <span className="truncate pl-1 text-blue-400">{line.content}</span>
       </div>
@@ -65,7 +65,7 @@ export function DiffLine({
     ? "text-emerald-400"
     : isRemove
       ? "text-red-400"
-      : "text-white/50";
+      : "text-white/60";
   const prefix = isAdd ? "+" : isRemove ? "-" : " ";
   const lineNumber = isRemove
     ? line.oldLineNumber
@@ -87,7 +87,7 @@ export function DiffLine({
   return (
     <div
       className={cn(
-        "flex font-mono text-[11px] leading-[18px]",
+        "flex font-mono text-xs leading-[18px]",
         bgClass,
         selectable && "cursor-pointer hover:bg-white/[0.06]",
         selected && "bg-sky-500/20 ring-1 ring-inset ring-sky-400/50",
@@ -109,10 +109,10 @@ export function DiffLine({
           }
         : {})}
     >
-      <span className="w-9 shrink-0 select-none text-right text-white/50 pr-2 border-r border-white/[0.06]">
+      <span className="w-9 shrink-0 select-none text-right text-white/60 pr-2 border-r border-white/[0.06]">
         {isRemove ? lineNumber : emptyLineNum}
       </span>
-      <span className="w-9 shrink-0 select-none text-right text-white/50 pr-2 border-r border-white/[0.06]">
+      <span className="w-9 shrink-0 select-none text-right text-white/60 pr-2 border-r border-white/[0.06]">
         {isAdd ? lineNumber : emptyLineNum}
       </span>
       <span className={cn("w-4 shrink-0 select-none text-center", textClass)}>

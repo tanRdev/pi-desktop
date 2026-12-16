@@ -5,7 +5,7 @@ import { MediaPreview } from "./media-preview";
 
 vi.mock("@/components/ui/phosphor-icons", () => ({
   get ICON_SIZE_SM() {
-    return "size-3.5";
+    return "size-4";
   },
   X: ({ className }: { className?: string }) => (
     <svg data-testid="icon-x" className={className} />

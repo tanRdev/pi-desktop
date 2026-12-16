@@ -106,7 +106,7 @@ export function FileTreeContextMenu({
   }, [onClose]);
 
   const itemClass =
-    "flex items-center gap-2 w-full px-3 py-1.5 text-[11px] text-white/60 hover:text-white/80 hover:bg-white/[0.06] transition-colors duration-75";
+    "flex items-center gap-2 w-full px-3 py-1.5 text-sm text-white/70 hover:text-white/80 hover:bg-white/[0.06] transition-colors duration-75";
 
   async function handleCopyPath() {
     const ok = await copyToClipboard(filePath);
@@ -160,7 +160,7 @@ export function FileTreeContextMenu({
             onClose();
           }}
         >
-          <PushPin className="w-3.5 h-3.5" weight="light" />
+          <PushPin className="w-4 h-4" weight="light" />
           <span>Pin to Recent</span>
         </button>
       )}
@@ -174,7 +174,7 @@ export function FileTreeContextMenu({
             onClose();
           }}
         >
-          <PushPinSlash className="w-3.5 h-3.5" weight="light" />
+          <PushPinSlash className="w-4 h-4" weight="light" />
           <span>Unpin from Recent</span>
         </button>
       )}
@@ -187,7 +187,7 @@ export function FileTreeContextMenu({
           onClose();
         }}
       >
-        <PencilSimple className="w-3.5 h-3.5" weight="light" />
+        <PencilSimple className="w-4 h-4" weight="light" />
         <span>Rename</span>
       </button>
       <button
@@ -199,7 +199,7 @@ export function FileTreeContextMenu({
           onClose();
         }}
       >
-        <ArrowRight className="w-3.5 h-3.5" weight="light" />
+        <ArrowRight className="w-4 h-4" weight="light" />
         <span>Move to...</span>
       </button>
       <div className="my-1 border-t border-white/[0.06]" />
@@ -209,7 +209,7 @@ export function FileTreeContextMenu({
         className={itemClass}
         onClick={handleCopyPath}
       >
-        <Copy className="w-3.5 h-3.5" weight="light" />
+        <Copy className="w-4 h-4" weight="light" />
         <span>Copy path</span>
       </button>
       <button
@@ -218,7 +218,7 @@ export function FileTreeContextMenu({
         className={itemClass}
         onClick={handleCopyRelativePath}
       >
-        <Copy className="w-3.5 h-3.5" weight="light" />
+        <Copy className="w-4 h-4" weight="light" />
         <span>Copy relative path</span>
       </button>
       <button
@@ -227,7 +227,7 @@ export function FileTreeContextMenu({
         className={itemClass}
         onClick={handleReveal}
       >
-        <Export className="w-3.5 h-3.5" weight="light" />
+        <Export className="w-4 h-4" weight="light" />
         <span>Reveal in Finder</span>
       </button>
       <div className="my-1 border-t border-white/[0.06]" />
@@ -237,7 +237,7 @@ export function FileTreeContextMenu({
         className={cn(itemClass, "text-red-400/70 hover:text-red-400")}
         onClick={handleDeleteWithConfirm}
       >
-        <Trash className="w-3.5 h-3.5" weight="light" />
+        <Trash className="w-4 h-4" weight="light" />
         <span>Delete</span>
       </button>
     </div>,

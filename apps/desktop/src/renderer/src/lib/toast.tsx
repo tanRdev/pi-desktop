@@ -38,9 +38,9 @@ function show(message: string, type: ToastType, options: ToastOptions = {}) {
         style={{ backgroundColor: iconColor }}
       />
       <div className="flex flex-col gap-0.5">
-        <span className="text-[16px] leading-none">{message}</span>
+        <span className="text-lg leading-none">{message}</span>
         {description && (
-          <span className="text-[14px] text-white/50 leading-none">
+          <span className="text-base text-white/60 leading-none">
             {description}
           </span>
         )}

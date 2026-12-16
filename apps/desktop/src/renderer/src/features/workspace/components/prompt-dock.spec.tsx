@@ -255,20 +255,57 @@ describe("PromptDock", () => {
     expect(favoriteToggle.parentElement).not.toBe(favoriteRow);
   });
 
-  it("does not add a second selected-state icon to the current model row", async () => {
+  it("marks the current model", async () => {
     const user = userEvent.setup();
 
     renderPromptDock();
 
     await user.click(screen.getByTestId("model-selector-trigger"));
 
-    const selectedModelButton = screen.getByTestId(
-      "model-option-google-gemini-2.5-pro",
-    );
-    const selectedModelRow = selectedModelButton.parentElement;
+    expect(
+      screen.getByTestId("model-option-google-gemini-2.5-pro"),
+    ).toHaveAttribute("aria-current", "true");
+    expect(
+      screen.getByTestId("model-option-anthropic-claude-sonnet-4-20250514"),
+    ).not.toHaveAttribute("aria-current");
+  });
 
-    expect(selectedModelRow).not.toBeNull();
-    expect(selectedModelRow?.querySelectorAll("svg")).toHaveLength(1);
+  it("finds a model by typing and picks it with the keyboard", async () => {
+    const user = userEvent.setup();
+    const selectedValues: string[] = [];
+    renderPromptDock({
+      onModelSelection: (event) => {
+        selectedValues.push(event.target.value);
+      },
+    });
+
+    await user.click(screen.getByTestId("model-selector-trigger"));
+    await user.type(screen.getByLabelText("Search models"), "anthropic sonnet");
+    expect(
+      screen.queryByTestId("model-option-google-gemini-2.5-pro"),
+    ).not.toBeInTheDocument();
+    await user.keyboard("{Enter}");
+
+    expect(selectedValues).toEqual(["anthropic::claude-sonnet-4-20250514"]);
+  });
+
+  it("offers sign-in instead of models and sending when signed out", async () => {
+    const user = userEvent.setup();
+    const onConnectProvider = vi.fn();
+    const onSend = vi.fn();
+    renderPromptDock({
+      isSignedOut: true,
+      providerSnapshots: [],
+      draft: "Hello",
+      onConnectProvider,
+      onSend,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.click(screen.getByTestId("chat-send"));
+
+    expect(onConnectProvider).toHaveBeenCalledTimes(2);
+    expect(onSend).not.toHaveBeenCalled();
   });
 
   it("does not show Favorites header when no models are favorited", async () => {
@@ -281,7 +318,7 @@ describe("PromptDock", () => {
     expect(screen.queryByText("Favorites")).not.toBeInTheDocument();
   });
 
-  it("renders the prompt context counter using tokens and context window", () => {
+  it("works out the percentage when Pi reports only tokens", () => {
     renderPromptDock({
       currentModelValue: "anthropic::claude-sonnet-4-20250514",
       contextUsage: {
@@ -291,9 +328,9 @@ describe("PromptDock", () => {
       },
     });
 
-    const counter = screen.getByTestId("prompt-context-counter");
-    expect(counter).toHaveTextContent("52.4K / 200K");
-    expect(screen.queryByTestId("prompt-char-counter")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Context window usage 26%" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps showing the total context window when used tokens are unknown", () => {

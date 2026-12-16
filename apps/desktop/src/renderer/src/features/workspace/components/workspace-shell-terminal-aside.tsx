@@ -21,16 +21,16 @@ function WorkspaceShellTerminalAsideImpl({
       )}
     >
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-white/[0.06] px-3">
-        <span className="text-[11px] font-medium tracking-wide text-white/40">
+        <span className="text-xs font-medium tracking-wide text-white/55">
           Terminal
         </span>
         <button
           type="button"
           onClick={onToggleTerminal}
-          className="flex size-6 items-center justify-center text-white/50 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/70"
+          className="flex size-6 items-center justify-center text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white/70"
           aria-label="Close terminal"
         >
-          <X className="size-3.5" />
+          <X className="size-4" />
         </button>
       </div>
       <div className="min-h-0 flex-1">

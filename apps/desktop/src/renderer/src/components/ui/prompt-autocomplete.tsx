@@ -40,13 +40,13 @@ function renderIcon(suggestion: SlashSuggestion | MentionSuggestion) {
   if (isMentionSuggestion(suggestion)) {
     switch (suggestion.kind) {
       case "file":
-        return <File className="size-5 shrink-0 text-white/50" />;
+        return <File className="size-5 shrink-0 text-white/60" />;
       case "terminal":
         return <Terminal className="size-5 shrink-0 text-amber-400" />;
       case "thread":
-        return <MessageSquare className="size-5 shrink-0 text-white/50" />;
+        return <MessageSquare className="size-5 shrink-0 text-white/60" />;
       default:
-        return <AtSign className="size-5 shrink-0 text-white/50" />;
+        return <AtSign className="size-5 shrink-0 text-white/60" />;
     }
   }
 
@@ -58,9 +58,9 @@ function renderIcon(suggestion: SlashSuggestion | MentionSuggestion) {
     case "prompt":
       return <MessageSquare className="size-4 shrink-0 text-sky-400/70" />;
     case "model":
-      return <Terminal className="size-4 shrink-0 text-white/50" />;
+      return <Terminal className="size-4 shrink-0 text-white/60" />;
     default:
-      return <Terminal className="size-4 shrink-0 text-white/50" />;
+      return <Terminal className="size-4 shrink-0 text-white/60" />;
   }
 }
 
@@ -167,7 +167,7 @@ export function PromptAutocomplete({
       )}
     >
       {suggestions.length === 0 ? (
-        <div className="p-2 text-sm text-white/40">No suggestions</div>
+        <div className="p-2 text-sm text-white/55">No suggestions</div>
       ) : (
         <div className="space-y-0.5">
           {groups.map((group) => {
@@ -176,7 +176,7 @@ export function PromptAutocomplete({
             return (
               <div key={group.kind}>
                 {/* Section header */}
-                <div className="px-3 pb-1 pt-2 text-[11px] font-medium tracking-wide text-white/50 select-none">
+                <div className="px-3 pb-1 pt-2 text-xs font-medium tracking-wide text-white/60 select-none">
                   {label}
                 </div>
 
@@ -223,11 +223,11 @@ export function PromptAutocomplete({
                               {suggestion.name}
                             </div>
                             {isMention ? (
-                              <div className="truncate text-xs text-white/40">
+                              <div className="truncate text-sm text-white/55">
                                 {suggestion.context ?? suggestion.kind}
                               </div>
                             ) : (
-                              <div className="truncate text-xs text-white/40">
+                              <div className="truncate text-sm text-white/55">
                                 {suggestion.slash}
                               </div>
                             )}

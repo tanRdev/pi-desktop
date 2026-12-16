@@ -41,7 +41,6 @@ export function SendButton({
             size="sm"
             disabled={submitDisabled}
             onClick={onSteer}
-            className="h-6 px-2 text-[11px]"
           >
             Steer
           </Button>
@@ -53,11 +52,13 @@ export function SendButton({
           <Button
             type="button"
             data-testid="chat-stop"
-            variant="destructive"
+            aria-label="Stop"
+            variant="secondary"
             size="icon-sm"
             onClick={onStop}
+            className="size-8 rounded-full bg-white/90 text-black hover:bg-white"
           >
-            <Square className="size-2.5" weight="fill" />
+            <Square className="size-3.5" weight="fill" />
           </Button>
         </PromptInputAction>
       ) : null}
@@ -68,12 +69,14 @@ export function SendButton({
         <Button
           type="button"
           data-testid="chat-send"
+          aria-label={isPromptExecuting ? "Queue follow-up" : "Send"}
           variant="default"
           size="icon-sm"
           disabled={submitDisabled}
           onClick={onSubmit}
+          className="size-8 rounded-full"
         >
-          <ArrowUp className="size-3" weight="bold" />
+          <ArrowUp className="size-4" weight="bold" />
         </Button>
       </PromptInputAction>
     </>

@@ -57,14 +57,12 @@ describe("AppDialogs", () => {
 
     render(<AppDialogs {...props} />);
 
+    expect(screen.getByRole("heading", { name: "New worktree" })).toBeTruthy();
     expect(
-      screen.getByRole("heading", { name: "Create Worktree" }),
+      screen.getByText(/A separate copy of this repository/i),
     ).toBeTruthy();
     expect(
-      screen.getByText(/Create a git Worktree from the active Repository/i),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Create Worktree" }),
+      screen.getByRole("button", { name: "Create worktree" }),
     ).toBeTruthy();
 
     fireEvent.keyDown(screen.getByTestId("worktree-branch-input"), {
@@ -89,23 +87,21 @@ describe("AppDialogs", () => {
     );
   });
 
-  it("shows logout-specific row actions and disables disconnected providers", () => {
+  it("offers sign-in or sign-out per account", () => {
     const props = createProps({
       oauthDialogState: {
         open: true,
-        mode: "logout",
+        mode: "providers",
         providers: [
-          {
-            id: "anthropic",
-            name: "Anthropic (Claude Pro/Max)",
-            usesCallbackServer: false,
-            isAuthenticated: true,
-          },
           {
             id: "github-copilot",
             name: "GitHub Copilot",
-            usesCallbackServer: false,
             isAuthenticated: false,
+          },
+          {
+            id: "anthropic",
+            name: "Anthropic (Claude Pro/Max)",
+            isAuthenticated: true,
           },
         ],
         requestedProviderId: null,
@@ -115,47 +111,81 @@ describe("AppDialogs", () => {
 
     render(<AppDialogs {...props} />);
 
-    expect(
-      screen.getByRole("button", {
-        name: /anthropic \(claude pro\/max\).*sign out/i,
-      }),
-    ).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out of Claude" }));
+    expect(props.submitOAuthDialog).toHaveBeenLastCalledWith(
+      "anthropic",
+      "logout",
+    );
 
-    expect(
-      screen.getByRole("button", {
-        name: /github copilot.*not connected/i,
-      }),
-    ).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sign in with GitHub Copilot" }),
+    );
+    expect(props.submitOAuthDialog).toHaveBeenLastCalledWith(
+      "github-copilot",
+      "login",
+    );
   });
 
-  it("renders device-code OAuth prompt details and submit/cancel actions", () => {
+  function renderPrompt(
+    request: Partial<
+      NonNullable<AppDialogsProps["oauthPromptDialogState"]["request"]>
+    >,
+  ) {
     const props = createProps({
       oauthPromptDialogState: {
         open: true,
         request: {
           requestId: "req-1",
-          providerId: "github",
-          message: "Enter the code shown in your browser.",
-          verificationUri: "https://example.com/verify",
-          userCode: "ABCD-EFGH",
+          providerId: "github-copilot",
+          message: "Finish signing in.",
+          ...request,
         },
         inputValue: "pasted",
         isSubmitting: false,
       },
     });
-
     render(<AppDialogs {...props} />);
+    return props;
+  }
 
-    expect(screen.getByTestId("oauth-prompt-dialog")).toBeTruthy();
-    expect(screen.getByText("Complete sign-in")).toBeTruthy();
+  it("shows the code to enter, then copies it and opens the page in one click", async () => {
+    const props = renderPrompt({
+      verificationUri: "https://example.com/verify",
+      userCode: "ABCD-EFGH",
+    });
+
     expect(screen.getByTestId("oauth-prompt-user-code").textContent).toBe(
       "ABCD-EFGH",
     );
+    // The provider reports back by itself, so there is nothing to paste.
+    expect(screen.queryByTestId("oauth-prompt-input")).toBeNull();
 
-    fireEvent.click(screen.getByTestId("oauth-prompt-submit"));
-    expect(props.submitOAuthPromptDialog).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId("oauth-prompt-open-url"));
+    await vi.waitFor(() =>
+      expect(props.openOAuthPromptExternal).toHaveBeenCalledTimes(1),
+    );
+    expect(props.copyOAuthPromptUserCode).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByTestId("oauth-prompt-cancel"));
     expect(props.cancelOAuthPromptDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it("submits a pasted code", () => {
+    const props = renderPrompt({ authUrl: "https://example.com/start" });
+
+    fireEvent.click(screen.getByTestId("oauth-prompt-submit"));
+    expect(props.submitOAuthPromptDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers choices as buttons", () => {
+    const props = renderPrompt({
+      options: [
+        { id: "browser", label: "Browser login" },
+        { id: "device", label: "Device code" },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Device code" }));
+    expect(props.submitOAuthPromptDialog).toHaveBeenCalledWith("device");
   });
 });

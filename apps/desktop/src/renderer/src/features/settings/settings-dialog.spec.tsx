@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
+
+import type { PiDiscoveryResult, ShellAgentMode } from "@pi-desktop/shared";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/lib/theme";
 import {
   installMockPiDesktop,
   uninstallMockPiDesktop,
 } from "../../../../test/mock-pi-desktop";
-import { SettingsDialog } from "./settings-dialog";
+import { type SectionId, SettingsDialog } from "./settings-dialog";
 import {
   __resetUiSettingsStoreForTests,
   DEFAULT_UI_SETTINGS,
@@ -50,21 +53,53 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderDialog() {
-  return render(
+function Harness({ initialSection }: { initialSection: SectionId }) {
+  const [section, setSection] = useState<SectionId>(initialSection);
+  return (
     <ThemeProvider>
-      <SettingsDialog open onOpenChange={() => {}} />
-    </ThemeProvider>,
+      <SettingsDialog
+        open
+        onOpenChange={() => {}}
+        activeSection={section}
+        onSectionChange={setSection}
+      />
+    </ThemeProvider>
   );
 }
 
+function renderDialog(initialSection: SectionId = "appearance") {
+  return render(<Harness initialSection={initialSection} />);
+}
+
+function mockPi(
+  discovery: Partial<PiDiscoveryResult>,
+  agentMode: ShellAgentMode = "cli",
+) {
+  installMockPiDesktop({
+    shell: {
+      getSnapshot: vi.fn(async () => ({ runtime: { agentMode } })),
+    },
+    agent: {
+      getDiscovery: vi.fn(async () => ({
+        isInstalled: true,
+        skills: [],
+        commands: [],
+        ...discovery,
+      })),
+      getOAuthProviders: vi.fn(async () => [
+        { id: "anthropic", name: "Anthropic", isAuthenticated: true },
+        { id: "github", name: "GitHub Copilot", isAuthenticated: false },
+      ]),
+    },
+  } as unknown as Parameters<typeof installMockPiDesktop>[0]);
+}
+
 describe("SettingsDialog", () => {
-  it("renders the appearance tab by default", () => {
+  it("renders the section it is given", () => {
     renderDialog();
 
     const panel = screen.getByTestId("settings-panel");
     expect(panel).toHaveAttribute("data-active-section", "appearance");
-    expect(screen.getByLabelText("Theme")).toBeInTheDocument();
     expect(screen.getByLabelText("Font size")).toBeInTheDocument();
   });
 
@@ -153,12 +188,9 @@ describe("SettingsDialog", () => {
     expect(
       screen.getByRole("button", { name: /Reset preferences/i }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Reveal in Finder/i }),
-    ).toBeInTheDocument();
   });
 
-  it("shows notifications and agent stub sections", async () => {
+  it("shows notification controls", async () => {
     const user = userEvent.setup();
     renderDialog();
 
@@ -167,15 +199,43 @@ describe("SettingsDialog", () => {
       screen.getByRole("switch", { name: "Desktop notifications" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Sound" })).toBeInTheDocument();
+  });
 
-    await user.click(screen.getByTestId("settings-tab-agent"));
-    expect(screen.getByText(/Mock when/i)).toBeInTheDocument();
-    expect(screen.getByText("/model")).toBeInTheDocument();
+  it("shows the installed Pi version and signed-in accounts", async () => {
+    mockPi({ version: "1.10.0", cliPath: "/opt/homebrew/bin/pi" });
+    renderDialog("agent");
+
+    expect(await screen.findByText("1.10.0")).toBeInTheDocument();
+    expect(screen.getByTestId("pi-agent-mode")).toHaveTextContent("Pi CLI");
+    expect(screen.getByText("/opt/homebrew/bin/pi")).toBeInTheDocument();
+    expect(screen.getByText("Signed in to Claude.")).toBeInTheDocument();
+    expect(screen.queryByTestId("pi-install-command")).toBeNull();
+  });
+
+  it("suggests an update when the installed Pi is older than tested", async () => {
+    mockPi({ version: "0.82.1" });
+    renderDialog("agent");
+
+    expect(await screen.findByTestId("pi-install-command")).toHaveTextContent(
+      /tested with Pi/,
+    );
+  });
+
+  it("explains how to install Pi while the mock agent is running", async () => {
+    mockPi({ isInstalled: false }, "mock");
+    renderDialog("agent");
+
+    expect(await screen.findByText("Not installed")).toBeInTheDocument();
+    expect(screen.getByTestId("pi-agent-mode")).toHaveTextContent("Mock agent");
+    expect(screen.getByTestId("pi-install-command")).toHaveTextContent(
+      "npm install -g",
+    );
   });
 
   it("initial defaults match the shared default snapshot", () => {
     renderDialog();
-    const select = screen.getByLabelText("Theme");
-    expect(select).toHaveValue(DEFAULT_UI_SETTINGS.theme);
+    expect(screen.getByLabelText("Font size")).toHaveValue(
+      DEFAULT_UI_SETTINGS.fontSize,
+    );
   });
 });

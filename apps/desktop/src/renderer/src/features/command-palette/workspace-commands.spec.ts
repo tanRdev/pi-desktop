@@ -19,8 +19,6 @@ afterEach(() => {
 describe("workspace-commands", () => {
   const expectedIds = [
     "workspace-open-folder",
-    "workspace-new-window",
-    "workspace-toggle-fullscreen",
     "workspace-zoom-in",
     "workspace-zoom-out",
     "workspace-reset-zoom",
@@ -128,7 +126,7 @@ describe("workspace-commands", () => {
   });
 
   describe("open-folder", () => {
-    it("falls back to pi:command dispatch when dialog.openDirectory is not available", () => {
+    it("asks the workspace shell to add a repository", () => {
       const listener = vi.fn();
       window.addEventListener("pi:command", listener);
       const dispose = installWorkspaceCommands();
@@ -148,75 +146,9 @@ describe("workspace-commands", () => {
         window.removeEventListener("pi:command", listener);
       }
     });
-
-    it("calls dialog.openDirectory when available", () => {
-      const openDirectory = vi.fn().mockResolvedValue(undefined);
-      Object.defineProperty(window, "piDesktop", {
-        value: {
-          dialog: { openDirectory },
-        },
-        writable: true,
-        configurable: true,
-      });
-      const dispose = installWorkspaceCommands();
-      try {
-        const cmd = commandRegistry.get("workspace-open-folder");
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        });
-        expect(openDirectory).toHaveBeenCalledTimes(1);
-      } finally {
-        dispose();
-        (window as unknown as Record<string, unknown>).piDesktop = undefined;
-      }
-    });
   });
 
-  describe("stub commands", () => {
-    it("new-window dispatches pi:command with commandId", () => {
-      const listener = vi.fn();
-      window.addEventListener("pi:command", listener);
-      const dispose = installWorkspaceCommands();
-      try {
-        const cmd = commandRegistry.get("workspace-new-window");
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        });
-        expect(listener).toHaveBeenCalledTimes(1);
-        const call = listener.mock.calls[0];
-        const event = call?.[0];
-        expect(event?.detail.commandId).toBe("new-window");
-      } finally {
-        dispose();
-        window.removeEventListener("pi:command", listener);
-      }
-    });
-
-    it("toggle-fullscreen dispatches pi:command with commandId", () => {
-      const listener = vi.fn();
-      window.addEventListener("pi:command", listener);
-      const dispose = installWorkspaceCommands();
-      try {
-        const cmd = commandRegistry.get("workspace-toggle-fullscreen");
-        cmd?.run({
-          modifier: false,
-          close: () => undefined,
-          keepOpen: () => undefined,
-        });
-        expect(listener).toHaveBeenCalledTimes(1);
-        const call = listener.mock.calls[0];
-        const event = call?.[0];
-        expect(event?.detail.commandId).toBe("toggle-fullscreen");
-      } finally {
-        dispose();
-        window.removeEventListener("pi:command", listener);
-      }
-    });
-
+  describe("toggle-sidebar", () => {
     it("toggle-sidebar dispatches pi:command with toggle-sidebar", () => {
       const listener = vi.fn();
       window.addEventListener("pi:command", listener);

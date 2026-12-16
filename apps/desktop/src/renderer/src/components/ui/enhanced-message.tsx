@@ -4,7 +4,6 @@ import { cn } from "@pi-desktop/ui";
 import * as React from "react";
 import type { ActivityIndicatorProps } from "./activity-indicator";
 import { ActivityGroup, ActivityIndicator } from "./activity-indicator";
-import { FeedbackBar } from "./feedback-bar";
 import { Markdown } from "./markdown";
 import { SystemMessage } from "./system-message";
 import { StreamingPlaceholder, ThinkingBlock } from "./thinking-indicator";
@@ -48,33 +47,10 @@ export interface EnhancedMessageProps {
   toolPart?: ToolPart;
   /** Error message */
   error?: string;
-  /** Callback when copy is clicked */
-  onCopy?: () => void;
   /** Additional className */
   className?: string;
   /** Animation index for stagger effect */
   animationIndex?: number;
-  /** Message timestamp (unix ms). When provided, rendered beneath content. */
-  timestamp?: number;
-  /** User message timestamp for duration calculation */
-  userTimestamp?: number;
-}
-
-function formatDuration(ms: number): string {
-  const seconds = Math.max(0, ms / 1000);
-  if (seconds < 60) {
-    return `${seconds.toFixed(1)}s`;
-  }
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.floor(seconds % 60);
-  return `${minutes}m ${remainingSeconds}s`;
-}
-
-function formatTimestamp(timestamp: number): string {
-  const d = new Date(timestamp);
-  const hours = String(d.getHours()).padStart(2, "0");
-  const mins = String(d.getMinutes()).padStart(2, "0");
-  return `${hours}:${mins}`;
 }
 
 // ============================================
@@ -91,11 +67,8 @@ export function EnhancedMessage({
   thinking,
   toolPart,
   error,
-  onCopy,
   className,
   animationIndex = 0,
-  timestamp,
-  userTimestamp,
 }: EnhancedMessageProps) {
   const isUser = messageRole === "user";
   const isAssistant = messageRole === "assistant";
@@ -148,15 +121,8 @@ export function EnhancedMessage({
 
         {/* User messages */}
         {isUser && (
-          <div className="w-full space-y-1">
-            <div className="max-w-none text-sm leading-6 text-white/70 text-right">
-              <SlashCommandHighlighter text={content || " "} />
-            </div>
-            {timestamp !== undefined && (
-              <div className="text-right font-mono text-[11px] text-white/50">
-                {formatTimestamp(timestamp)}
-              </div>
-            )}
+          <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-sky-400/[0.16] px-4 py-2.5 text-left text-base leading-relaxed text-white/95">
+            <SlashCommandHighlighter text={content || " "} />
           </div>
         )}
 
@@ -196,31 +162,15 @@ export function EnhancedMessage({
               {isStreaming && !content ? (
                 <StreamingPlaceholder />
               ) : isMarkdown ? (
-                <Markdown className="max-w-none leading-6 [&_blockquote]:my-3 [&_li]:my-0.5 [&_ol]:my-2 [&_p]:my-2 [&_pre]:my-3 [&_ul]:my-2">
+                <Markdown className="max-w-none leading-relaxed [&_blockquote]:my-3 [&_li]:my-0.5 [&_ol]:my-2 [&_p]:my-2 [&_pre]:my-3 [&_ul]:my-2">
                   {content}
                 </Markdown>
               ) : (
-                <div className="max-w-none text-sm leading-6 text-white/70 whitespace-pre-wrap">
+                <div className="max-w-none text-base leading-relaxed text-white/85 whitespace-pre-wrap">
                   {content}
                 </div>
               )}
             </div>
-
-            {/* Feedback bar & Metadata */}
-            {status === "complete" && (
-              <div className="flex items-center gap-2 pt-0.5">
-                <FeedbackBar
-                  onCopy={onCopy}
-                  duration={
-                    timestamp && userTimestamp
-                      ? `${formatDuration(timestamp - userTimestamp)} · ${formatTimestamp(timestamp)}`
-                      : timestamp
-                        ? formatTimestamp(timestamp)
-                        : undefined
-                  }
-                />
-              </div>
-            )}
           </div>
         )}
       </div>
@@ -296,11 +246,9 @@ export function StreamingIndicator({
           <div className="absolute inset-0 size-2 animate-ping bg-[var(--color-accent)]/30" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[11px] font-normal text-white/70">
-            {message}
-          </span>
+          <span className="text-xs font-normal text-white/70">{message}</span>
           <div className="flex items-center gap-1">
-            <span className="text-[11px] text-white/40">Generating</span>
+            <span className="text-xs text-white/55">Generating</span>
             <span className="flex gap-0.5">
               {[0, 1, 2].map((i) => (
                 <span

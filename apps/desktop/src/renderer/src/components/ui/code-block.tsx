@@ -4,7 +4,6 @@ import { Check, Copy } from "@phosphor-icons/react";
 import { cn } from "@pi-desktop/ui";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { codeToHtml } from "shiki";
 
 // Skip highlighting for files larger than this (50KB)
 const MAX_HIGHLIGHT_SIZE = 50 * 1024;
@@ -320,8 +319,8 @@ function CopyButton({ code }: { code: string }) {
       onClick={handleCopy}
       aria-label={copied ? "Copied" : "Copy code"}
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-medium tracking-wide",
-        "text-white/50 hover:text-white/90",
+        "inline-flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-medium tracking-wide",
+        "text-white/60 hover:text-white/90",
         "bg-white/[0.06] hover:bg-white/[0.08]",
         "border border-white/[0.06]",
         "transition-all duration-[var(--duration-fast)] ease-out",
@@ -346,8 +345,8 @@ function LanguageLabel({ language }: { language: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm px-2 py-1 text-[11px] font-medium tracking-wide",
-        "text-white/40 bg-white/[0.02]",
+        "inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium tracking-wide",
+        "text-white/55 bg-white/[0.02]",
         "border border-white/[0.06]",
       )}
     >
@@ -405,6 +404,8 @@ function CodeBlockCode({
     setIsHighlighting(true);
 
     try {
+      // Loaded on first use: most sessions start without any code to highlight.
+      const { codeToHtml } = await import("shiki");
       const html = await codeToHtml(code, {
         lang: language,
         theme,
@@ -446,7 +447,7 @@ function CodeBlockCode({
   }, [code, runHighlight]);
 
   const classNames = cn(
-    "relative w-full overflow-x-auto overflow-y-hidden border border-white/[0.04] bg-[#111111] font-mono text-[11px] leading-relaxed",
+    "relative w-full overflow-x-auto overflow-y-hidden border border-white/[0.04] bg-[var(--color-bg-code)] font-mono text-xs leading-relaxed",
     className,
   );
 
@@ -475,7 +476,7 @@ function CodeBlockCode({
       <div className="flex">
         <div
           aria-hidden="true"
-          className="select-none pr-3 text-right text-white/50"
+          className="select-none pr-3 text-right text-white/60"
           data-testid="code-block-line-numbers"
         >
           {Array.from({ length: Math.max(lineCount, 1) }, (_, index) => (
@@ -494,7 +495,7 @@ function CodeBlockCode({
         {header}
         <div
           className={cn(
-            "sticky top-0 z-10 border-b border-white/[0.04] bg-white/[0.02] px-4 py-2 text-xs text-white/45 backdrop-blur",
+            "sticky top-0 z-10 border-b border-white/[0.04] bg-white/[0.02] px-4 py-2 text-xs text-white/55 backdrop-blur",
             "transition-all duration-[var(--duration-fast)] ease-out",
           )}
         >
@@ -518,7 +519,7 @@ function CodeBlockCode({
       {isHighlighting && (
         <div
           className={cn(
-            "sticky top-0 z-10 border-b border-white/[0.04] bg-white/[0.02] px-4 py-2 text-xs text-white/45 backdrop-blur",
+            "sticky top-0 z-10 border-b border-white/[0.04] bg-white/[0.02] px-4 py-2 text-xs text-white/55 backdrop-blur",
             "transition-all duration-[var(--duration-fast)] ease-out",
           )}
         >

@@ -138,10 +138,7 @@ export function ChatThreadPanel({
   }, [messages, onTargetMessageNavigated, targetMessageId]);
 
   const streamingIndicator = isStreaming ? (
-    <output
-      className="mx-auto flex w-full max-w-3xl px-6 py-2"
-      aria-live="polite"
-    >
+    <output className="mx-auto flex w-full max-w-3xl pb-2" aria-live="polite">
       <StreamingIndicator
         message="Pi is responding"
         activities={streamingActivities}
@@ -178,13 +175,13 @@ export function ChatThreadPanel({
 
       {/* Streaming indicator pinned above prompt dock, outside scroll area */}
       {streamingIndicator && (
-        <div className="shrink-0 border-t border-white/[0.04] bg-[var(--shell-main-bg)]">
+        <div className="shrink-0 bg-[var(--shell-main-bg)] px-4">
           {streamingIndicator}
         </div>
       )}
 
       {showScrollButton && (
-        <div className="pointer-events-none absolute bottom-28 right-6 z-10">
+        <div className="pointer-events-none absolute bottom-4 right-6 z-10">
           <ScrollButton
             className="pointer-events-auto"
             count={queuedMessageCount}

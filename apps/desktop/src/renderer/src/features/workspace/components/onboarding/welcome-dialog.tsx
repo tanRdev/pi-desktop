@@ -5,12 +5,10 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
   CheckCircle,
-  FolderOpen,
   ICON_SIZE_MD,
   ICON_SIZE_XL,
   Keyboard,
@@ -23,6 +21,7 @@ import {
   formatShortcut,
   globalShortcutRegistry,
 } from "@/lib/keyboard";
+import { ChooseWorkspaceStep } from "./choose-workspace-step";
 
 const ONBOARDING_KEY = "pi-desktop:has-onboarded";
 const TOTAL_STEPS = 4;
@@ -70,12 +69,12 @@ function WelcomeStep() {
         <Pi className={ICON_SIZE_XL} />
       </div>
       <div className="flex flex-col items-center gap-2 text-center">
-        <h2 className="text-sm font-normal text-white/90">
+        <h2 className="text-lg font-semibold text-white">
           Welcome to Pi Desktop
         </h2>
-        <p className="max-w-[320px] text-xs leading-relaxed text-white/40">
-          Your AI-powered development environment. Code, chat, and ship faster
-          with an intelligent assistant right beside your workspace.
+        <p className="max-w-[320px] text-base leading-relaxed text-white/65">
+          Ask Pi about your code, let it make changes, and review them, all in
+          one window.
         </p>
       </div>
     </div>
@@ -101,15 +100,15 @@ function ShortcutsStep() {
 
   return (
     <div className="flex flex-col items-center gap-4 px-6 py-6">
-      <Keyboard className={cn(ICON_SIZE_XL, "text-white/60")} />
-      <h2 className="text-sm font-normal text-white/90">Keyboard shortcuts</h2>
+      <Keyboard className={cn(ICON_SIZE_XL, "text-white/70")} />
+      <h2 className="text-lg font-semibold text-white">Keyboard shortcuts</h2>
       {groups.length === 0 ? (
-        <p className="text-xs text-white/40">No shortcuts registered yet.</p>
+        <p className="text-sm text-white/55">No shortcuts registered yet.</p>
       ) : (
         <div className="w-full max-h-[200px] overflow-y-auto space-y-3">
           {groups.map(([groupName, items]) => (
             <section key={groupName} className="space-y-1">
-              <h3 className="text-[11px] font-medium tracking-wide text-white/50">
+              <h3 className="text-xs font-medium tracking-wide text-white/60">
                 {groupName}
               </h3>
               <ul className="space-y-0.5">
@@ -118,7 +117,7 @@ function ShortcutsStep() {
                     key={entry.id}
                     className="flex items-center justify-between gap-3 py-0.5"
                   >
-                    <span className="text-xs text-white/60">
+                    <span className="text-sm text-white/70">
                       {entry.description}
                     </span>
                     <span className="flex gap-1">
@@ -129,7 +128,7 @@ function ShortcutsStep() {
                             "px-1.5 py-0.5 rounded-sm",
                             "border border-white/[0.08]",
                             "bg-white/[0.06]",
-                            "text-[11px] font-mono text-white/50",
+                            "text-xs font-mono text-white/60",
                           )}
                         >
                           {formatShortcut(p, platform)}
@@ -147,103 +146,17 @@ function ShortcutsStep() {
   );
 }
 
-function normalizeSelectedPaths(selection: unknown): string[] {
-  if (typeof selection === "string") {
-    return selection ? [selection] : [];
-  }
-
-  if (!Array.isArray(selection)) {
-    return [];
-  }
-
-  return selection.filter(
-    (entry): entry is string => typeof entry === "string" && entry.length > 0,
-  );
-}
-
-function ChooseWorkspaceStep({
-  onWorkspaceSelected,
-}: {
-  onWorkspaceSelected: () => void;
-}) {
-  const [busy, setBusy] = React.useState(false);
-
-  const handleOpen = React.useCallback(async () => {
-    setBusy(true);
-    try {
-      let selectedPaths: string[] = [];
-
-      if (
-        typeof window !== "undefined" &&
-        window.piDesktop?.dialog &&
-        typeof (window.piDesktop.dialog as Record<string, unknown>)
-          .openDirectory === "function"
-      ) {
-        const openDirectoryFn = (
-          window.piDesktop.dialog as Record<string, unknown> & {
-            openDirectory?: () => Promise<unknown>;
-          }
-        ).openDirectory;
-        selectedPaths = normalizeSelectedPaths(await openDirectoryFn?.());
-      } else if (typeof window !== "undefined" && window.piDesktop?.dialog) {
-        selectedPaths = normalizeSelectedPaths(
-          await window.piDesktop.dialog.showOpenDialog({
-            properties: ["openDirectory"],
-            title: "Choose your first workspace",
-          }),
-        );
-      }
-
-      const selectedPath = selectedPaths[0];
-      if (!selectedPath) {
-        return;
-      }
-
-      await window.piDesktop.repositories.add(selectedPath);
-      onWorkspaceSelected();
-    } finally {
-      setBusy(false);
-    }
-  }, [onWorkspaceSelected]);
-
-  return (
-    <div className="flex flex-col items-center gap-5 px-6 py-8">
-      <FolderOpen className={cn(ICON_SIZE_XL, "text-white/60")} />
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h2 className="text-sm font-normal text-white/90">
-          Choose your first workspace
-        </h2>
-        <p className="max-w-[320px] text-xs leading-relaxed text-white/40">
-          Open a folder to start working. Pi Desktop will watch your project and
-          provide AI assistance as you code.
-        </p>
-      </div>
-      <Button
-        type="button"
-        variant="secondary"
-        size="default"
-        disabled={busy}
-        onClick={handleOpen}
-        data-testid="onboarding-open-folder"
-      >
-        <FolderOpen className={ICON_SIZE_MD} />
-        Open Folder
-      </Button>
-    </div>
-  );
-}
-
 function AllSetStep() {
   return (
     <div className="flex flex-col items-center gap-5 px-6 py-8">
-      <CheckCircle className={cn(ICON_SIZE_XL, "text-white/60")} />
+      <CheckCircle className={cn(ICON_SIZE_XL, "text-white/70")} />
       <div className="flex flex-col items-center gap-2 text-center">
-        <h2 className="text-sm font-normal text-white/90">
+        <h2 className="text-lg font-semibold text-white">
           You&apos;re all set!
         </h2>
-        <p className="max-w-[320px] text-xs leading-relaxed text-white/40">
-          Pi Desktop is ready. Start a conversation, open a file, or explore the
-          sidebar to jump in.
+        <p className="max-w-[320px] text-base leading-relaxed text-white/65">
+          Start a thread and ask Pi anything about your code. If Pi needs an
+          account, you can sign in right above the message box.
         </p>
       </div>
     </div>
@@ -283,7 +196,10 @@ export function WelcomeDialog({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent) => {
-      if (event.key === "Enter") {
+      // Enter on a focused button presses that button, not "Next".
+      const isOnButton =
+        event.target instanceof Element && event.target.closest("button");
+      if (event.key === "Enter" && !isOnButton) {
         event.preventDefault();
         if (step < TOTAL_STEPS - 1) {
           next();
@@ -317,12 +233,10 @@ export function WelcomeDialog({
         className="sm:max-w-[480px] w-[min(480px,calc(100vw-2rem))]"
         onKeyDown={handleKeyDown}
       >
-        <DialogHeader>
-          <DialogTitle className="sr-only">Welcome to Pi Desktop</DialogTitle>
-          <DialogDescription className="sr-only">
-            Onboarding wizard for first-time users.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogTitle className="sr-only">Welcome to Pi Desktop</DialogTitle>
+        <DialogDescription className="sr-only">
+          Onboarding wizard for first-time users.
+        </DialogDescription>
 
         <div data-step={step}>
           {step === 0 && <WelcomeStep />}
@@ -333,7 +247,7 @@ export function WelcomeDialog({
 
         <StepIndicators current={step} total={TOTAL_STEPS} />
 
-        <DialogFooter className="flex-row items-center justify-between">
+        <DialogFooter className="flex-row items-center justify-between sm:justify-between">
           <div className="flex gap-2">
             {step > 0 && (
               <Button
@@ -364,6 +278,7 @@ export function WelcomeDialog({
                 type="button"
                 variant="default"
                 size="default"
+                autoFocus
                 onClick={complete}
                 data-testid="onboarding-get-started"
               >
@@ -375,6 +290,7 @@ export function WelcomeDialog({
                 type="button"
                 variant="default"
                 size="default"
+                autoFocus
                 onClick={next}
                 data-testid="onboarding-next"
               >

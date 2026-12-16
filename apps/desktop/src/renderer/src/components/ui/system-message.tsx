@@ -10,7 +10,7 @@ const toneMap: Record<
 > = {
   info: {
     icon: Info,
-    className: "border-white/[0.05] bg-white/[0.02] text-white/50",
+    className: "border-white/[0.05] bg-white/[0.02] text-white/60",
   },
   success: {
     icon: Sparkle,
@@ -54,11 +54,11 @@ export function SystemMessage({
       <Icon className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0 space-y-1 select-none">
         {title ? (
-          <div className="text-xs font-medium tracking-wide text-white/50">
+          <div className="text-xs font-medium tracking-wide text-white/60">
             {title}
           </div>
         ) : null}
-        <div className="text-sm leading-normal text-white/60">{children}</div>
+        <div className="text-sm leading-normal text-white/70">{children}</div>
       </div>
     </div>
   );
