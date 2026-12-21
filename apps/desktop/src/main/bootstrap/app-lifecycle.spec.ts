@@ -13,7 +13,11 @@ describe("registerDesktopAppLifecycle", () => {
     const closeCurrentTransport = vi.fn();
     const destroyAllAsync = vi.fn(async () => undefined);
     const terminateAll = vi.fn(async () => undefined);
-    const flushPersistentState = vi.fn(async () => undefined);
+    const failure = new Error("Disk full");
+    const logShutdownError = vi.fn();
+    const flushPersistentState = vi.fn(async () => {
+      throw failure;
+    });
     const exit = vi.fn();
     const quit = vi.fn();
     const initAutoUpdater = vi.fn();
@@ -54,7 +58,7 @@ describe("registerDesktopAppLifecycle", () => {
       shouldQuitWhenAllWindowsClosed: vi.fn(() => true),
       env: {},
       platform: "darwin",
-      logShutdownError: vi.fn(),
+      logShutdownError,
     });
 
     expect(initAutoUpdater).toHaveBeenCalledWith({
@@ -86,6 +90,7 @@ describe("registerDesktopAppLifecycle", () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
+    expect(logShutdownError).toHaveBeenCalledWith(failure);
     expect(exit).toHaveBeenCalledWith(0);
     expect(quit).not.toHaveBeenCalled();
   });

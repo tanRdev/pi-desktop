@@ -7,6 +7,7 @@ import type { WindowLayoutState, WorkspaceWindow } from "@pi-desktop/shared";
 import { getActiveWorktree } from "@pi-desktop/shared";
 import type { ShellModelState } from "@pi-desktop/shell-model";
 import { useSyncExternalStore } from "react";
+import { readWorkspaceWithBackup } from "../features/session-recovery/session-recovery";
 import {
   type AppShellStoreState,
   getAppShellStore,
@@ -37,8 +38,7 @@ let cachedStoreAdapter: WindowStoreAdapter | null = null;
 function getWorkspaceSessionStore(): WorkspaceSessionStore {
   if (workspaceSessionStoreInstance === null) {
     workspaceSessionStoreInstance = createWorkspaceSessionStore({
-      getWorkspaceSession: (worktreeId) =>
-        window.piDesktop.state.getWorkspaceSession(worktreeId),
+      getWorkspaceSession: readWorkspaceWithBackup,
       saveWorkspaceSession: (session) =>
         window.piDesktop.state.saveWorkspaceSession(session),
     });

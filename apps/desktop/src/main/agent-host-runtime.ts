@@ -4,7 +4,7 @@ import {
   createAgentRuntime,
 } from "@pi-desktop/agent-host";
 import type { AgentSnapshot } from "@pi-desktop/shared";
-import { buildEnhancedPath, resolvePiPath } from "./resolve-pi-path";
+import { buildEnhancedPath } from "./resolve-pi-path";
 
 type AgentRuntimeEnvironment = Partial<
   Record<
@@ -35,7 +35,6 @@ type UnavailableAgentHost = {
 
 function resolveAgentRuntimeMode(
   environment: AgentRuntimeEnvironment,
-  resolvePi: () => string | null = resolvePiPath,
 ): AgentRuntimeMode {
   if (
     environment.PI_DESKTOP_AGENT_MODE === "mock" ||
@@ -49,9 +48,7 @@ function resolveAgentRuntimeMode(
     return "mock";
   }
 
-  // Prefer the real Pi CLI when it's on PATH; otherwise mock so chat works
-  // out of the box without requiring a separate `pi` install.
-  return resolvePi() ? "cli" : "mock";
+  return "cli";
 }
 
 export function resolveAgentRuntimeOptions(
@@ -107,7 +104,6 @@ export function resolveAgentRuntimeLaunchOptions(
       PI_DESKTOP_AGENT_MODE: runtimeOptions.mode,
       PI_DESKTOP_AGENT_CWD: runtimeOptions.cwd,
       PI_DESKTOP_AGENT_DIR: runtimeOptions.agentDir,
-      PI_CLI_PATH: resolvePiPath() ?? undefined,
       PATH: buildEnhancedPath(),
     },
   };

@@ -15,6 +15,7 @@ import { AppHosts } from "./app-shell/app-hosts";
 import { RootErrorBoundary } from "./components/error-boundary";
 import { UpdateBanner } from "./components/ui/update-banner";
 import { getWorkspaceSessionStore } from "./hooks/use-window-store";
+import { toPersistedWorkspaceSession } from "./stores/workspace-session-store-persistence";
 
 const EMPTY_FILES: readonly { filePath: string; content: string }[] = [];
 
@@ -50,7 +51,7 @@ function useSnapshotApi() {
           sessionStore.getState();
         if (!activeWorktreeId) return null;
         const session = sessionsByWorktreeId[activeWorktreeId];
-        return session ?? null;
+        return session ? toPersistedWorkspaceSession(session) : null;
       },
     });
     return createSnapshotApi({
@@ -84,7 +85,7 @@ export default function App() {
         sessionStore.getState();
       if (!activeWorktreeId) return null;
       const session = sessionsByWorktreeId[activeWorktreeId];
-      return session ?? null;
+      return session ? toPersistedWorkspaceSession(session) : null;
     },
   });
 

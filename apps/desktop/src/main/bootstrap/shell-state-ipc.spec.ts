@@ -287,9 +287,12 @@ describe("createShellStateIpcDependencies", () => {
         threadId: null,
       }),
     );
-    expect(workspaceSessionCatalog.replaceAll).toHaveBeenCalledWith([
-      expect.objectContaining({ worktreeId: "/repos/alpha/worktrees/feature" }),
-    ]);
+    expect(workspaceSessionCatalog.replaceAll).not.toHaveBeenCalled();
+    selectionState.replace.mockClear();
+    const delayed = shellState.getShellSnapshot();
+    currentContext.thread.id = "selected-during-inspection";
+    await delayed;
+    expect(selectionState.replace).not.toHaveBeenCalled();
 
     expect(shellState.getWorkspaceRootPath()).toBe(
       "/repos/alpha/worktrees/feature",

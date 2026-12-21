@@ -73,6 +73,16 @@ export async function createMainWindowWithDependencies({
   });
   const window = new dependencies.BrowserWindow(windowOptions);
   dependencies.hardenMainWindow(window);
+  let lastRecovery = 0;
+  window.webContents.on("render-process-gone", (_, { reason }) => {
+    if (reason !== "crashed" && reason !== "oom" && reason !== "abnormal-exit")
+      return;
+    // One automatic reload per minute prevents a repeated crash loop.
+    const now = Date.now();
+    if (window.isDestroyed() || now - lastRecovery < 60_000) return;
+    lastRecovery = now;
+    window.reload();
+  });
 
   if (dependencies.shouldShowMainWindow(env)) {
     const showWindow = () => {

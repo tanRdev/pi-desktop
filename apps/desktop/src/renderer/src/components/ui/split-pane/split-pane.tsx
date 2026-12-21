@@ -59,15 +59,14 @@ function SplitPane({
   className,
 }: SplitPaneProps) {
   const clampedDefault = clamp(defaultSize, minSize, maxSize);
-  const persisted = loadPersistedSize(persistenceKey);
-  const [size, setSize] = useState(
-    persisted != null ? clamp(persisted, minSize, maxSize) : clampedDefault,
-  );
+  const [size, setSize] = useState(() => {
+    const persisted = loadPersistedSize(persistenceKey);
+    if (persisted === COLLAPSED_SIZE) return COLLAPSED_SIZE;
+    return clamp(persisted ?? defaultSize, minSize, maxSize);
+  });
   const [isResizing, setIsResizing] = useState(false);
   const [isDividerHovered, setIsDividerHovered] = useState(false);
-  const [_isCollapsed, setIsCollapsed] = useState(false);
-  const isCollapsedRef = useRef(false);
-  const sizeBeforeCollapse = useRef<number>(size);
+  const sizeBeforeCollapse = useRef(size || clampedDefault);
   const containerRef = useRef<HTMLDivElement>(null);
   const isVertical = orientation === "vertical";
 
@@ -109,15 +108,11 @@ function SplitPane({
   }, []);
 
   const handleDoubleClick = useCallback(() => {
-    if (isCollapsedRef.current) {
-      updateSize(sizeBeforeCollapse.current, true);
-      isCollapsedRef.current = false;
-      setIsCollapsed(false);
+    if (size === COLLAPSED_SIZE) {
+      updateSize(sizeBeforeCollapse.current);
     } else {
       sizeBeforeCollapse.current = size;
       updateSize(COLLAPSED_SIZE, true);
-      isCollapsedRef.current = true;
-      setIsCollapsed(true);
     }
   }, [size, updateSize]);
 
@@ -134,35 +129,15 @@ function SplitPane({
       }
       if (delta !== 0) {
         e.preventDefault();
-        const next = isCollapsedRef.current
-          ? sizeBeforeCollapse.current + delta
-          : size + delta;
-        if (isCollapsedRef.current) {
-          isCollapsedRef.current = false;
-          setIsCollapsed(false);
-        }
-        updateSize(next, isCollapsedRef.current);
+        updateSize((size || sizeBeforeCollapse.current) + delta);
       }
     },
     [isVertical, size, updateSize],
   );
 
   useEffect(() => {
-    const clamped = clamp(size, minSize, maxSize);
-    if (clamped !== size) {
-      setSize(clamped);
-    }
+    if (size !== COLLAPSED_SIZE) setSize(clamp(size, minSize, maxSize));
   }, [minSize, maxSize, size]);
-
-  useEffect(() => {
-    if (size <= 0 && !isCollapsedRef.current) {
-      isCollapsedRef.current = true;
-      setIsCollapsed(true);
-    } else if (size > 0 && isCollapsedRef.current) {
-      isCollapsedRef.current = false;
-      setIsCollapsed(false);
-    }
-  }, [size]);
 
   const dividerAccent =
     isResizing || isDividerHovered
@@ -238,7 +213,7 @@ function SplitPane({
         role="separator"
         aria-orientation={orientation}
         aria-valuenow={Math.round(size)}
-        aria-valuemin={minSize}
+        aria-valuemin={size === COLLAPSED_SIZE ? 0 : minSize}
         aria-valuemax={maxSize}
         tabIndex={0}
         onPointerDown={handlePointerDown}

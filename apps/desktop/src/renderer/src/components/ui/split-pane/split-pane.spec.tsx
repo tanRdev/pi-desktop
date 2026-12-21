@@ -1,11 +1,5 @@
 // @vitest-environment jsdom
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SplitPane } from "./split-pane";
 import {
@@ -138,20 +132,23 @@ describe("SplitPane", () => {
       expect(onResize).toHaveBeenCalledWith(0);
     });
 
-    it.skip("expands primary pane on second double-click", async () => {
+    it("expands primary pane on second double-click", () => {
       const onResize = vi.fn();
       renderSplitPane({ onResize, defaultSize: 50 });
       const divider = screen.getByRole("separator");
       fireEvent.doubleClick(divider);
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
+      expect(divider.getAttribute("aria-valuenow")).toBe("0");
       fireEvent.doubleClick(divider);
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-      expect(onResize).toHaveBeenCalledWith(0);
       expect(onResize).toHaveBeenLastCalledWith(50);
+    });
+
+    it("restores a collapsed pane and lets the keyboard reopen it", () => {
+      localStorage.setItem("collapsed", "0");
+      renderSplitPane({ persistenceKey: "collapsed", defaultSize: 40 });
+      const divider = screen.getByRole("separator");
+      expect(divider.getAttribute("aria-valuenow")).toBe("0");
+      fireEvent.keyDown(divider, { key: "ArrowRight" });
+      expect(divider.getAttribute("aria-valuenow")).toBe("41");
     });
   });
 

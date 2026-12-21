@@ -120,14 +120,15 @@ describe("PiCliRpcAgentRuntime", () => {
     const runtime = new PiCliRpcAgentRuntime({
       cwd: "/tmp/pi-desktop-workspace",
       agentDir: "/tmp/pi-desktop-agent",
+      env: {},
       spawnProcess,
     });
 
     await runtime.bootstrap();
 
     expect(spawnProcess).toHaveBeenCalledWith(
-      "pi",
-      ["--mode", "rpc", "--continue"],
+      process.execPath,
+      [expect.stringMatching(/rpc-entry\.js$/), "--continue"],
       expect.objectContaining({
         cwd: "/tmp/pi-desktop-workspace",
         env: expect.objectContaining({

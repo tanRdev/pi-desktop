@@ -24,7 +24,7 @@ describe("resolveInitialWorkspaceTarget", () => {
     });
 
     expect(result.preferredWorkspacePath).toBe("/tmp/repo-a/worktrees/feature");
-    expect(result.fallbackWorkspacePath).toBeNull();
+    expect(result.fallbackWorkspacePath).toBe("/tmp/repo-a");
   });
 
   it("falls back to repository root when lastSelectedWorktreeId is null", () => {

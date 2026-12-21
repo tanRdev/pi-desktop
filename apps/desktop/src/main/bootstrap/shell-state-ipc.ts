@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type {
   AgentSnapshot,
   RepositoryPreferences,
@@ -132,13 +133,14 @@ export function createShellStateIpcDependencies(
 
   async function getShellSnapshot(): Promise<ShellSnapshot> {
     const currentContext = deps.getCurrentContext();
-    const agentSnapshot = await getAgentSnapshot(deps.getCurrentHost());
     const selection = getSelection(currentContext, deps.selectionState);
+    const agentSnapshot = await getAgentSnapshot(deps.getCurrentHost());
+    const workspaceSessions = deps.workspaceSessionCatalog.list();
     const catalog = await buildShellCatalog({
       repositories: deps.repositoryCatalog.list(),
       selection,
       repositoryPreferences: deps.repositoryPreferencesCatalog.list(),
-      workspaceSessions: deps.workspaceSessionCatalog.list(),
+      workspaceSessions,
       inspectRepository: (rootPath) => deps.gitService.inspectAsync(rootPath),
       listThreadsByWorktree: (worktreeId) =>
         deps.threadCatalog.listByWorktree(worktreeId),
@@ -146,10 +148,24 @@ export function createShellStateIpcDependencies(
       selectedAgentSnapshot: agentSnapshot,
     });
 
-    deps.selectionState.replace(catalog.selection);
-    deps.workspaceSessionCatalog.replaceAll(
-      catalog.reconciledWorkspaceSessions ?? [],
-    );
+    // Git inspection can finish after a thread switch or a workspace save.
+    // Never write an older selection or layout over newer user input.
+    if (
+      !isDeepStrictEqual(selection, catalog.selection) &&
+      isDeepStrictEqual(
+        selection,
+        getSelection(deps.getCurrentContext(), deps.selectionState),
+      )
+    ) {
+      deps.selectionState.replace(catalog.selection);
+    }
+    const reconciled = catalog.reconciledWorkspaceSessions ?? [];
+    if (
+      !isDeepStrictEqual(workspaceSessions, reconciled) &&
+      isDeepStrictEqual(workspaceSessions, deps.workspaceSessionCatalog.list())
+    ) {
+      deps.workspaceSessionCatalog.replaceAll(reconciled);
+    }
 
     return createShellSnapshot({
       appName: deps.appName,

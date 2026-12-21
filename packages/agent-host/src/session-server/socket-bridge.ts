@@ -18,6 +18,7 @@ export interface SocketAgentHostRuntime extends CommandHandlerRuntime {
 export interface StartAgentHostSocketServerOptions {
   socketPath: string;
   runtime: SocketAgentHostRuntime;
+  idle?: { afterMs: number; shutdown(): void };
 }
 
 export interface AgentHostSocketServer {
@@ -148,6 +149,7 @@ function writeError(
 export async function startAgentHostSocketServer({
   socketPath,
   runtime,
+  idle,
 }: StartAgentHostSocketServerOptions): Promise<AgentHostSocketServer> {
   fs.mkdirSync(path.dirname(socketPath), { recursive: true });
   if (fs.existsSync(socketPath)) {
@@ -155,8 +157,33 @@ export async function startAgentHostSocketServer({
   }
 
   const sockets = new Set<net.Socket>();
+  let timer: NodeJS.Timeout | undefined;
+  let closing = false;
+  let pending = 0;
+  let connected = false;
+  function scheduleIdleCheck() {
+    if (!idle || closing || sockets.size || timer) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (sockets.size || closing) return;
+      const status = runtime.getSnapshot().status;
+      if (
+        pending ||
+        status === "streaming" ||
+        (connected && status === "starting")
+      ) {
+        scheduleIdleCheck();
+        return;
+      }
+      idle.shutdown();
+    }, idle.afterMs);
+    timer.unref();
+  }
   const handleCommand = createAgentHostCommandHandler(runtime);
   const server = net.createServer((socket) => {
+    clearTimeout(timer);
+    timer = undefined;
+    connected = true;
     sockets.add(socket);
     socket.setEncoding("utf8");
     // Partial frames accumulate as chunks (joined only once a newline
@@ -217,7 +244,11 @@ export async function startAgentHostSocketServer({
 
         const request = parsed.request;
 
+        pending++;
         void handleCommand(request)
+          .finally(() => {
+            pending--;
+          })
           .then((envelope) => {
             writeEnvelope(socket, envelope);
           })
@@ -235,6 +266,7 @@ export async function startAgentHostSocketServer({
 
     const cleanup = () => {
       sockets.delete(socket);
+      scheduleIdleCheck();
     };
 
     socket.on("close", cleanup);
@@ -255,9 +287,12 @@ export async function startAgentHostSocketServer({
     server.listen(socketPath, () => resolve());
   });
 
+  scheduleIdleCheck();
   return {
     socketPath,
     async close() {
+      closing = true;
+      clearTimeout(timer);
       unsubscribe();
       for (const socket of sockets) {
         socket.destroy();

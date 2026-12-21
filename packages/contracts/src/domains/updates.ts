@@ -30,6 +30,7 @@ const UpdaterErrorInfoSchema = Schema.Struct({
 });
 
 export const UpdaterStateSchema = Schema.Struct({
+  unavailable: Schema.optional(Schema.Boolean),
   status: UpdaterStatusSchema,
   updateInfo: Schema.NullOr(UpdateInfoSnapshotSchema),
   downloadPercent: Schema.Number,
@@ -38,6 +39,11 @@ export const UpdaterStateSchema = Schema.Struct({
   lastCheckAt: Schema.NullOr(Schema.Number),
   userConsented: Schema.Boolean,
 });
+
+export type UpdaterState = Schema.Schema.Type<typeof UpdaterStateSchema>;
+export type UpdaterStatus = UpdaterState["status"];
+export type UpdaterErrorInfo = NonNullable<UpdaterState["error"]>;
+export type UpdateInfoSnapshot = NonNullable<UpdaterState["updateInfo"]>;
 
 function createUpdaterStateContract(
   channel: string,

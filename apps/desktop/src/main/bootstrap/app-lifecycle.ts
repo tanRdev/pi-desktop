@@ -1,3 +1,5 @@
+import { rmdirSync } from "node:fs";
+
 type AutoUpdaterOptions<TWindow> = {
   mainWindow: {
     getMainWindow(): TWindow | null;
@@ -36,6 +38,7 @@ type RegisterDesktopAppLifecycleInput<TWindow> = {
   runtimeManager: {
     terminateAll(): Promise<void>;
   };
+  socketDirectory?: string;
   flushPersistentState(): Promise<void>;
   unsubscribeHost(): void;
   closeCurrentTransport(): void;
@@ -74,10 +77,20 @@ export function registerDesktopAppLifecycle<TWindow>(
       input.runtimeManager.terminateAll(),
       input.flushPersistentState(),
     ])
-      .catch((error) => {
-        input.logShutdownError(error);
+      .then((results) => {
+        for (const result of results) {
+          if (result.status === "rejected")
+            input.logShutdownError(result.reason);
+        }
       })
       .finally(() => {
+        if (input.socketDirectory) {
+          try {
+            rmdirSync(input.socketDirectory);
+          } catch (error) {
+            input.logShutdownError(error);
+          }
+        }
         input.app.exit(0);
       });
   });

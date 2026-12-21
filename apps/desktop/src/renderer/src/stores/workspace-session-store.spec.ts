@@ -190,6 +190,20 @@ describe("createWorkspaceSessionStore", () => {
     await promise;
   });
 
+  it("hydrates a delayed workspace without changing the current selection", async () => {
+    const deps = createDeps();
+    const saved = createEmptyWorkspaceSession("a");
+    saved.layout.zoom = 1.5;
+    deps.getWorkspaceSession.mockResolvedValueOnce(saved);
+    const store = createWorkspaceSessionStore(deps);
+    const first = store.getState().setActiveWorktree("a");
+    await store.getState().setActiveWorktree("b");
+    await first;
+    expect(store.getState().activeWorktreeId).toBe("b");
+    await store.getState().setActiveWorktree("a");
+    expect(store.getState().sessionsByWorktreeId.a?.layout.zoom).toBe(1.5);
+  });
+
   it("bumps activeWorktreeVersion on activation changes", async () => {
     const deps = createDeps();
     const store = createWorkspaceSessionStore(deps);

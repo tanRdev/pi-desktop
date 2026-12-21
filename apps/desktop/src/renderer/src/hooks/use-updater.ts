@@ -1,41 +1,13 @@
+import type { UpdaterState } from "@pi-desktop/contracts";
 import type { PiDesktopApi } from "@pi-desktop/shared";
 import { useCallback, useEffect, useState } from "react";
 
-// Mirrors apps/desktop/src/main/auto-updater.ts without importing from main.
-// TODO(A6): once the shared package exports an `UpdaterState` type and the preload
-// API surfaces `window.piDesktop.updates`, replace these local duplicates with the
-// canonical shared types and the typed API bridge.
-
-export type UpdaterStatus =
-  | "idle"
-  | "checking"
-  | "available"
-  | "downloading"
-  | "downloaded"
-  | "restart-pending"
-  | "error";
-
-export interface UpdateInfoSnapshot {
-  readonly version: string;
-  readonly releaseNotes?: string | null;
-  readonly releaseName?: string | null;
-  readonly releaseDate?: string | null;
-}
-
-export interface UpdaterErrorInfo {
-  readonly message: string;
-  readonly attempt: number;
-}
-
-export interface UpdaterState {
-  readonly status: UpdaterStatus;
-  readonly updateInfo: UpdateInfoSnapshot | null;
-  readonly downloadPercent: number;
-  readonly error: UpdaterErrorInfo | null;
-  readonly errorCount: number;
-  readonly lastCheckAt: number | null;
-  readonly userConsented: boolean;
-}
+export type {
+  UpdateInfoSnapshot,
+  UpdaterErrorInfo,
+  UpdaterState,
+  UpdaterStatus,
+} from "@pi-desktop/contracts";
 
 export interface UpdaterActions {
   check(): Promise<void>;

@@ -82,6 +82,20 @@ function makeHarness(overrides?: {
 }
 
 describe("createSessionRecovery", () => {
+  it("matches the worktree and retains backups when storage fills up", () => {
+    const h = makeHarness();
+    h.recovery.saveCheckpoint(withSession("a"));
+    h.tick();
+    h.recovery.saveCheckpoint(withSession("b"));
+    h.storage.setItem = () => {
+      throw new Error("quota");
+    };
+    h.recovery.saveCheckpoint(withSession("c"));
+    expect(h.recovery.loadLastCheckpoint("a")?.session.worktreeId).toBe("a");
+    expect(h.recovery.loadLastCheckpoint("c")).toBeNull();
+    expect(h.recovery.loadLastCheckpoint()?.session.worktreeId).toBe("b");
+  });
+
   it("saves and loads a checkpoint", () => {
     const h = makeHarness();
     const session = withSession("wt-1");

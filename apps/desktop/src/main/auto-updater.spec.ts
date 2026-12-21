@@ -1,4 +1,11 @@
+import { spawnSync } from "node:child_process";
+import { autoUpdater } from "electron-updater";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("node:child_process", () => {
+  const spawnSync = vi.fn();
+  return { spawnSync, default: { spawnSync } };
+});
 
 vi.mock("electron", () => ({
   ipcMain: {
@@ -7,21 +14,21 @@ vi.mock("electron", () => ({
   },
 }));
 
-vi.mock("electron-updater", () => ({
-  autoUpdater: {
+vi.mock("electron-updater", async () => ({
+  autoUpdater: Object.assign(new (await import("node:events")).EventEmitter(), {
     autoDownload: false,
     autoInstallOnAppQuit: true,
-    on: vi.fn(),
     checkForUpdates: vi.fn(),
     downloadUpdate: vi.fn(),
     quitAndInstall: vi.fn(),
-  },
+  }),
 }));
 
 import {
   computeBackoff,
   createInitialUpdaterState,
   DEFAULT_BACKOFF,
+  initAutoUpdater,
   isBenignUpdaterFeedError,
   type UpdateInfoSnapshot,
   type UpdaterState,
@@ -190,5 +197,50 @@ describe("isBenignUpdaterFeedError", () => {
     expect(isBenignUpdaterFeedError("ENOSPC: no space left on device")).toBe(
       false,
     );
+  });
+});
+
+describe("update availability", () => {
+  const options = {
+    consent: { shouldAutoDownload: () => false },
+    mainWindow: { getMainWindow: () => null },
+  };
+
+  it.runIf(process.platform === "darwin")(
+    "does not poll for updates with an ad hoc signature",
+    async () => {
+      vi.mocked(spawnSync).mockReturnValue({
+        status: 0,
+        stderr: "Signature=adhoc",
+      } as ReturnType<typeof spawnSync>);
+      const updater = initAutoUpdater(options);
+      await updater.checkNow();
+      expect(updater.getState().unavailable).toBe(true);
+      expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled();
+      updater.dispose();
+    },
+  );
+
+  it("does not overlap update checks or count one network failure twice", async () => {
+    vi.mocked(spawnSync).mockReturnValue({
+      status: 0,
+      stderr: "Authority=Developer ID Application: Test",
+    } as ReturnType<typeof spawnSync>);
+    const updater = initAutoUpdater(options);
+    try {
+      const error = new Error("Offline");
+      vi.mocked(autoUpdater.checkForUpdates).mockImplementationOnce(
+        async () => {
+          await Promise.resolve();
+          autoUpdater.emit("error", error, error.message);
+          throw error;
+        },
+      );
+      await Promise.all([updater.checkNow(), updater.checkNow()]);
+      expect(autoUpdater.checkForUpdates).toHaveBeenCalledTimes(1);
+      expect(updater.getState().errorCount).toBe(1);
+    } finally {
+      updater.dispose();
+    }
   });
 });

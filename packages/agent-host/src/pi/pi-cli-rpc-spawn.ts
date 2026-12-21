@@ -1,5 +1,6 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 type CliRpcSpawnRequest = {
   command: string;
@@ -36,26 +37,24 @@ function getSessionDirectory(agentDir: string, cwd: string): string {
   return path.join(agentDir, "sessions", `--${name}--`);
 }
 
-function resolvePiCommand(env: NodeJS.ProcessEnv): string {
-  const explicit = env.PI_CLI_PATH;
-  if (explicit && typeof explicit === "string" && explicit.length > 0) {
-    return explicit;
-  }
-
-  return "pi";
-}
-
 export function buildCliRpcSpawnRequest({
   cwd,
   agentDir,
   piDir,
   env,
 }: BuildCliRpcSpawnRequestOptions): CliRpcSpawnRequest {
+  // Use Pi's RPC entry with Electron's Node runtime. Keep an explicit CLI override.
+  const external = env.PI_CLI_PATH?.trim();
   return {
-    command: resolvePiCommand(env),
+    command: external || process.execPath,
     args: [
-      "--mode",
-      "rpc",
+      ...(external
+        ? ["--mode", "rpc"]
+        : [
+            fileURLToPath(
+              import.meta.resolve("@earendil-works/pi-coding-agent/rpc-entry"),
+            ),
+          ]),
       "--continue",
       ...(piDir ? ["--session-dir", getSessionDirectory(agentDir, cwd)] : []),
     ],
@@ -63,6 +62,7 @@ export function buildCliRpcSpawnRequest({
       cwd,
       env: {
         ...env,
+        ...(!external ? { ELECTRON_RUN_AS_NODE: "1" } : {}),
         PI_CODING_AGENT_DIR: piDir ?? agentDir,
       },
       stdio: ["pipe", "pipe", "pipe"],

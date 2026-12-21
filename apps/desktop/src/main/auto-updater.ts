@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import type { UpdateInfoSnapshot, UpdaterState } from "@pi-desktop/contracts";
 import {
   type ContractHandlerRegistrar,
   registerContractHandler,
@@ -23,36 +25,12 @@ export const UPDATE_IPC_CHANNELS = {
 // Pure state machine (exported for tests)
 // ---------------------------------------------------------------------------
 
-export type UpdaterStatus =
-  | "idle"
-  | "checking"
-  | "available"
-  | "downloading"
-  | "downloaded"
-  | "restart-pending"
-  | "error";
-
-export interface UpdaterErrorInfo {
-  readonly message: string;
-  readonly attempt: number;
-}
-
-export interface UpdateInfoSnapshot {
-  readonly version: string;
-  readonly releaseNotes?: string | null;
-  readonly releaseName?: string | null;
-  readonly releaseDate?: string | null;
-}
-
-export interface UpdaterState {
-  readonly status: UpdaterStatus;
-  readonly updateInfo: UpdateInfoSnapshot | null;
-  readonly downloadPercent: number;
-  readonly error: UpdaterErrorInfo | null;
-  readonly errorCount: number;
-  readonly lastCheckAt: number | null;
-  readonly userConsented: boolean;
-}
+export type {
+  UpdateInfoSnapshot,
+  UpdaterErrorInfo,
+  UpdaterState,
+  UpdaterStatus,
+} from "@pi-desktop/contracts";
 
 export type UpdaterEvent =
   | { type: "CHECK_START" }
@@ -313,6 +291,19 @@ function registerUpdaterContractHandlers(
   });
 }
 
+export function supportsInAppUpdates(): boolean {
+  if (process.platform !== "darwin") return true;
+  const signature = spawnSync(
+    "/usr/bin/codesign",
+    ["-dv", "--verbose=2", process.execPath],
+    { encoding: "utf8", timeout: 3000 },
+  );
+  return (
+    signature.status === 0 &&
+    signature.stderr.includes("Authority=Developer ID Application:")
+  );
+}
+
 export function initAutoUpdater(
   options?: InitAutoUpdaterOptions,
 ): UpdaterRuntime {
@@ -320,7 +311,6 @@ export function initAutoUpdater(
   // that have not migrated yet. The main index.ts calls this without options today.
   const backoff = options?.backoff ?? DEFAULT_BACKOFF;
   let state = createInitialUpdaterState();
-  const listeners = new Set<(s: UpdaterState) => void>();
   let retryTimer: NodeJS.Timeout | null = null;
   let periodicTimer: NodeJS.Timeout | null = null;
   let initialTimer: NodeJS.Timeout | null = null;
@@ -330,10 +320,11 @@ export function initAutoUpdater(
   // Register stub IPC handlers so the renderer's useUpdater hook gets a valid
   // response instead of "No handler registered" errors, then return a minimal
   // runtime without wiring up electron-updater.
-  if (!options) {
+  if (!options || !supportsInAppUpdates()) {
     const devState: UpdaterState = {
       ...createInitialUpdaterState(),
       status: "idle" as const,
+      unavailable: true,
     };
     const handle = createUpdaterContractRegistrar();
     registerUpdaterContractHandlers(handle, {
@@ -366,9 +357,6 @@ export function initAutoUpdater(
 
   function dispatch(event: UpdaterEvent): void {
     state = updaterReducer(state, event);
-    for (const listener of listeners) {
-      listener(state);
-    }
     broadcast();
   }
 
@@ -396,16 +384,19 @@ export function initAutoUpdater(
       return;
     }
     if (
+      state.status === "checking" ||
       state.status === "downloading" ||
       state.status === "downloaded" ||
       state.status === "restart-pending"
     ) {
       return;
     }
+    clearRetry();
     dispatch({ type: "CHECK_START" });
     try {
       await autoUpdater.checkForUpdates();
     } catch (err) {
+      if (state.error !== null) return;
       const message = errorMessageOf(err);
       if (isBenignUpdaterFeedError(message)) {
         dispatch({ type: "CHECK_COMPLETE_NO_UPDATE" });
@@ -420,13 +411,14 @@ export function initAutoUpdater(
     if (disposed) {
       return;
     }
-    if (state.status !== "available" && state.status !== "error") {
+    if (state.status !== "available") {
       return;
     }
     dispatch({ type: "DOWNLOAD_START" });
     try {
       await autoUpdater.downloadUpdate();
     } catch (err) {
+      if (state.error !== null) return;
       dispatch({ type: "ERROR", message: errorMessageOf(err) });
       scheduleRetry();
     }
@@ -453,6 +445,7 @@ export function initAutoUpdater(
       releaseName: info.releaseName ?? null,
       releaseDate: info.releaseDate,
     });
+    clearRetry();
     dispatch({ type: "UPDATE_AVAILABLE", info: snapshot });
 
     const autoDownload = options?.consent.shouldAutoDownload() ?? false;
@@ -462,6 +455,7 @@ export function initAutoUpdater(
   });
 
   autoUpdater.on("update-not-available", () => {
+    clearRetry();
     dispatch({ type: "CHECK_COMPLETE_NO_UPDATE" });
   });
 
@@ -471,6 +465,7 @@ export function initAutoUpdater(
   });
 
   autoUpdater.on("update-downloaded", () => {
+    clearRetry();
     dispatch({ type: "DOWNLOAD_COMPLETE" });
   });
 
@@ -527,7 +522,6 @@ export function initAutoUpdater(
       if (periodicTimer) {
         clearInterval(periodicTimer);
       }
-      listeners.clear();
     },
     checkNow: performCheck,
     downloadNow: performDownload,

@@ -39,12 +39,21 @@ export function resolveInitialWorkspaceTarget(
     input.selection.repositoryId ??
     rememberedWorkspacePath;
 
+  const repository =
+    input.repositories.find(
+      (entry) => entry.id === input.selection.repositoryId,
+    ) ?? input.repositories[0];
+  // A deleted checkout can also be the remembered path. Try its repository.
+  const fallbackWorkspacePath =
+    [
+      repository?.lastSelectedWorktreeId,
+      repository?.rootPath,
+      rememberedWorkspacePath,
+    ].find((candidate) => candidate && candidate !== preferredWorkspacePath) ??
+    null;
   return {
     preferredWorkspacePath,
-    fallbackWorkspacePath:
-      preferredWorkspacePath === rememberedWorkspacePath
-        ? null
-        : rememberedWorkspacePath,
+    fallbackWorkspacePath,
     shouldPreserveEmptySelection:
       input.selection.threadId === null &&
       (input.selection.worktreeId !== null ||

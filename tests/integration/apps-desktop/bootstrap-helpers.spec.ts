@@ -52,7 +52,7 @@ describe("bootstrap helpers (RED)", () => {
     );
 
     expect(source).toContain('from "./main-window-lifecycle"');
-    expect(source).toContain("await createAndTrackMainWindow({");
+    expect(source).toContain("createAndTrackMainWindow({");
     expect(source).not.toContain(
       "let unsubscribeFullscreen = subscribeToFullscreenChanges(mainWindow);",
     );
@@ -76,7 +76,10 @@ describe("bootstrap helpers (RED)", () => {
       once,
       loadURL,
       loadFile,
+      reload: vi.fn(),
+      isDestroyed: () => false,
       webContents: {
+        on: vi.fn(),
         send,
       },
       on,
@@ -124,6 +127,14 @@ describe("bootstrap helpers (RED)", () => {
     });
 
     expect(result).toBe(window);
+    const crash = window.webContents.on.mock.calls.find(
+      ([event]) => event === "render-process-gone",
+    )?.[1];
+    crash({}, { reason: "clean-exit" });
+    expect(window.reload).not.toHaveBeenCalled();
+    crash({}, { reason: "crashed" });
+    crash({}, { reason: "oom" });
+    expect(window.reload).toHaveBeenCalledOnce();
     expect(resolvePreloadTarget).toHaveBeenCalledWith(
       "file:///tmp/out/main/index.js",
     );
@@ -1660,7 +1671,7 @@ describe("bootstrap helpers (RED)", () => {
       }),
     ).toEqual({
       preferredWorkspacePath: "/tmp/repo-a/worktrees/feature",
-      fallbackWorkspacePath: null,
+      fallbackWorkspacePath: "/tmp/repo-a",
       shouldPreserveEmptySelection: false,
     });
   });

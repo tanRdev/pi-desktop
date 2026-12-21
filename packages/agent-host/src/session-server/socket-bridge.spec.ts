@@ -122,10 +122,17 @@ describe("startAgentHostSocketServer", () => {
     }
   });
 
-  async function connectAndCollect(runtime: SocketAgentHostRuntime) {
+  async function connectAndCollect(
+    runtime: SocketAgentHostRuntime,
+    shutdown?: () => void,
+  ) {
     socketDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "pd-sock-"));
     const socketPath = path.join(socketDirectory, "agent.sock");
-    server = await startAgentHostSocketServer({ socketPath, runtime });
+    server = await startAgentHostSocketServer({
+      socketPath,
+      runtime,
+      idle: shutdown ? { afterMs: 15, shutdown } : undefined,
+    });
 
     const received: string[] = [];
     let notify: (() => void) | null = null;
@@ -162,6 +169,24 @@ describe("startAgentHostSocketServer", () => {
 
     return { received, waitForLines };
   }
+
+  it("keeps a detached stream alive and releases it after completion", async () => {
+    const shutdown = vi.fn();
+    const runtime = makeRuntime();
+    let busy = true;
+    runtime.getSnapshot = vi.fn(() => ({
+      sessionId: "test",
+      status: busy ? ("streaming" as const) : ("ready" as const),
+      messages: [],
+      lastError: null,
+    }));
+    await connectAndCollect(runtime, shutdown);
+    client?.destroy();
+    await vi.waitFor(() => expect(runtime.getSnapshot).toHaveBeenCalled());
+    expect(shutdown).not.toHaveBeenCalled();
+    busy = false;
+    await vi.waitFor(() => expect(shutdown).toHaveBeenCalledOnce());
+  });
 
   it("answers valid requests and rejects malformed frames with an error envelope", async () => {
     const runtime = makeRuntime();

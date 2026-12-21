@@ -2,7 +2,7 @@ import type { WorkspaceSession } from "@pi-desktop/shared";
 import {
   migrateWorkspaceSessionSnapshot,
   WORKSPACE_SESSION_SCHEMA_VERSION,
-} from "@/stores/workspace-session-store";
+} from "../../stores/workspace-session-store-migrations";
 
 export const SESSION_RECOVERY_STORAGE_KEY = "pi-desktop:session-recovery";
 export const SESSION_RECOVERY_SCHEMA_VERSION = 1;
@@ -31,7 +31,7 @@ export interface SessionRecoveryOptions {
 
 export interface SessionRecovery {
   saveCheckpoint(sessionSnapshot: WorkspaceSession): void;
-  loadLastCheckpoint(): RecoveryCheckpoint | null;
+  loadLastCheckpoint(worktreeId?: string): RecoveryCheckpoint | null;
   hasRecoverableSession(): boolean;
   clearRecovery(): void;
   getAutoSaveIntervalMs(): number;
@@ -73,11 +73,15 @@ function decodeCheckpoint(value: unknown): RecoveryCheckpoint | null {
 }
 
 function readCheckpoints(storage: StorageLike): RecoveryCheckpoint[] {
-  const raw = storage.getItem(SESSION_RECOVERY_STORAGE_KEY);
+  let raw: string | null;
+  try {
+    raw = storage.getItem(SESSION_RECOVERY_STORAGE_KEY);
+  } catch {
+    return [];
+  }
   if (raw === null) return [];
   const parsed = safeParse(raw);
   if (!Array.isArray(parsed)) {
-    storage.removeItem(SESSION_RECOVERY_STORAGE_KEY);
     return [];
   }
   const decoded: RecoveryCheckpoint[] = [];
@@ -96,23 +100,14 @@ function writeCheckpoints(
   checkpoints: RecoveryCheckpoint[],
   maxCheckpoints: number,
 ): void {
+  // A failed write must leave the last good checkpoint intact.
   const trimmed = checkpoints.slice(0, maxCheckpoints);
-  try {
-    storage.setItem(SESSION_RECOVERY_STORAGE_KEY, JSON.stringify(trimmed));
-  } catch {
-    // localStorage quota exceeded — drop oldest and retry once
-    if (trimmed.length > 1) {
-      try {
-        storage.setItem(
-          SESSION_RECOVERY_STORAGE_KEY,
-          JSON.stringify(trimmed.slice(0, -1)),
-        );
-      } catch {
-        // Unrecoverable; clear everything
-        storage.removeItem(SESSION_RECOVERY_STORAGE_KEY);
-      }
-    } else {
-      storage.removeItem(SESSION_RECOVERY_STORAGE_KEY);
+  while (trimmed.length) {
+    try {
+      storage.setItem(SESSION_RECOVERY_STORAGE_KEY, JSON.stringify(trimmed));
+      return;
+    } catch {
+      trimmed.pop();
     }
   }
 }
@@ -120,7 +115,19 @@ function writeCheckpoints(
 export function createSessionRecovery(
   options: SessionRecoveryOptions = {},
 ): SessionRecovery {
-  const storage = options.storage ?? globalThis.localStorage;
+  let storage = options.storage;
+  if (!storage) {
+    try {
+      storage = globalThis.localStorage;
+    } catch {
+      // The profile can deny storage access.
+    }
+  }
+  const target = storage ?? {
+    getItem: () => null,
+    setItem: () => {},
+    removeItem: () => {},
+  };
   const maxCheckpoints = options.maxCheckpoints ?? DEFAULT_MAX_CHECKPOINTS;
   const autoSaveIntervalMs =
     options.autoSaveIntervalMs ?? DEFAULT_AUTO_SAVE_INTERVAL_MS;
@@ -128,7 +135,7 @@ export function createSessionRecovery(
 
   return {
     saveCheckpoint(sessionSnapshot) {
-      const checkpoints = readCheckpoints(storage);
+      const checkpoints = readCheckpoints(target);
       const checkpoint: RecoveryCheckpoint = {
         schemaVersion: WORKSPACE_SESSION_SCHEMA_VERSION,
         recoverySchemaVersion: SESSION_RECOVERY_SCHEMA_VERSION,
@@ -136,24 +143,37 @@ export function createSessionRecovery(
         session: sessionSnapshot,
       };
       checkpoints.unshift(checkpoint);
-      writeCheckpoints(storage, checkpoints, maxCheckpoints);
+      writeCheckpoints(target, checkpoints, maxCheckpoints);
     },
 
-    loadLastCheckpoint() {
-      const checkpoints = readCheckpoints(storage);
-      return checkpoints[0] ?? null;
+    loadLastCheckpoint(worktreeId) {
+      return (
+        readCheckpoints(target).find(
+          (cp) =>
+            worktreeId === undefined || cp.session.worktreeId === worktreeId,
+        ) ?? null
+      );
     },
 
     hasRecoverableSession() {
-      return readCheckpoints(storage).length > 0;
+      return readCheckpoints(target).length > 0;
     },
 
     clearRecovery() {
-      storage.removeItem(SESSION_RECOVERY_STORAGE_KEY);
+      target.removeItem(SESSION_RECOVERY_STORAGE_KEY);
     },
 
     getAutoSaveIntervalMs() {
       return autoSaveIntervalMs;
     },
   };
+}
+
+export async function readWorkspaceWithBackup(worktreeId: string) {
+  const saved = await window.piDesktop.state.getWorkspaceSession(worktreeId);
+  return (
+    saved ??
+    createSessionRecovery().loadLastCheckpoint(worktreeId)?.session ??
+    null
+  );
 }

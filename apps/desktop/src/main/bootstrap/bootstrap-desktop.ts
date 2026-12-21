@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import type {
   AgentSnapshot,
@@ -181,13 +182,21 @@ export async function bootstrapDesktop() {
   if (explicitUserDataPath) {
     app.setPath("userData", explicitUserDataPath);
   } else if (process.env.NODE_ENV === "test") {
-    const testHomePath = process.env.HOME ?? app.getPath("home");
-    app.setPath(
-      "userData",
-      path.join(testHomePath, ".pi-desktop-test-user-data"),
-    );
+    app.setPath("userData", path.join(homedir(), ".pi-desktop-test-user-data"));
   }
 
+  // Only one process may update a profile's catalogs and thread sockets.
+  if (!app.requestSingleInstanceLock()) {
+    app.quit();
+    return;
+  }
+  app.on("second-instance", () => {
+    const window = BrowserWindow.getAllWindows()[0];
+    if (!window) return;
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
+  });
   await app.whenReady();
 
   installSecurityHeaders({
@@ -224,11 +233,12 @@ export async function bootstrapDesktop() {
       await shell.openExternal(url);
     },
   });
-  const runtimeSocketDirectory = path.join(app.getPath("temp"), "pd");
-  mkdirSync(runtimeSocketDirectory, { recursive: true });
+  const runtimeSocketDirectory = mkdtempSync(
+    path.join(app.getPath("temp"), "pd-"),
+  );
 
   const workspaceSearchService = new WorkspaceSearchService();
-  const defaultAgentDirectory = path.join(app.getPath("home"), ".pi", "agent");
+  const defaultAgentDirectory = path.join(homedir(), ".pi", "agent");
 
   const subscribeToHost = (
     host: AgentDesktopHost,
@@ -296,7 +306,7 @@ export async function bootstrapDesktop() {
   );
 
   const packagesService = new PackagesServiceImpl({
-    homePath: app.getPath("home"),
+    homePath: homedir(),
     getLocalSettingsPath: () => {
       const worktreePath = session.getContext()?.worktreePath;
       return worktreePath
@@ -373,6 +383,7 @@ export async function bootstrapDesktop() {
     setLastSelectedWorktree: (repositoryId, worktreeId) =>
       repositoryCatalog.setLastSelectedWorktree(repositoryId, worktreeId),
     replaceSelection: (selection) => selectionState.replace(selection),
+    getSelectedThreadId: () => selectionState.get().threadId,
     listThreadsByWorktree: (worktreeId) =>
       threadCatalog.listByWorktree(worktreeId),
     createThread: (input) => threadCatalog.create(input),
@@ -389,7 +400,7 @@ export async function bootstrapDesktop() {
         ...input,
         agentDirectory: input.agentDirectory ?? undefined,
       }),
-    getHomePath: () => app.getPath("home"),
+    getHomePath: homedir,
     isRepository: (rootPath) => gitService.isRepository(rootPath),
     createWorktree: (input) => gitService.createWorktree(input),
     ensureThreadRuntime: (launchSpec) =>
@@ -635,36 +646,24 @@ export async function bootstrapDesktop() {
     }),
   );
 
-  mainWindow = await createAndTrackMainWindow({
-    createWindow: createMainWindow,
-    setMainWindow: (window) => {
-      terminalManager.setMainWindow(window);
-    },
-    subscribeToFullscreenChanges,
-    setStoredMainWindow: (window) => {
-      mainWindow = window;
-    },
-  });
+  const createTrackedMainWindow = () =>
+    createAndTrackMainWindow({
+      createWindow: createMainWindow,
+      setMainWindow: (window) => terminalManager.setMainWindow(window),
+      subscribeToFullscreenChanges,
+      setStoredMainWindow: (window) => {
+        mainWindow = window;
+      },
+    });
+  await createTrackedMainWindow();
 
   registerDesktopAppLifecycle({
     app,
     browserWindow: BrowserWindow,
     getMainWindow: () => mainWindow,
-    createTrackedMainWindow: async () => {
-      mainWindow = await createAndTrackMainWindow({
-        createWindow: createMainWindow,
-        setMainWindow: (window) => {
-          terminalManager.setMainWindow(window);
-        },
-        subscribeToFullscreenChanges,
-        setStoredMainWindow: (window) => {
-          mainWindow = window;
-        },
-      });
-
-      return mainWindow;
-    },
+    createTrackedMainWindow,
     initAutoUpdater,
+    socketDirectory: runtimeSocketDirectory,
     shouldAutoDownloadUpdates: () =>
       appPreferencesCatalog.get().autoDownloadUpdates === true,
     terminalManager,

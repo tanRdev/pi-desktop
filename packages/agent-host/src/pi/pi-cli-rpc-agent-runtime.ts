@@ -86,13 +86,10 @@ export class PiCliRpcAgentRuntime {
   }
 
   async bootstrap(): Promise<void> {
-    if (this.childProcess) {
-      return;
-    }
+    if (this.bootstrapPromise) return this.bootstrapPromise;
+    if (this.childProcess) return;
 
-    if (!this.bootstrapPromise) {
-      this.bootstrapPromise = this.startProcess();
-    }
+    this.bootstrapPromise = this.startProcess();
 
     try {
       await this.bootstrapPromise;
@@ -207,14 +204,24 @@ export class PiCliRpcAgentRuntime {
       childProcess: child,
       piCommand: spawnRequest.command,
       handleLine: (line) => {
-        this.handleLine(line);
+        if (this.childProcess === child) this.handleLine(line);
       },
       handleProcessFailure: (error) => {
-        this.handleProcessFailure(error);
+        if (this.childProcess === child) this.handleProcessFailure(error);
       },
     });
 
-    await this.refreshSnapshot();
+    try {
+      await this.refreshSnapshot();
+    } catch (error) {
+      if (this.childProcess === child) {
+        this.handleProcessFailure(
+          error instanceof Error ? error : new Error(String(error)),
+        );
+        child.kill();
+      }
+      throw error;
+    }
   }
 
   private handleLine(line: string): void {

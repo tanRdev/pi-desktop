@@ -55,6 +55,7 @@ function verifyRelease() {
     encoding: "utf8",
   });
   const signature = `${display.stdout ?? ""}${display.stderr ?? ""}`.trim();
+  run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", appPath]);
   if (!isUsableDeveloperIdSignature(display.status ?? 1, signature)) {
     console.log(
       `✅ Verified unsigned Pi Desktop ${version} artifacts and JavaScript graph.`,
@@ -62,7 +63,6 @@ function verifyRelease() {
     return;
   }
 
-  run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", appPath]);
   run("xcrun", ["stapler", "validate", appPath]);
   run("xcrun", ["stapler", "validate", dmgPath]);
   run("spctl", ["--assess", "--type", "execute", "--verbose=4", appPath]);

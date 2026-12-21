@@ -86,25 +86,6 @@ function tryReadJson<T>(
   }
 }
 
-const _tryReadJsonEffect = <T>(
-  filePath: string,
-  validate?: (raw: unknown) => raw is T,
-): Effect.Effect<T | undefined, never> =>
-  Effect.gen(function* () {
-    const content: string | undefined = yield* Effect.catchAll(
-      Effect.sync(() => readFileSync(filePath, "utf8")),
-      () => Effect.succeed(undefined),
-    );
-    if (content === undefined) return undefined;
-    const parsed: unknown = yield* Effect.catchAll(
-      Effect.sync(() => JSON.parse(content) as unknown),
-      () => Effect.succeed(undefined),
-    );
-    if (parsed === undefined) return undefined;
-    if (validate && !validate(parsed)) return undefined;
-    return parsed as T;
-  });
-
 const fileHandleResource = (
   tempPath: string,
   serialized: string,
@@ -185,7 +166,7 @@ const renamePrimaryEffect = (
 
 const saveAsyncEffect = <T>(
   filePath: string,
-  backupPath: string,
+  backupPath: string | null,
   tempPath: string,
   nextValue: T,
 ): Effect.Effect<void, PersistentJsonFileError> =>
@@ -201,7 +182,7 @@ const saveAsyncEffect = <T>(
     });
     const serialized = `${JSON.stringify(nextValue, null, 2)}\n`;
     yield* Effect.scoped(fileHandleResource(tempPath, serialized));
-    yield* backupPrimaryEffect(filePath, backupPath);
+    if (backupPath) yield* backupPrimaryEffect(filePath, backupPath);
     yield* renamePrimaryEffect(tempPath, filePath);
   });
 
@@ -209,7 +190,11 @@ const saveAsyncEffect = <T>(
 const LIVE_INSTANCES = new Set<PersistentJsonFile<unknown>>();
 
 export async function flushAllPersistentJsonFiles(): Promise<void> {
-  await Promise.all(Array.from(LIVE_INSTANCES).map((i) => i.flush()));
+  const results = await Promise.allSettled(
+    Array.from(LIVE_INSTANCES, (store) => store.flush()),
+  );
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure) throw failure.reason;
 }
 
 /**
@@ -224,6 +209,8 @@ export async function flushAllPersistentJsonFiles(): Promise<void> {
  */
 export class PersistentJsonFile<T> {
   private value: T;
+  // Never rotate a corrupt primary over the only readable backup.
+  private canBackUpPrimary = false;
   private readonly debounceMs: number;
   private pendingValue: T | undefined;
   private pendingTimer: NodeJS.Timeout | undefined;
@@ -288,6 +275,10 @@ export class PersistentJsonFile<T> {
     this.writeChain = this.writeChain
       .catch(() => undefined)
       .then(() => this.saveAsync(nextValue));
+    // Observe background failures immediately. flush() still receives the rejection.
+    void this.writeChain.catch((error) =>
+      console.error("Could not save catalog", error),
+    );
   }
 
   private tempPath(): string {
@@ -310,6 +301,7 @@ export class PersistentJsonFile<T> {
       this.options.validate,
     );
     if (primary !== undefined) {
+      this.canBackUpPrimary = true;
       return clone(primary);
     }
 
@@ -325,11 +317,12 @@ export class PersistentJsonFile<T> {
     await runEffect(
       saveAsyncEffect(
         this.options.filePath,
-        this.backupPath(),
+        this.canBackUpPrimary ? this.backupPath() : null,
         this.tempPath(),
         nextValue,
       ),
     );
+    this.canBackUpPrimary = true;
   }
 
   /**
@@ -353,7 +346,7 @@ export class PersistentJsonFile<T> {
       closeSync(fd);
     }
 
-    if (existsSync(this.options.filePath)) {
+    if (this.canBackUpPrimary && existsSync(this.options.filePath)) {
       try {
         renameSync(this.options.filePath, this.backupPath());
       } catch {
@@ -363,6 +356,7 @@ export class PersistentJsonFile<T> {
 
     try {
       renameSync(tempPath, this.options.filePath);
+      this.canBackUpPrimary = true;
     } catch (error) {
       tryRemoveSync(tempPath);
       throw error;

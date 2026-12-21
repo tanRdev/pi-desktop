@@ -4,7 +4,6 @@
 <img src="docs/assets/logo.svg" alt="Pi Desktop" height="80" />
 
 <h1>Pi Desktop</h1>
-<p><strong>Alpha</strong></p>
 
 <p>A native macOS desktop for the <a href="https://github.com/mariozechner/pi-coding-agent">Pi</a> coding agent—repos, worktrees, terminals, and chat in one place.</p>
 
@@ -15,41 +14,32 @@
   <a href="https://github.com/tanRdev/pi-desktop/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanRdev/pi-desktop/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="https://github.com/tanRdev/pi-desktop/releases"><img src="https://img.shields.io/github/v/release/tanRdev/pi-desktop?style=flat-square" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License"></a>
-  <a href="#"><img src="https://img.shields.io/badge/status-alpha-orange?style=flat-square" alt="Status"></a>
 </p>
 
 <p><a href="#install">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#development">Development</a> · <a href="#contributing">Contributing</a></p>
 
 </div>
 
-> [!CAUTION]
-> **Alpha.** Expect breaking changes and rough edges. Without the `pi` CLI installed, chat uses the built-in **mock** agent so the shell stays usable out of the box. Install `pi` (or set `PI_CLI_PATH`) for real CLI/SDK chat.
-
-> [!TIP]
-> Grab the latest DMG from [Releases](https://github.com/tanRdev/pi-desktop/releases/latest), then follow the [install steps](#install).
+Pi Desktop includes Pi for chat. Sign in once to use your Pi accounts across threads. Each thread keeps its own conversation.
 
 ## Install
 
 You need a Mac with Apple silicon.
 
 1. Download `Pi-Desktop-<version>-arm64.dmg` from the [latest release](https://github.com/tanRdev/pi-desktop/releases/latest), open it, and drag **Pi Desktop** into Applications.
-2. Pi Desktop is not signed by Apple yet, so macOS blocks it at first. Run this once in Terminal:
+2. If macOS blocks a build without a Developer ID signature, run this in Terminal after installing it:
 
    ```bash
    xattr -dr com.apple.quarantine "/Applications/Pi Desktop.app"
    ```
 
-3. Install [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), which answers in your threads. This needs [Node.js](https://nodejs.org) 22.19 or newer:
+3. Open Pi Desktop, add a repository and sign in above the message box.
 
-   ```bash
-   npm install -g --ignore-scripts @earendil-works/pi-coding-agent
-   ```
+Open **Settings → Updates** to see which update method your build supports. For manual updates, repeat the installation steps. Developer ID builds support background downloads with your consent. Downloaded updates install when you quit.
 
-4. Open Pi Desktop, add a repository, and sign in above the message box.
+### Existing installations
 
-Without Pi, the app still opens, but replies come from a built-in **mock** agent.
-
-To update, download the new DMG and repeat steps 1 and 2. Updating from inside the app needs a signed build.
+Pi Desktop reads existing Pi accounts and conversations. Updating the system `pi` command no longer changes the default chat runtime. Package management still uses the system command. Set `PI_CLI_PATH` to an absolute executable path to override the bundled runtime. Set `PI_DESKTOP_AGENT_MODE=mock` for simulated replies.
 
 ### From source
 
@@ -71,19 +61,14 @@ bun run build
 bun run dev
 ```
 
-That opens Pi Desktop with hot reload. Add a local git repository, create a worktree, and send a chat message—the mock agent answers when `pi` isn’t installed.
+Add a repository and open a thread. To try the interface without sending prompts to a provider, use `PI_DESKTOP_AGENT_MODE=mock bun run dev`.
 
 ## Features
 
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Repositories | Alpha | Browse and organize local projects |
-| Worktrees | Alpha | Create / switch / remove isolated checkouts |
-| Terminal | Alpha | Integrated `node-pty` terminal |
-| Agent chat | Alpha | Mock by default without `pi`; CLI/SDK when available; in-app OAuth |
-| Packages | Alpha | Catalog browse / install—expect rough edges |
-| Auto-updates | Alpha | Packaged updater with Settings consent |
-| Security boundary | Solid | Main ↔ Contracts preload ↔ renderer |
+- Manage Git repositories and worktrees with an integrated terminal.
+- Chat with Pi and review file changes in the workspace.
+- Reopen the selected thread and resume unsent text drafts.
+- Browse and install Pi packages with the optional system CLI.
 
 ## Architecture
 
@@ -115,12 +100,13 @@ pi-desktop/
 | `bun run lint` | Biome |
 | `bun run typecheck` | Typecheck all workspaces |
 | `bun run test` | Vitest (unit + integration) |
-| `bun run test:e2e` | Playwright smoke (mock agent) |
+| `bun run test:e2e` | Send a simulated prompt and reopen saved history with bundled Pi |
 | `bun run lint:contracts` | IPC Contract coverage gate |
 
 ```bash
 # Packaged macOS build
-bun run --filter @pi-desktop/desktop dist:mac
+bun run release:mac
+PI_DESKTOP_E2E_EXECUTABLE="$PWD/dist/release/mac-arm64/Pi Desktop.app/Contents/MacOS/Pi Desktop" bun run test:e2e
 # → dist/release/Pi Desktop-<version>-arm64.{dmg,zip}
 ```
 

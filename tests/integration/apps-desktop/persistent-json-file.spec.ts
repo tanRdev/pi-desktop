@@ -42,6 +42,26 @@ describe("PersistentJsonFile", () => {
     expect(store.get()).toEqual(DEFAULT);
   });
 
+  it.each([
+    0, 10,
+  ])("keeps a valid backup after recovery (debounce %i)", async (debounceMs) => {
+    const filePath = path.join(createDir(), "doc.json");
+    writeFileSync(filePath, "{broken");
+    writeFileSync(`${filePath}.bak`, JSON.stringify(DEFAULT));
+    const store = new PersistentJsonFile({
+      filePath,
+      defaultValue: { ...DEFAULT, value: "empty" },
+      debounceMs,
+    });
+    expect(store.get()).toEqual(DEFAULT);
+    store.set({ ...DEFAULT, value: "new" });
+    await store.flush();
+    expect(JSON.parse(readFileSync(`${filePath}.bak`, "utf8"))).toEqual(
+      DEFAULT,
+    );
+    expect(JSON.parse(readFileSync(filePath, "utf8")).value).toBe("new");
+  });
+
   it("writes and reads back a value", async () => {
     const dir = createDir();
     const filePath = path.join(dir, "nested", "doc.json");

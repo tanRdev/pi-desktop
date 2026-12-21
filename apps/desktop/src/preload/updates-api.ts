@@ -1,3 +1,4 @@
+import type { UpdaterState } from "@pi-desktop/contracts";
 import {
   createContractInvoker,
   createContractSubscriber,
@@ -15,36 +16,12 @@ export type PreloadOn = (
   listener: (payload: unknown) => void,
 ) => () => void;
 
-export type UpdaterStatus =
-  | "idle"
-  | "checking"
-  | "available"
-  | "downloading"
-  | "downloaded"
-  | "restart-pending"
-  | "error";
-
-export interface UpdateInfoSnapshot {
-  readonly version: string;
-  readonly releaseNotes?: string | null;
-  readonly releaseName?: string | null;
-  readonly releaseDate?: string | null;
-}
-
-export interface UpdaterErrorInfo {
-  readonly message: string;
-  readonly attempt: number;
-}
-
-export interface UpdaterState {
-  readonly status: UpdaterStatus;
-  readonly updateInfo: UpdateInfoSnapshot | null;
-  readonly downloadPercent: number;
-  readonly error: UpdaterErrorInfo | null;
-  readonly errorCount: number;
-  readonly lastCheckAt: number | null;
-  readonly userConsented: boolean;
-}
+export type {
+  UpdateInfoSnapshot,
+  UpdaterErrorInfo,
+  UpdaterState,
+  UpdaterStatus,
+} from "@pi-desktop/contracts";
 
 export interface UpdatesApi {
   getState(): Promise<UpdaterState>;

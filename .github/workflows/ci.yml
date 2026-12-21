@@ -70,3 +70,8 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8192
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Test the packaged app and restore an offline Pi conversation
+        run: bun run test:e2e
+        env:
+          PI_DESKTOP_E2E_EXECUTABLE: ${{ github.workspace }}/dist/release/mac-arm64/Pi Desktop.app/Contents/MacOS/Pi Desktop

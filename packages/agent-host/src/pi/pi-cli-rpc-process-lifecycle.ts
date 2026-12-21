@@ -68,6 +68,7 @@ export function attachCliRpcProcessLifecycle({
     stderrTail = (stderrTail + chunk.toString()).slice(-MAX_STDERR_TAIL_CHARS);
   });
 
+  childProcess.stdin.on("error", handleProcessFailure);
   childProcess.on("error", (error) => {
     handleProcessFailure(createProcessStartError(piCommand, error));
   });

@@ -12,10 +12,14 @@ async function bootstrapSessionServer() {
 
   const server = await startAgentHostSocketServer({
     socketPath,
+    idle: { afterMs: 5 * 60_000, shutdown: () => shutdown() },
     runtime: createAgentRuntimeForEntry(process.env, process.cwd()),
   });
 
+  let closing = false;
   const shutdown = () => {
+    if (closing) return;
+    closing = true;
     void server.close().finally(() => {
       process.exit(0);
     });

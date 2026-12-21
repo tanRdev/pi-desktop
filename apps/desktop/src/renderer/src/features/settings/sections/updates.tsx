@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { useUpdater } from "@/hooks/use-updater";
 import { SettingsRow, SettingsSection, SettingsToggle } from "../controls";
 
 export function UpdatesSection() {
+  const { state } = useUpdater();
   const [autoDownload, setAutoDownload] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -38,6 +40,22 @@ export function UpdatesSection() {
     }
   }, []);
 
+  if (state.unavailable) {
+    return (
+      <SettingsSection
+        title="Updates"
+        description="This build uses manual updates. Install the latest DMG from Pi Desktop releases."
+      >
+        <SettingsRow
+          label="In-app updates"
+          description="Available in builds signed with an Apple Developer ID."
+        >
+          <span>Unavailable</span>
+        </SettingsRow>
+      </SettingsSection>
+    );
+  }
+
   return (
     <SettingsSection
       title="Updates"
@@ -45,7 +63,7 @@ export function UpdatesSection() {
     >
       <SettingsRow
         label="Auto-download updates"
-        description="When an update is available, download it in the background. You still choose when to install and restart."
+        description="When an update is available, download it in the background. Updates install when you quit. You can also restart to install them sooner."
         htmlFor="settings-auto-download-updates"
       >
         <SettingsToggle

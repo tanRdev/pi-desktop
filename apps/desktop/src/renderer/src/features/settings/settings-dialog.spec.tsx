@@ -212,13 +212,12 @@ describe("SettingsDialog", () => {
     expect(screen.queryByTestId("pi-install-command")).toBeNull();
   });
 
-  it("suggests an update when the installed Pi is older than tested", async () => {
+  it("does not prompt for a system upgrade when chat uses bundled Pi", async () => {
     mockPi({ version: "0.82.1" });
     renderDialog("agent");
 
-    expect(await screen.findByTestId("pi-install-command")).toHaveTextContent(
-      /tested with Pi/,
-    );
+    expect(await screen.findByText("0.82.1")).toBeInTheDocument();
+    expect(screen.queryByTestId("pi-install-command")).toBeNull();
   });
 
   it("explains how to install Pi while the mock agent is running", async () => {

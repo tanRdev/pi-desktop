@@ -47,15 +47,14 @@ describe("buildCliRpcSpawnRequest", () => {
 
     expect(request.options.env.PI_CODING_AGENT_DIR).toBe("/home/me/.pi/agent");
     expect(request.args).toEqual([
-      "--mode",
-      "rpc",
+      expect.stringMatching(/rpc-entry\.js$/),
       "--continue",
       "--session-dir",
       "/home/me/.pi/agent/threads/t1/sessions/--nowhere-my-repo--",
     ]);
   });
 
-  it("falls back to the PATH pi command when PI_CLI_PATH is blank", () => {
+  it("uses the bundled Pi command when PI_CLI_PATH is blank", () => {
     expect(
       buildCliRpcSpawnRequest({
         cwd: "/tmp/pi-desktop-workspace",
@@ -64,6 +63,6 @@ describe("buildCliRpcSpawnRequest", () => {
           PI_CLI_PATH: "",
         },
       }).command,
-    ).toBe("pi");
+    ).toBe(process.execPath);
   });
 });

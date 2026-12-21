@@ -390,7 +390,7 @@ describe("App OAuth dialog", () => {
     });
   });
 
-  it.skip("shows logout-specific row actions and disables providers that are not connected", () => {
+  it("offers sign-out for connected providers and sign-in for other accounts", () => {
     mockUseAppShellController.mockReturnValue(
       createController({
         open: true,
@@ -416,14 +416,14 @@ describe("App OAuth dialog", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /anthropic \(claude pro\/max\).*sign out/i,
+        name: "Sign out of Claude",
       }),
     ).toBeEnabled();
 
     expect(
       screen.getByRole("button", {
-        name: /github copilot.*not connected/i,
+        name: "Sign in with GitHub Copilot",
       }),
-    ).toBeDisabled();
+    ).toBeEnabled();
   });
 });

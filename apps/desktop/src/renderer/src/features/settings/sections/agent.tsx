@@ -17,7 +17,7 @@ const AGENT_MODES: Record<
 > = {
   cli: {
     label: "Pi CLI",
-    description: "Threads run on the pi command installed on this computer.",
+    description: `Chat uses bundled Pi ${TESTED_PI_VERSION} unless you set PI_CLI_PATH.`,
   },
   sdk: {
     label: "Pi SDK",
@@ -89,7 +89,7 @@ function getVersionLabel(
 export function AgentSection({ onClose }: { onClose: () => void }) {
   const { agentMode, discovery, providers, isLoading, refresh } = usePiStatus();
   const mode = AGENT_MODES[agentMode ?? "unknown"];
-  const installNote = getInstallNote(discovery);
+  const installNote = agentMode === "mock" ? getInstallNote(discovery) : null;
   const signedIn = providers?.filter((provider) => provider.isAuthenticated);
 
   const manageProviders = () => {
@@ -112,7 +112,7 @@ export function AgentSection({ onClose }: { onClose: () => void }) {
         </span>
       </SettingsRow>
       <SettingsRow
-        label="Installed version"
+        label="System Pi (optional)"
         description={discovery?.cliPath ?? undefined}
       >
         <div className="flex items-center gap-2">

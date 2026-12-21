@@ -57,6 +57,7 @@ function createFakeChild() {
 
 describe("LocalThreadRuntimeManager", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     spawnMock.mockReset();
     resolvePiPathMock.mockReset();
     resolvePiPathMock.mockReturnValue(null);
@@ -64,7 +65,7 @@ describe("LocalThreadRuntimeManager", () => {
   });
 
   it("passes enhanced PATH and PI_CLI_PATH into thread runtime spawn env", async () => {
-    resolvePiPathMock.mockReturnValue("/opt/homebrew/bin/pi");
+    vi.stubEnv("PI_CLI_PATH", "/opt/homebrew/bin/pi");
     const child = createFakeChild();
     spawnMock.mockReturnValue(child);
 
@@ -152,8 +153,9 @@ describe("LocalThreadRuntimeManager", () => {
     expect(state.lastError).toContain("missing-program");
   });
 
-  it("omits PI_CLI_PATH when Pi is not installed", async () => {
-    resolvePiPathMock.mockReturnValue(null);
+  it("does not inject a globally installed Pi", async () => {
+    vi.stubEnv("PI_CLI_PATH", undefined);
+    resolvePiPathMock.mockReturnValue("/global/pi");
     const child = createFakeChild();
     spawnMock.mockReturnValue(child);
 

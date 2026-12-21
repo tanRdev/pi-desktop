@@ -42,7 +42,7 @@ describe("useSessionRecovery", () => {
     vi.clearAllMocks();
   });
 
-  it("shows recovery toast on mount when recoverable session exists", async () => {
+  it("does not claim recovery just because a checkpoint exists", async () => {
     const storage = createMemoryStorage();
     const session = makeSession();
     const { toast } = await import("@/lib/toast");
@@ -64,10 +64,7 @@ describe("useSessionRecovery", () => {
         autoSaveIntervalMs: 0,
       }),
     );
-    expect(toast.info).toHaveBeenCalledWith(
-      "Previous session recovered",
-      expect.objectContaining({ duration: 4000 }),
-    );
+    expect(toast.info).not.toHaveBeenCalled();
   });
 
   it("does not show toast when no recoverable session exists", async () => {
@@ -110,7 +107,7 @@ describe("useSessionRecovery", () => {
     }
   });
 
-  it("returns isRecovering state and lastCheckpointTime", () => {
+  it("reads the last checkpoint time", () => {
     const storage = createMemoryStorage();
     const session = makeSession();
     storage.setItem(
@@ -132,7 +129,6 @@ describe("useSessionRecovery", () => {
       }),
     );
     expect(result.current.lastCheckpointTime).toBe(42);
-    expect(typeof result.current.isRecovering).toBe("boolean");
     expect(result.current.recovery).toBeDefined();
   });
 });

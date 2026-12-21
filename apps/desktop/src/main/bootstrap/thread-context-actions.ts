@@ -54,6 +54,7 @@ type CreateThreadContextActionsDependencies<
     worktreeId: string;
     threadId: string | null;
   }): void;
+  getSelectedThreadId?(): string | null;
   listThreadsByWorktree(worktreeId: string): TThread[];
   createThread(input: { worktreeId: string; title: string }): TThread;
   getDefaultThreadTitle(): string;
@@ -120,9 +121,10 @@ export function createThreadContextActions<
     const repositoryEntry = deps.upsertRepository({
       rootPath: inspection.rootPath,
     });
-    const thread = deps.listThreadsByWorktree(
-      inspection.currentWorktreePath,
-    )[0];
+    const threads = deps.listThreadsByWorktree(inspection.currentWorktreePath);
+    const selectedId = deps.getSelectedThreadId?.();
+    const thread =
+      threads.find((entry) => entry.id === selectedId) ?? threads[0];
 
     if (!thread && options.createIfMissing === false) {
       deps.setLastSelectedWorktree(

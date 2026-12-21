@@ -183,11 +183,10 @@ export function createWorkspaceSessionStore({
 
       const previous = get();
       const nextVersion = previous.activeWorktreeVersion + 1;
-      const alreadyHadSession = Object.hasOwn(
-        previous.sessionsByWorktreeId,
-        worktreeId,
-      );
-
+      const existing = previous.sessionsByWorktreeId[worktreeId];
+      const seed =
+        existing ??
+        cloneWorkspaceSession(createEmptyWorkspaceSession(worktreeId));
       // Seed an empty session synchronously so callers that depend on
       // `sessionsByWorktreeId[activeWorktreeId]` (e.g. `createWindow`,
       // `withActiveSession`) work immediately after `setActiveWorktree`
@@ -199,43 +198,41 @@ export function createWorkspaceSessionStore({
         ...state,
         activeWorktreeId: worktreeId,
         activeWorktreeVersion: nextVersion,
-        sessionsByWorktreeId: alreadyHadSession
+        sessionsByWorktreeId: existing
           ? state.sessionsByWorktreeId
           : {
               ...state.sessionsByWorktreeId,
-              [worktreeId]: cloneWorkspaceSession(
-                createEmptyWorkspaceSession(worktreeId),
-              ),
+              [worktreeId]: seed,
             },
       }));
 
       // If we already had a hydrated session, we're done — nothing to
       // load. Runtime maps (thread conversations, file contents, note
       // drafts) and window layout are preserved across activations.
-      if (alreadyHadSession) {
+      if (existing) {
         return;
       }
 
-      // Load the persisted session in the background and merge it into
-      // the seeded empty row. If the active worktree changed while we
-      // were waiting, bail out so we don't clobber a newer activation.
+      // A quick switch must not leave an empty row cached forever. Only
+      // hydrate the original row, never a removed or locally edited layout.
       const persisted = await getWorkspaceSession(worktreeId);
-      if (get().activeWorktreeVersion !== nextVersion) {
+      const current = get().sessionsByWorktreeId[worktreeId];
+      if (
+        !current ||
+        current.layout !== seed.layout ||
+        current.notes !== seed.notes ||
+        current.promptDrafts !== seed.promptDrafts ||
+        current.recoveryDrafts !== seed.recoveryDrafts
+      )
         return;
-      }
       const migrated = migrateWorkspaceSessionSnapshot(persisted);
-      if (!migrated) {
-        return;
-      }
+      if (!migrated || migrated.worktreeId !== worktreeId) return;
 
       set((state) => ({
         ...state,
         sessionsByWorktreeId: {
           ...state.sessionsByWorktreeId,
-          [worktreeId]: mergeWorkspaceSession(
-            state.sessionsByWorktreeId[worktreeId],
-            migrated,
-          ),
+          [worktreeId]: mergeWorkspaceSession(current, migrated),
         },
       }));
     },
